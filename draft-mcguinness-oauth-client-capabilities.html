@@ -1578,7 +1578,17 @@ value appears, in every carrier in <a href="#carriers" class="auto internal xref
 <p id="section-3.1-6">What a non-conforming value causes differs by carrier, and is stated with each.<a href="#section-3.1-6" class="pilcrow">¶</a></p>
 <p id="section-3.1-7">Capability values <span class="bcp14">MUST NOT</span> carry parameters. An extension that needs structured
 detail alongside a capability defines a companion request parameter, or uses
-<code>authorization_details</code> <span>[<a href="#RFC9396" class="cite xref">RFC9396</a>]</span>. The registry is a flat vocabulary.<a href="#section-3.1-7" class="pilcrow">¶</a></p>
+<code>authorization_details</code> <span>[<a href="#RFC9396" class="cite xref">RFC9396</a>]</span>.<a href="#section-3.1-7" class="pilcrow">¶</a></p>
+<p id="section-3.1-8">On the wire, every capability value is an opaque token. A recipient compares
+full values and needs no knowledge of how a value was registered. The colon
+(<code>:</code>) has meaning only for registration: it marks a member of a value family,
+which one registry entry can cover (<a href="#iana-registry" class="auto internal xref">Section 11.1</a>). The part of the value
+up to and including its first colon is the family's prefix, and the rest is
+the member's name. A prefix with nothing after it is not a member and names no
+behavior. A value registered on its own does not contain a colon. A server
+recognizes a family member only by its full value; a member whose name the
+family does not admit, or whose behavior the server does not implement, is
+unrecognized like any other value.<a href="#section-3.1-8" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="none-value">
@@ -2148,9 +2158,11 @@ server recognizes and may act upon.<a href="#section-7-1.2.1" class="pilcrow">¶
 </dl>
 <p id="section-7-2">This metadata member is defined for authorization server metadata <span>[<a href="#RFC8414" class="cite xref">RFC8414</a>]</span>
 and for protected resource metadata <span>[<a href="#RFC9728" class="cite xref">RFC9728</a>]</span>.<a href="#section-7-2" class="pilcrow">¶</a></p>
-<p id="section-7-3">The array <span class="bcp14">MUST NOT</span> contain <code>none</code>. If the value is not an array, or any element
-is not a string or does not conform to the <code>capability</code> production, the value
-of this member is invalid and <span class="bcp14">MUST</span> be ignored in its entirety.<a href="#section-7-3" class="pilcrow">¶</a></p>
+<p id="section-7-3">The array <span class="bcp14">MUST NOT</span> contain <code>none</code> or a family prefix on its own (<a href="#syntax" class="auto internal xref">Section 3.1</a>); a
+server lists each family member it recognizes by its full value. If the value is
+not an array, or any element is not a string or does not conform to the
+<code>capability</code> production, the value of this member is invalid and <span class="bcp14">MUST</span> be
+ignored in its entirety.<a href="#section-7-3" class="pilcrow">¶</a></p>
 <p id="section-7-4">A client that has a server's <code>client_capabilities_supported</code> <span class="bcp14">SHOULD</span> include in
 a request-level signal to that server only values that appear in it. This does
 not apply to <code>none</code> (<a href="#none-value" class="auto internal xref">Section 3.2</a>), which a server does not list: if
@@ -2250,13 +2262,20 @@ after receiving the value, not a document. <code>accept-deferred-response</code>
 capability; <code>draft-ietf-oauth-deferred-token-response</code> is not. A
 specification <span class="bcp14">MAY</span> register more than one value where a client can usefully
 implement part of it.<a href="#section-8.3-1" class="pilcrow">¶</a></p>
-<p id="section-8.3-2">A new revision of an extension whose client-side processing differs registers a
+<p id="section-8.3-2">A specification registers a value family (<a href="#syntax" class="auto internal xref">Section 3.1</a>) only where the names
+that distinguish its members already come from a registry of their own, such
+as algorithm identifiers, and one rule can establish CAP-1 through CAP-3 for
+every name it admits. Otherwise it registers each value. A family saves
+registrations, not implementation: registering a family does not make a server
+recognize every member, and a server lists in discovery each member it does
+recognize (<a href="#discovery" class="auto internal xref">Section 7</a>).<a href="#section-8.3-2" class="pilcrow">¶</a></p>
+<p id="section-8.3-3">A new revision of an extension whose client-side processing differs registers a
 new value rather than reusing the old one. Registering the new value does not
 retire the old one; its change controller can mark it obsolete in the registry
 (<a href="#iana-registry" class="auto internal xref">Section 11.1</a>). A server that recognizes several
 revisions of a behavior serves clients built against each of them from a single
-deployment.<a href="#section-8.3-2" class="pilcrow">¶</a></p>
-<p id="section-8.3-3">Because client-side processing may change while an extension is being revised,
+deployment.<a href="#section-8.3-3" class="pilcrow">¶</a></p>
+<p id="section-8.3-4">Because client-side processing may change while an extension is being revised,
 an extension <span class="bcp14">SHOULD</span> register a value only once the processing it names is
 stable. Unregistered values are not a general substitute in the interim,
 because two implementations can give one value different meanings
@@ -2266,35 +2285,35 @@ registration <span class="bcp14">SHOULD</span> be sought once deployment becomes
 registry's Specification Required policy (<a href="#iana-registry" class="auto internal xref">Section 11.1</a>) allows a value to
 be registered once a stable specification documents it; for an IETF-stream
 specification that will be published as an RFC, early allocation <span>[<a href="#RFC7120" class="cite xref">RFC7120</a>]</span>
-is also available.<a href="#section-8.3-3" class="pilcrow">¶</a></p>
-<p id="section-8.3-4">A revision number is a document reference, so a value <span class="bcp14">SHOULD NOT</span> carry one: it
+is also available.<a href="#section-8.3-4" class="pilcrow">¶</a></p>
+<p id="section-8.3-5">A revision number is a document reference, so a value <span class="bcp14">SHOULD NOT</span> carry one: it
 means nothing once the draft is published, and a run of revisions with
 identical client processing would imply as many variants. Where the revised
 behavior can be named, name it. Where it cannot, because a format changed in
 many small ways at once, a bare sequence suffix indexes variants without
-pointing at a document.<a href="#section-8.3-4" class="pilcrow">¶</a></p>
-<p id="section-8.3-5">The following non-normative example shows the distinction. Suppose an
+pointing at a document.<a href="#section-8.3-5" class="pilcrow">¶</a></p>
+<p id="section-8.3-6">The following non-normative example shows the distinction. Suppose an
 extension defines a transaction authorization challenge, and a later revision
 changes the challenge from a set of form-encoded parameters to a JWT, so that a
-client built against the earlier revision cannot parse the later one:<a href="#section-8.3-5" class="pilcrow">¶</a></p>
+client built against the earlier revision cannot parse the later one:<a href="#section-8.3-6" class="pilcrow">¶</a></p>
 <ul class="normal">
-<li class="normal" id="section-8.3-6.1">
-            <p id="section-8.3-6.1.1"><code>txn-challenge</code> names the original behavior.<a href="#section-8.3-6.1.1" class="pilcrow">¶</a></p>
+<li class="normal" id="section-8.3-7.1">
+            <p id="section-8.3-7.1.1"><code>txn-challenge</code> names the original behavior.<a href="#section-8.3-7.1.1" class="pilcrow">¶</a></p>
 </li>
-          <li class="normal" id="section-8.3-6.2">
-            <p id="section-8.3-6.2.1"><code>txn-challenge-jwt</code> names the revised behavior by what a client must now
-parse, and is the preferred registration.<a href="#section-8.3-6.2.1" class="pilcrow">¶</a></p>
+          <li class="normal" id="section-8.3-7.2">
+            <p id="section-8.3-7.2.1"><code>txn-challenge-jwt</code> names the revised behavior by what a client must now
+parse, and is the preferred registration.<a href="#section-8.3-7.2.1" class="pilcrow">¶</a></p>
 </li>
-          <li class="normal" id="section-8.3-6.3">
-            <p id="section-8.3-6.3.1"><code>txn-challenge-2</code> is acceptable where no behavioral name is available.<a href="#section-8.3-6.3.1" class="pilcrow">¶</a></p>
+          <li class="normal" id="section-8.3-7.3">
+            <p id="section-8.3-7.3.1"><code>txn-challenge-2</code> is acceptable where no behavioral name is available.<a href="#section-8.3-7.3.1" class="pilcrow">¶</a></p>
 </li>
-          <li class="normal" id="section-8.3-6.4">
-            <p id="section-8.3-6.4.1"><code>txn-challenge-11</code> is not, because the suffix names a draft revision rather
-than a behavior.<a href="#section-8.3-6.4.1" class="pilcrow">¶</a></p>
+          <li class="normal" id="section-8.3-7.4">
+            <p id="section-8.3-7.4.1"><code>txn-challenge-11</code> is not, because the suffix names a draft revision rather
+than a behavior.<a href="#section-8.3-7.4.1" class="pilcrow">¶</a></p>
 </li>
         </ul>
-<p id="section-8.3-7">A protocol version is not a capability under any name, such as <code>oauth-2.1</code>
-(<a href="#profiles" class="auto internal xref">Appendix C.5</a>).<a href="#section-8.3-7" class="pilcrow">¶</a></p>
+<p id="section-8.3-8">A protocol version is not a capability under any name, such as <code>oauth-2.1</code>
+(<a href="#profiles" class="auto internal xref">Appendix C.5</a>).<a href="#section-8.3-8" class="pilcrow">¶</a></p>
 </section>
 </div>
 </section>
@@ -2425,55 +2444,80 @@ availability depends on the deployment environment (<a href="#extension-contents
 <a href="#section-11.1" class="section-number selfRef">11.1. </a><a href="#name-oauth-client-capabilities-r" class="section-name selfRef">OAuth Client Capabilities Registry</a>
         </h3>
 <p id="section-11.1-1">This specification requests that IANA establish an "OAuth Client Capabilities"
-registry in the "OAuth Parameters" registry group. Values are registered on a
-Specification Required basis as defined in <span><a href="https://rfc-editor.org/rfc/rfc8126#section-4.6" class="relref">Section 4.6</a> of [<a href="#RFC8126" class="cite xref">RFC8126</a>]</span>.<a href="#section-11.1-1" class="pilcrow">¶</a></p>
+registry in the "OAuth Parameters" registry group. An entry registers either a
+single capability value or a value family (<a href="#syntax" class="auto internal xref">Section 3.1</a>). Entries are registered
+on a Specification Required basis as defined in <span><a href="https://rfc-editor.org/rfc/rfc8126#section-4.6" class="relref">Section 4.6</a> of [<a href="#RFC8126" class="cite xref">RFC8126</a>]</span>.<a href="#section-11.1-1" class="pilcrow">¶</a></p>
 <p id="section-11.1-2">The registry contains the following fields:<a href="#section-11.1-2" class="pilcrow">¶</a></p>
 <span class="break"></span><dl class="dlParallel" id="section-11.1-3">
           <dt id="section-11.1-3.1">Capability Value:</dt>
           <dd style="margin-left: 1.5em" id="section-11.1-3.2">
-            <p id="section-11.1-3.2.1">The token, conforming to the <code>capability</code> production in <a href="#values" class="auto internal xref">Section 3</a>.<a href="#section-11.1-3.2.1" class="pilcrow">¶</a></p>
+            <p id="section-11.1-3.2.1">For a single value, the token, which conforms to the <code>capability</code> production
+in <a href="#values" class="auto internal xref">Section 3</a> and does not contain a colon. For a value family, the prefix,
+which conforms to that production, ends with a colon, and contains no other
+colon.<a href="#section-11.1-3.2.1" class="pilcrow">¶</a></p>
 </dd>
           <dd class="break"></dd>
 <dt id="section-11.1-3.3">Description:</dt>
           <dd style="margin-left: 1.5em" id="section-11.1-3.4">
-            <p id="section-11.1-3.4.1">A brief description of the client behavior signaled by the value.<a href="#section-11.1-3.4.1" class="pilcrow">¶</a></p>
+            <p id="section-11.1-3.4.1">A brief description of the client behavior signaled by the value, or by each
+member of the family.<a href="#section-11.1-3.4.1" class="pilcrow">¶</a></p>
 </dd>
           <dd class="break"></dd>
-<dt id="section-11.1-3.5">Status:</dt>
+<dt id="section-11.1-3.5">Member Names:</dt>
           <dd style="margin-left: 1.5em" id="section-11.1-3.6">
-            <p id="section-11.1-3.6.1">Either <code>current</code> or <code>obsolete</code>. A value is registered as <code>current</code>. Its
+            <p id="section-11.1-3.6.1">For a value family, the source of member names, such as another IANA
+registry, and the rule that admits names from it, including any names the
+rule excludes. The family's specification gives each admitted name exactly one
+spelling, such as the one its source registers; a case variant or alias that
+the source treats as equivalent is not a member. Members are compared as full
+values, case-sensitively (<a href="#syntax" class="auto internal xref">Section 3.1</a>), whatever comparison the source applies.
+A name with which the member would not conform to the <code>capability</code> production
+cannot be a member. The rule admits a name for what it identifies, such as the
+kind of algorithm, and not for a status the source can change later, such as
+an implementation requirement level or deprecation, so that an admitted name
+stays admitted however late an implementation applies the rule. A name the
+source adds later is a member if the rule admits it. A name stops being a
+member only when a revision of the family's specification excludes it, and
+this field records the exclusion. The other fields, and every requirement this
+document places on a value, apply to each member. For a single value, "Not
+applicable".<a href="#section-11.1-3.6.1" class="pilcrow">¶</a></p>
+</dd>
+          <dd class="break"></dd>
+<dt id="section-11.1-3.7">Status:</dt>
+          <dd style="margin-left: 1.5em" id="section-11.1-3.8">
+            <p id="section-11.1-3.8.1">Either <code>current</code> or <code>obsolete</code>. A value is registered as <code>current</code>. Its
 change controller <span class="bcp14">MAY</span> later set it to <code>obsolete</code> to record that a superseding
 value exists; an obsolete value remains registered, and a server <span class="bcp14">MAY</span> continue
-to recognize it.<a href="#section-11.1-3.6.1" class="pilcrow">¶</a></p>
+to recognize it.<a href="#section-11.1-3.8.1" class="pilcrow">¶</a></p>
 </dd>
           <dd class="break"></dd>
-<dt id="section-11.1-3.7">Absent-Signal Behavior:</dt>
-          <dd style="margin-left: 1.5em" id="section-11.1-3.8">
-            <p id="section-11.1-3.8.1">What the server does when the value is not in the effective set. Recording
-this makes CAP-1 in <a href="#invariants" class="auto internal xref">Section 4</a> checkable at registration time.<a href="#section-11.1-3.8.1" class="pilcrow">¶</a></p>
-</dd>
-          <dd class="break"></dd>
-<dt id="section-11.1-3.9">Carriers:</dt>
+<dt id="section-11.1-3.9">Absent-Signal Behavior:</dt>
           <dd style="margin-left: 1.5em" id="section-11.1-3.10">
-            <p id="section-11.1-3.10.1">The carriers in which the value is meaningful: any of "request parameter",
-"HTTP field", "client metadata".<a href="#section-11.1-3.10.1" class="pilcrow">¶</a></p>
+            <p id="section-11.1-3.10.1">What the server does when the value is not in the effective set. Recording
+this makes CAP-1 in <a href="#invariants" class="auto internal xref">Section 4</a> checkable at registration time.<a href="#section-11.1-3.10.1" class="pilcrow">¶</a></p>
 </dd>
           <dd class="break"></dd>
-<dt id="section-11.1-3.11">Endpoints:</dt>
+<dt id="section-11.1-3.11">Carriers:</dt>
           <dd style="margin-left: 1.5em" id="section-11.1-3.12">
-            <p id="section-11.1-3.12.1">The endpoints or request types at which the value is meaningful, where
-applicable.<a href="#section-11.1-3.12.1" class="pilcrow">¶</a></p>
+            <p id="section-11.1-3.12.1">The carriers in which the value is meaningful: any of "request parameter",
+"HTTP field", "client metadata".<a href="#section-11.1-3.12.1" class="pilcrow">¶</a></p>
 </dd>
           <dd class="break"></dd>
-<dt id="section-11.1-3.13">Change Controller:</dt>
+<dt id="section-11.1-3.13">Endpoints:</dt>
           <dd style="margin-left: 1.5em" id="section-11.1-3.14">
-            <p id="section-11.1-3.14.1">For values defined in IETF stream documents, the IETF. Otherwise, the party
-responsible for the registration.<a href="#section-11.1-3.14.1" class="pilcrow">¶</a></p>
+            <p id="section-11.1-3.14.1">The endpoints or request types at which the value is meaningful, where
+applicable.<a href="#section-11.1-3.14.1" class="pilcrow">¶</a></p>
 </dd>
           <dd class="break"></dd>
-<dt id="section-11.1-3.15">Specification Document(s):</dt>
+<dt id="section-11.1-3.15">Change Controller:</dt>
           <dd style="margin-left: 1.5em" id="section-11.1-3.16">
-            <p id="section-11.1-3.16.1">A reference to the document defining the value.<a href="#section-11.1-3.16.1" class="pilcrow">¶</a></p>
+            <p id="section-11.1-3.16.1">For values defined in IETF stream documents, the IETF. Otherwise, the party
+responsible for the registration.<a href="#section-11.1-3.16.1" class="pilcrow">¶</a></p>
+</dd>
+          <dd class="break"></dd>
+<dt id="section-11.1-3.17">Specification Document(s):</dt>
+          <dd style="margin-left: 1.5em" id="section-11.1-3.18">
+            <p id="section-11.1-3.18.1">A reference to the document defining the value.<a href="#section-11.1-3.18.1" class="pilcrow">¶</a></p>
 </dd>
         <dd class="break"></dd>
 </dl>
@@ -2497,12 +2541,18 @@ device (<a href="#privacy-considerations" class="auto internal xref">Section 10<
 </li>
           <li class="normal" id="section-11.1-5.4">
             <p id="section-11.1-5.4.1">consider the security, privacy, interoperability, and operational effects of
-false assertion and signal removal; and<a href="#section-11.1-5.4.1" class="pilcrow">¶</a></p>
+false assertion and signal removal;<a href="#section-11.1-5.4.1" class="pilcrow">¶</a></p>
 </li>
           <li class="normal" id="section-11.1-5.5">
-            <p id="section-11.1-5.5.1">reject values that duplicate the semantics of an existing registration, differ
-from one only in letter case, or name a document revision rather than a
-behavior.<a href="#section-11.1-5.5.1" class="pilcrow">¶</a></p>
+            <p id="section-11.1-5.5.1">for a value family, confirm that the rule admits names precisely and as the
+Member Names field requires, and that CAP-1 through CAP-3 and the criterion in
+<a href="#eligibility" class="auto internal xref">Section 8.1</a> hold for every name the rule can admit, including names its
+source adds later; and<a href="#section-11.1-5.5.1" class="pilcrow">¶</a></p>
+</li>
+          <li class="normal" id="section-11.1-5.6">
+            <p id="section-11.1-5.6.1">reject entries that duplicate the semantics of an existing registration,
+differ from one only in letter case, or name a document revision rather than
+a behavior.<a href="#section-11.1-5.6.1" class="pilcrow">¶</a></p>
 </li>
         </ul>
 <p id="section-11.1-6">The designated experts should presume that a registration is acceptable when
@@ -2520,35 +2570,40 @@ Group or its successor, but working group consensus is not required.<a href="#se
             <p id="section-11.1-8.4.1">Reserved. Never a capability; sent alone, it signals no capability.<a href="#section-11.1-8.4.1" class="pilcrow">¶</a></p>
 </dd>
           <dd class="break"></dd>
-<dt id="section-11.1-8.5">Status:</dt>
+<dt id="section-11.1-8.5">Member Names:</dt>
           <dd style="margin-left: 1.5em" id="section-11.1-8.6">
-            <p id="section-11.1-8.6.1">current<a href="#section-11.1-8.6.1" class="pilcrow">¶</a></p>
+            <p id="section-11.1-8.6.1">Not applicable<a href="#section-11.1-8.6.1" class="pilcrow">¶</a></p>
 </dd>
           <dd class="break"></dd>
-<dt id="section-11.1-8.7">Absent-Signal Behavior:</dt>
+<dt id="section-11.1-8.7">Status:</dt>
           <dd style="margin-left: 1.5em" id="section-11.1-8.8">
-            <p id="section-11.1-8.8.1">Not applicable. <code>none</code> is reserved and is never a capability.<a href="#section-11.1-8.8.1" class="pilcrow">¶</a></p>
+            <p id="section-11.1-8.8.1">current<a href="#section-11.1-8.8.1" class="pilcrow">¶</a></p>
 </dd>
           <dd class="break"></dd>
-<dt id="section-11.1-8.9">Carriers:</dt>
+<dt id="section-11.1-8.9">Absent-Signal Behavior:</dt>
           <dd style="margin-left: 1.5em" id="section-11.1-8.10">
-            <p id="section-11.1-8.10.1">request parameter, HTTP field<a href="#section-11.1-8.10.1" class="pilcrow">¶</a></p>
+            <p id="section-11.1-8.10.1">Not applicable. <code>none</code> is reserved and is never a capability.<a href="#section-11.1-8.10.1" class="pilcrow">¶</a></p>
 </dd>
           <dd class="break"></dd>
-<dt id="section-11.1-8.11">Endpoints:</dt>
+<dt id="section-11.1-8.11">Carriers:</dt>
           <dd style="margin-left: 1.5em" id="section-11.1-8.12">
-            <p id="section-11.1-8.12.1">Any authorization server endpoint at which the request parameter is defined,
-and any protected resource<a href="#section-11.1-8.12.1" class="pilcrow">¶</a></p>
+            <p id="section-11.1-8.12.1">request parameter, HTTP field<a href="#section-11.1-8.12.1" class="pilcrow">¶</a></p>
 </dd>
           <dd class="break"></dd>
-<dt id="section-11.1-8.13">Change Controller:</dt>
+<dt id="section-11.1-8.13">Endpoints:</dt>
           <dd style="margin-left: 1.5em" id="section-11.1-8.14">
-            <p id="section-11.1-8.14.1">IETF<a href="#section-11.1-8.14.1" class="pilcrow">¶</a></p>
+            <p id="section-11.1-8.14.1">Any authorization server endpoint at which the request parameter is defined,
+and any protected resource<a href="#section-11.1-8.14.1" class="pilcrow">¶</a></p>
 </dd>
           <dd class="break"></dd>
-<dt id="section-11.1-8.15">Specification Document(s):</dt>
+<dt id="section-11.1-8.15">Change Controller:</dt>
           <dd style="margin-left: 1.5em" id="section-11.1-8.16">
-            <p id="section-11.1-8.16.1">This specification, <a href="#none-value" class="auto internal xref">Section 3.2</a><a href="#section-11.1-8.16.1" class="pilcrow">¶</a></p>
+            <p id="section-11.1-8.16.1">IETF<a href="#section-11.1-8.16.1" class="pilcrow">¶</a></p>
+</dd>
+          <dd class="break"></dd>
+<dt id="section-11.1-8.17">Specification Document(s):</dt>
+          <dd style="margin-left: 1.5em" id="section-11.1-8.18">
+            <p id="section-11.1-8.18.1">This specification, <a href="#none-value" class="auto internal xref">Section 3.2</a><a href="#section-11.1-8.18.1" class="pilcrow">¶</a></p>
 </dd>
         <dd class="break"></dd>
 </dl>
@@ -3149,41 +3204,46 @@ registration request.<a href="#appendix-A.6-1" class="pilcrow">¶</a></p>
             <p id="appendix-A.6-2.4.1">The client can process a deferred token response.<a href="#appendix-A.6-2.4.1" class="pilcrow">¶</a></p>
 </dd>
           <dd class="break"></dd>
-<dt id="appendix-A.6-2.5">Status:</dt>
+<dt id="appendix-A.6-2.5">Member Names:</dt>
           <dd style="margin-left: 1.5em" id="appendix-A.6-2.6">
-            <p id="appendix-A.6-2.6.1">current<a href="#appendix-A.6-2.6.1" class="pilcrow">¶</a></p>
+            <p id="appendix-A.6-2.6.1">Not applicable<a href="#appendix-A.6-2.6.1" class="pilcrow">¶</a></p>
 </dd>
           <dd class="break"></dd>
-<dt id="appendix-A.6-2.7">Absent-Signal Behavior:</dt>
+<dt id="appendix-A.6-2.7">Status:</dt>
           <dd style="margin-left: 1.5em" id="appendix-A.6-2.8">
-            <p id="appendix-A.6-2.8.1">The authorization server does not defer. It responds synchronously only if
+            <p id="appendix-A.6-2.8.1">current<a href="#appendix-A.6-2.8.1" class="pilcrow">¶</a></p>
+</dd>
+          <dd class="break"></dd>
+<dt id="appendix-A.6-2.9">Absent-Signal Behavior:</dt>
+          <dd style="margin-left: 1.5em" id="appendix-A.6-2.10">
+            <p id="appendix-A.6-2.10.1">The authorization server does not defer. It responds synchronously only if
 it can complete every check it requires without deferral, and otherwise
 returns an error. If an earlier request in the grant carried the value as a
 pre-token hint, it instead rejects the token request with <code>invalid_request</code>
-(<a href="#existing-drafts" class="auto internal xref">Appendix B</a>).<a href="#appendix-A.6-2.8.1" class="pilcrow">¶</a></p>
+(<a href="#existing-drafts" class="auto internal xref">Appendix B</a>).<a href="#appendix-A.6-2.10.1" class="pilcrow">¶</a></p>
 </dd>
           <dd class="break"></dd>
-<dt id="appendix-A.6-2.9">Carriers:</dt>
-          <dd style="margin-left: 1.5em" id="appendix-A.6-2.10">
-            <p id="appendix-A.6-2.10.1">request parameter, client metadata<a href="#appendix-A.6-2.10.1" class="pilcrow">¶</a></p>
-</dd>
-          <dd class="break"></dd>
-<dt id="appendix-A.6-2.11">Endpoints:</dt>
+<dt id="appendix-A.6-2.11">Carriers:</dt>
           <dd style="margin-left: 1.5em" id="appendix-A.6-2.12">
-            <p id="appendix-A.6-2.12.1">token endpoint, on a request that can be deferred but not on polls; and, as
+            <p id="appendix-A.6-2.12.1">request parameter, client metadata<a href="#appendix-A.6-2.12.1" class="pilcrow">¶</a></p>
+</dd>
+          <dd class="break"></dd>
+<dt id="appendix-A.6-2.13">Endpoints:</dt>
+          <dd style="margin-left: 1.5em" id="appendix-A.6-2.14">
+            <p id="appendix-A.6-2.14.1">token endpoint, on a request that can be deferred but not on polls; and, as
 a pre-token hint carried only in the request parameter, any endpoint whose
 request precedes the token request in the grant, such as the authorization
-or pushed authorization request endpoint (<a href="#existing-drafts" class="auto internal xref">Appendix B</a>)<a href="#appendix-A.6-2.12.1" class="pilcrow">¶</a></p>
+or pushed authorization request endpoint (<a href="#existing-drafts" class="auto internal xref">Appendix B</a>)<a href="#appendix-A.6-2.14.1" class="pilcrow">¶</a></p>
 </dd>
           <dd class="break"></dd>
-<dt id="appendix-A.6-2.13">Change Controller:</dt>
-          <dd style="margin-left: 1.5em" id="appendix-A.6-2.14">
-            <p id="appendix-A.6-2.14.1">The party responsible for the registration<a href="#appendix-A.6-2.14.1" class="pilcrow">¶</a></p>
-</dd>
-          <dd class="break"></dd>
-<dt id="appendix-A.6-2.15">Specification Document(s):</dt>
+<dt id="appendix-A.6-2.15">Change Controller:</dt>
           <dd style="margin-left: 1.5em" id="appendix-A.6-2.16">
-            <p id="appendix-A.6-2.16.1"><span>[<a href="#DTR" class="cite xref">DTR</a>]</span><a href="#appendix-A.6-2.16.1" class="pilcrow">¶</a></p>
+            <p id="appendix-A.6-2.16.1">The party responsible for the registration<a href="#appendix-A.6-2.16.1" class="pilcrow">¶</a></p>
+</dd>
+          <dd class="break"></dd>
+<dt id="appendix-A.6-2.17">Specification Document(s):</dt>
+          <dd style="margin-left: 1.5em" id="appendix-A.6-2.18">
+            <p id="appendix-A.6-2.18.1"><span>[<a href="#DTR" class="cite xref">DTR</a>]</span><a href="#appendix-A.6-2.18.1" class="pilcrow">¶</a></p>
 </dd>
         <dd class="break"></dd>
 </dl>
@@ -3437,9 +3497,9 @@ negotiating content, but the choice is not settled.<a href="#appendix-C.7-2.2.1"
 rather than a dedicated field (<a href="#why-not-prefer" class="auto internal xref">Appendix C.2</a>).<a href="#appendix-C.7-2.3.1" class="pilcrow">¶</a></p>
 </li>
           <li class="normal" id="appendix-C.7-2.4">
-            <p id="appendix-C.7-2.4.1">Whether the <code>.</code> and <code>:</code> characters the syntax allows should carry any
-structure. No structure is needed today: a revision with different
-client-side processing registers a new value (<a href="#naming" class="auto internal xref">Section 8.3</a>).<a href="#appendix-C.7-2.4.1" class="pilcrow">¶</a></p>
+            <p id="appendix-C.7-2.4.1">Whether the period (<code>.</code>) that the syntax allows should carry any structure.
+No structure is needed today: a revision with different client-side
+processing registers a new value (<a href="#naming" class="auto internal xref">Section 8.3</a>).<a href="#appendix-C.7-2.4.1" class="pilcrow">¶</a></p>
 </li>
           <li class="normal" id="appendix-C.7-2.5">
             <p id="appendix-C.7-2.5.1">Whether client software capabilities and running instance capabilities are

@@ -289,8 +289,19 @@ Table of Contents
 
    Capability values MUST NOT carry parameters.  An extension that needs
    structured detail alongside a capability defines a companion request
-   parameter, or uses authorization_details [RFC9396].  The registry is
-   a flat vocabulary.
+   parameter, or uses authorization_details [RFC9396].
+
+   On the wire, every capability value is an opaque token.  A recipient
+   compares full values and needs no knowledge of how a value was
+   registered.  The colon (:) has meaning only for registration: it
+   marks a member of a value family, which one registry entry can cover
+   (Section 11.1).  The part of the value up to and including its first
+   colon is the family's prefix, and the rest is the member's name.  A
+   prefix with nothing after it is not a member and names no behavior.
+   A value registered on its own does not contain a colon.  A server
+   recognizes a family member only by its full value; a member whose
+   name the family does not admit, or whose behavior the server does not
+   implement, is unrecognized like any other value.
 
 3.2.  Signaling No Capability
 
@@ -792,10 +803,11 @@ Table of Contents
    This metadata member is defined for authorization server metadata
    [RFC8414] and for protected resource metadata [RFC9728].
 
-   The array MUST NOT contain none.  If the value is not an array, or
-   any element is not a string or does not conform to the capability
-   production, the value of this member is invalid and MUST be ignored
-   in its entirety.
+   The array MUST NOT contain none or a family prefix on its own
+   (Section 3.1); a server lists each family member it recognizes by its
+   full value.  If the value is not an array, or any element is not a
+   string or does not conform to the capability production, the value of
+   this member is invalid and MUST be ignored in its entirety.
 
    A client that has a server's client_capabilities_supported SHOULD
    include in a request-level signal to that server only values that
@@ -899,6 +911,15 @@ Table of Contents
    response is a capability; draft-ietf-oauth-deferred-token-response is
    not.  A specification MAY register more than one value where a client
    can usefully implement part of it.
+
+   A specification registers a value family (Section 3.1) only where the
+   names that distinguish its members already come from a registry of
+   their own, such as algorithm identifiers, and one rule can establish
+   CAP-1 through CAP-3 for every name it admits.  Otherwise it registers
+   each value.  A family saves registrations, not implementation:
+   registering a family does not make a server recognize every member,
+   and a server lists in discovery each member it does recognize
+   (Section 7).
 
    A new revision of an extension whose client-side processing differs
    registers a new value rather than reusing the old one.  Registering
@@ -1059,17 +1080,40 @@ Table of Contents
 11.1.  OAuth Client Capabilities Registry
 
    This specification requests that IANA establish an "OAuth Client
-   Capabilities" registry in the "OAuth Parameters" registry group.
-   Values are registered on a Specification Required basis as defined in
-   Section 4.6 of [RFC8126].
+   Capabilities" registry in the "OAuth Parameters" registry group.  An
+   entry registers either a single capability value or a value family
+   (Section 3.1).  Entries are registered on a Specification Required
+   basis as defined in Section 4.6 of [RFC8126].
 
    The registry contains the following fields:
 
-   Capability Value:  The token, conforming to the capability production
-      in Section 3.
+   Capability Value:  For a single value, the token, which conforms to
+      the capability production in Section 3 and does not contain a
+      colon.  For a value family, the prefix, which conforms to that
+      production, ends with a colon, and contains no other colon.
 
    Description:  A brief description of the client behavior signaled by
-      the value.
+      the value, or by each member of the family.
+
+   Member Names:  For a value family, the source of member names, such
+      as another IANA registry, and the rule that admits names from it,
+      including any names the rule excludes.  The family's specification
+      gives each admitted name exactly one spelling, such as the one its
+      source registers; a case variant or alias that the source treats
+      as equivalent is not a member.  Members are compared as full
+      values, case-sensitively (Section 3.1), whatever comparison the
+      source applies.  A name with which the member would not conform to
+      the capability production cannot be a member.  The rule admits a
+      name for what it identifies, such as the kind of algorithm, and
+      not for a status the source can change later, such as an
+      implementation requirement level or deprecation, so that an
+      admitted name stays admitted however late an implementation
+      applies the rule.  A name the source adds later is a member if the
+      rule admits it.  A name stops being a member only when a revision
+      of the family's specification excludes it, and this field records
+      the exclusion.  The other fields, and every requirement this
+      document places on a value, apply to each member.  For a single
+      value, "Not applicable".
 
    Status:  Either current or obsolete.  A value is registered as
       current.  Its change controller MAY later set it to obsolete to
@@ -1108,9 +1152,14 @@ Table of Contents
       a specific device (Section 10);
 
    *  consider the security, privacy, interoperability, and operational
-      effects of false assertion and signal removal; and
+      effects of false assertion and signal removal;
 
-   *  reject values that duplicate the semantics of an existing
+   *  for a value family, confirm that the rule admits names precisely
+      and as the Member Names field requires, and that CAP-1 through
+      CAP-3 and the criterion in Section 8.1 hold for every name the
+      rule can admit, including names its source adds later; and
+
+   *  reject entries that duplicate the semantics of an existing
       registration, differ from one only in letter case, or name a
       document revision rather than a behavior.
 
@@ -1125,6 +1174,8 @@ Table of Contents
 
    Description:  Reserved.  Never a capability; sent alone, it signals
       no capability.
+
+   Member Names:  Not applicable
 
    Status:  current
 
@@ -1596,6 +1647,8 @@ A.6.  Illustrative Registry Entry
 
    Description:  The client can process a deferred token response.
 
+   Member Names:  Not applicable
+
    Status:  current
 
    Absent-Signal Behavior:  The authorization server does not defer.  It
@@ -1836,7 +1889,7 @@ C.7.  Open Issues
    *  Whether the HTTP carrier should be a single registered Prefer
       preference rather than a dedicated field (Appendix C.2).
 
-   *  Whether the . and : characters the syntax allows should carry any
+   *  Whether the period (.) that the syntax allows should carry any
       structure.  No structure is needed today: a revision with
       different client-side processing registers a new value
       (Section 8.3).
