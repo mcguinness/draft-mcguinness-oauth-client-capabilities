@@ -1565,9 +1565,9 @@ and is easier to establish before more incompatible carriers ship.
   negotiating content, but the choice is not settled.
 - Whether the HTTP carrier should be a single registered `Prefer` preference
   rather than a dedicated field ({{why-not-prefer}}).
-- Whether the `.` and `:` characters the syntax allows should carry any
-  structure. No structure is needed today: a revision with different
-  client-side processing registers a new value ({{naming}}).
+- Whether the period (`.`) that the syntax allows should carry any structure.
+  No structure is needed today: a revision with different client-side
+  processing registers a new value ({{naming}}).
 - Whether client software capabilities and running instance capabilities are
   adequately separated by the replacement rule in {{precedence}}, or whether
   instance-level identity mechanisms should carry a capability set of their
