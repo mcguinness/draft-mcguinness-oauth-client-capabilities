@@ -947,11 +947,15 @@ Member Names:
   the source treats as equivalent is not a member. Members are compared as full
   values, case-sensitively ({{syntax}}), whatever comparison the source applies.
   A name with which the member would not conform to the `capability` production
-  cannot be a member. A name the source adds later is a member if the rule
-  admits it. A name the source deprecates remains a member unless a revision of
-  the family's specification excludes it. The other fields, and every
-  requirement this document places on a value, apply to each member. For a
-  single value, "Not applicable".
+  cannot be a member. The rule admits a name for what it identifies, such as the
+  kind of algorithm, and not for a status the source can change later, such as
+  an implementation requirement level or deprecation, so that an admitted name
+  stays admitted however late an implementation applies the rule. A name the
+  source adds later is a member if the rule admits it. A name stops being a
+  member only when a revision of the family's specification excludes it, and
+  this field records the exclusion. The other fields, and every requirement this
+  document places on a value, apply to each member. For a single value, "Not
+  applicable".
 
 Status:
 : Either `current` or `obsolete`. A value is registered as `current`. Its
@@ -992,9 +996,10 @@ Designated experts evaluating a registration request should:
   device ({{privacy-considerations}});
 - consider the security, privacy, interoperability, and operational effects of
   false assertion and signal removal;
-- for a value family, confirm that the rule admits names precisely, and that
-  CAP-1 through CAP-3 and the criterion in {{eligibility}} hold for every name
-  the rule can admit, including names its source adds later; and
+- for a value family, confirm that the rule admits names precisely and as the
+  Member Names field requires, and that CAP-1 through CAP-3 and the criterion in
+  {{eligibility}} hold for every name the rule can admit, including names its
+  source adds later; and
 - reject entries that duplicate the semantics of an existing registration,
   differ from one only in letter case, or name a document revision rather than
   a behavior.
