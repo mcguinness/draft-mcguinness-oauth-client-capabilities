@@ -234,18 +234,7 @@ What a non-conforming value causes differs by carrier, and is stated with each.
 
 Capability values MUST NOT carry parameters. An extension that needs structured
 detail alongside a capability defines a companion request parameter, or uses
-`authorization_details` {{RFC9396}}.
-
-On the wire, every capability value is an opaque token. A recipient compares
-full values and needs no knowledge of how a value was registered. The colon
-(`:`) has meaning only for registration: it marks a member of a value family,
-which one registry entry can cover ({{iana-registry}}). The part of the value
-up to and including its first colon is the family's prefix, and the rest is
-the member's name. A prefix with nothing after it is not a member and names no
-behavior. A value registered on its own does not contain a colon. A server
-recognizes a family member only by its full value; a member whose name the
-family does not admit, or whose behavior the server does not implement, is
-unrecognized like any other value.
+`authorization_details` {{RFC9396}}. The registry is a flat vocabulary.
 
 ## Signaling No Capability {#none-value}
 
@@ -673,11 +662,9 @@ client_capabilities_supported:
 This metadata member is defined for authorization server metadata {{RFC8414}}
 and for protected resource metadata {{RFC9728}}.
 
-The array MUST NOT contain `none` or a family prefix on its own ({{syntax}}); a
-server lists each family member it recognizes by its full value. If the value is
-not an array, or any element is not a string or does not conform to the
-`capability` production, the value of this member is invalid and MUST be
-ignored in its entirety.
+The array MUST NOT contain `none`. If the value is not an array, or any element
+is not a string or does not conform to the `capability` production, the value
+of this member is invalid and MUST be ignored in its entirety.
 
 A client that has a server's `client_capabilities_supported` SHOULD include in
 a request-level signal to that server only values that appear in it. This does
@@ -772,14 +759,6 @@ after receiving the value, not a document. `accept-deferred-response` is a
 capability; `draft-ietf-oauth-deferred-token-response` is not. A
 specification MAY register more than one value where a client can usefully
 implement part of it.
-
-A specification registers a value family ({{syntax}}) only where the names
-that distinguish its members already come from a registry of their own, such
-as algorithm identifiers, and one rule can establish CAP-1 through CAP-3 for
-every name it admits. Otherwise it registers each value. A family saves
-registrations, not implementation: registering a family does not make a server
-recognize every member, and a server lists in discovery each member it does
-recognize ({{discovery}}).
 
 A new revision of an extension whose client-side processing differs registers a
 new value rather than reusing the old one. Registering the new value does not
@@ -925,39 +904,16 @@ availability depends on the deployment environment ({{extension-contents}}).
 ## OAuth Client Capabilities Registry {#iana-registry}
 
 This specification requests that IANA establish an "OAuth Client Capabilities"
-registry in the "OAuth Parameters" registry group. An entry registers either a
-single capability value or a value family ({{syntax}}). Entries are registered
-on a Specification Required basis as defined in {{Section 4.6 of RFC8126}}.
+registry in the "OAuth Parameters" registry group. Values are registered on a
+Specification Required basis as defined in {{Section 4.6 of RFC8126}}.
 
 The registry contains the following fields:
 
 Capability Value:
-: For a single value, the token, which conforms to the `capability` production
-  in {{values}} and does not contain a colon. For a value family, the prefix,
-  which conforms to that production, ends with a colon, and contains no other
-  colon.
+: The token, conforming to the `capability` production in {{values}}.
 
 Description:
-: A brief description of the client behavior signaled by the value, or by each
-  member of the family.
-
-Member Names:
-: For a value family, the source of member names, such as another IANA
-  registry, and the rule that admits names from it, including any names the
-  rule excludes. The family's specification gives each admitted name exactly one
-  spelling, such as the one its source registers; a case variant or alias that
-  the source treats as equivalent is not a member. Members are compared as full
-  values, case-sensitively ({{syntax}}), whatever comparison the source applies.
-  A name with which the member would not conform to the `capability` production
-  cannot be a member. The rule admits a name for what it identifies, such as the
-  kind of algorithm, and not for a status the source can change later, such as
-  an implementation requirement level or deprecation, so that an admitted name
-  stays admitted however late an implementation applies the rule. A name the
-  source adds later is a member if the rule admits it. A name stops being a
-  member only when a revision of the family's specification excludes it, and
-  this field records the exclusion. The other fields, and every requirement this
-  document places on a value, apply to each member. For a single value, "Not
-  applicable".
+: A brief description of the client behavior signaled by the value.
 
 Status:
 : Either `current` or `obsolete`. A value is registered as `current`. Its
@@ -997,14 +953,10 @@ Designated experts evaluating a registration request should:
 - confirm that the value encodes no information about an end user or a specific
   device ({{privacy-considerations}});
 - consider the security, privacy, interoperability, and operational effects of
-  false assertion and signal removal;
-- for a value family, confirm that the rule admits names precisely and as the
-  Member Names field requires, and that CAP-1 through CAP-3 and the criterion in
-  {{eligibility}} hold for every name the rule can admit, including names its
-  source adds later; and
-- reject entries that duplicate the semantics of an existing registration,
-  differ from one only in letter case, or name a document revision rather than
-  a behavior.
+  false assertion and signal removal; and
+- reject values that duplicate the semantics of an existing registration, differ
+  from one only in letter case, or name a document revision rather than a
+  behavior.
 
 The designated experts should presume that a registration is acceptable when
 these requirements are met. They may obtain feedback from the OAuth Working
@@ -1017,9 +969,6 @@ Capability Value:
 
 Description:
 : Reserved. Never a capability; sent alone, it signals no capability.
-
-Member Names:
-: Not applicable
 
 Status:
 : current
@@ -1348,9 +1297,6 @@ Capability Value:
 Description:
 : The client can process a deferred token response.
 
-Member Names:
-: Not applicable
-
 Status:
 : current
 
@@ -1573,9 +1519,9 @@ and is easier to establish before more incompatible carriers ship.
   negotiating content, but the choice is not settled.
 - Whether the HTTP carrier should be a single registered `Prefer` preference
   rather than a dedicated field ({{why-not-prefer}}).
-- Whether the period (`.`) that the syntax allows should carry any structure.
-  No structure is needed today: a revision with different client-side
-  processing registers a new value ({{naming}}).
+- Whether the `.` and `:` characters the syntax allows should carry any
+  structure. No structure is needed today: a revision with different
+  client-side processing registers a new value ({{naming}}).
 - Whether client software capabilities and running instance capabilities are
   adequately separated by the replacement rule in {{precedence}}, or whether
   instance-level identity mechanisms should carry a capability set of their
