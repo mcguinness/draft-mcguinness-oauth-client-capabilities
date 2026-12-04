@@ -120,9 +120,10 @@ absent, removed, added, or untrue leaves the protocol no less secure.
 Neither request carrier can do the other's job. At the authorization endpoint,
 the client constructs a URI for a user agent, which sends the HTTP request with
 its own fields, so a field the client sets cannot cross that redirect. A
-protected resource request is made directly over HTTP but has no OAuth request
-parameters. Two request carriers over one vocabulary is therefore the minimum
-that covers OAuth's topology.
+protected resource request is made directly over HTTP, but its query and
+content belong to the resource's own application protocol, which a request
+parameter would have to share. Two request carriers over one vocabulary is
+therefore the minimum that covers OAuth's topology.
 
 At the token endpoint, which the client calls directly, the parameter is still
 the carrier: OAuth endpoints are extended through registered request
@@ -382,8 +383,9 @@ covers a client that considers its capability set sensitive.
 ## HTTP Field {#field}
 
 The `OAuth-Client-Capabilities` HTTP field allows a client to signal
-capabilities on a request that has no OAuth request parameters, such as a
-protected resource request.
+capabilities on a protected resource request, where a request parameter would
+have to share the query or content with the resource's own application
+protocol ({{asymmetry}}).
 
 The field asserts that whatever processes the response can process the
 behavior: the sender alone, or the sender together with another component on
