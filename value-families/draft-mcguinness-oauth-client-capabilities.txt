@@ -1095,15 +1095,23 @@ Table of Contents
 
    Member Names:  For a value family, the source of member names, such
       as another IANA registry, and the rule that admits names from it,
-      including any names the rule excludes.  A member's name is spelled
-      and compared exactly as its source spells it, and a name with
-      which the member would not conform to the capability production
-      cannot be a member.  A name the source adds later is a member if
-      the rule admits it.  A name the source deprecates remains a member
-      unless a revision of the family's specification excludes it.  The
-      other fields, and every requirement this document places on a
-      value, apply to each member.  For a single value, "Not
-      applicable".
+      including any names the rule excludes.  The family's specification
+      gives each admitted name exactly one spelling, such as the one its
+      source registers; a case variant or alias that the source treats
+      as equivalent is not a member.  Members are compared as full
+      values, case-sensitively (Section 3.1), whatever comparison the
+      source applies.  A name with which the member would not conform to
+      the capability production cannot be a member.  The rule admits a
+      name for what it identifies, such as the kind of algorithm, and
+      not for a status the source can change later, such as an
+      implementation requirement level or deprecation, so that an
+      admitted name stays admitted however late an implementation
+      applies the rule.  A name the source adds later is a member if the
+      rule admits it.  A name stops being a member only when a revision
+      of the family's specification excludes it, and this field records
+      the exclusion.  The other fields, and every requirement this
+      document places on a value, apply to each member.  For a single
+      value, "Not applicable".
 
    Status:  Either current or obsolete.  A value is registered as
       current.  Its change controller MAY later set it to obsolete to
@@ -1144,10 +1152,10 @@ Table of Contents
    *  consider the security, privacy, interoperability, and operational
       effects of false assertion and signal removal;
 
-   *  for a value family, confirm that the rule admits names precisely,
-      and that CAP-1 through CAP-3 and the criterion in Section 8.1 hold
-      for every name the rule can admit, including names its source adds
-      later; and
+   *  for a value family, confirm that the rule admits names precisely
+      and as the Member Names field requires, and that CAP-1 through
+      CAP-3 and the criterion in Section 8.1 hold for every name the
+      rule can admit, including names its source adds later; and
 
    *  reject entries that duplicate the semantics of an existing
       registration, differ from one only in letter case, or name a
