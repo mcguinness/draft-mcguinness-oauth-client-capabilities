@@ -944,13 +944,16 @@ Description:
 Member Names:
 : For a value family, the source of member names, such as another IANA
   registry, and the rule that admits names from it, including any names the
-  rule excludes. A member's name is spelled and compared exactly as its source
-  spells it, and a name with which the member would not conform to the
-  `capability` production cannot be a member. A name the source adds later is
-  a member if the rule admits it. A name the source deprecates remains a member
-  unless a revision of the family's specification excludes it. The other
-  fields, and every requirement this document places on a value, apply to each
-  member. For a single value, "Not applicable".
+  rule excludes. The family's specification gives each admitted name exactly one
+  spelling, such as the one its source registers; a case variant or alias that
+  the source treats as equivalent is not a member. Members are compared as full
+  values, case-sensitively ({{syntax}}), whatever comparison the source applies.
+  A name with which the member would not conform to the `capability` production
+  cannot be a member. A name the source adds later is a member if the rule
+  admits it. A name the source deprecates remains a member unless a revision of
+  the family's specification excludes it. The other fields, and every
+  requirement this document places on a value, apply to each member. For a
+  single value, "Not applicable".
 
 Status:
 : Either `current` or `obsolete`. A value is registered as `current`. Its
