@@ -4,8 +4,8 @@
 
 Web Authorization Protocol                                 K. McGuinness
 Internet-Draft                                               Independent
-Intended status: Standards Track                        13 November 2026
-Expires: 17 May 2027
+Intended status: Standards Track                         4 December 2026
+Expires: 7 June 2027
 
 
                      OAuth 2.0 Client Capabilities
@@ -39,7 +39,7 @@ Status of This Memo
    time.  It is inappropriate to use Internet-Drafts as reference
    material or to cite them other than as "work in progress."
 
-   This Internet-Draft will expire on 17 May 2027.
+   This Internet-Draft will expire on 7 June 2027.
 
 Copyright Notice
 
@@ -167,9 +167,10 @@ Table of Contents
    endpoint, the client constructs a URI for a user agent, which sends
    the HTTP request with its own fields, so a field the client sets
    cannot cross that redirect.  A protected resource request is made
-   directly over HTTP but has no OAuth request parameters.  Two request
-   carriers over one vocabulary is therefore the minimum that covers
-   OAuth's topology.
+   directly over HTTP, but its query and content belong to the
+   resource's own application protocol, which a request parameter would
+   have to share.  Two request carriers over one vocabulary is therefore
+   the minimum that covers OAuth's topology.
 
    At the token endpoint, which the client calls directly, the parameter
    is still the carrier: OAuth endpoints are extended through registered
@@ -469,8 +470,9 @@ Table of Contents
 5.2.  HTTP Field
 
    The OAuth-Client-Capabilities HTTP field allows a client to signal
-   capabilities on a request that has no OAuth request parameters, such
-   as a protected resource request.
+   capabilities on a protected resource request, where a request
+   parameter would have to share the query or content with the
+   resource's own application protocol (Section 1.1).
 
    The field asserts that whatever processes the response can process
    the behavior: the sender alone, or the sender together with another
