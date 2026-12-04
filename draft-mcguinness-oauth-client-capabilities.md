@@ -673,9 +673,11 @@ client_capabilities_supported:
 This metadata member is defined for authorization server metadata {{RFC8414}}
 and for protected resource metadata {{RFC9728}}.
 
-The array MUST NOT contain `none`. If the value is not an array, or any element
-is not a string or does not conform to the `capability` production, the value
-of this member is invalid and MUST be ignored in its entirety.
+The array MUST NOT contain `none` or a family prefix on its own ({{syntax}}); a
+server lists each family member it recognizes by its full value. If the value is
+not an array, or any element is not a string or does not conform to the
+`capability` production, the value of this member is invalid and MUST be
+ignored in its entirety.
 
 A client that has a server's `client_capabilities_supported` SHOULD include in
 a request-level signal to that server only values that appear in it. This does
