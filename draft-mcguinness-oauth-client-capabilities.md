@@ -771,6 +771,14 @@ capability; `draft-ietf-oauth-deferred-token-response` is not. A
 specification MAY register more than one value where a client can usefully
 implement part of it.
 
+A specification registers a value family ({{syntax}}) only where the names
+that distinguish its members already come from a registry of their own, such
+as algorithm identifiers, and one rule can establish CAP-1 through CAP-3 for
+every name it admits. Otherwise it registers each value. A family saves
+registrations, not implementation: registering a family does not make a server
+recognize every member, and a server lists in discovery each member it does
+recognize ({{discovery}}).
+
 A new revision of an extension whose client-side processing differs registers a
 new value rather than reusing the old one. Registering the new value does not
 retire the old one; its change controller can mark it obsolete in the registry
