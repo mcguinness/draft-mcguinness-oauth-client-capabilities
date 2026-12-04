@@ -233,7 +233,18 @@ What a non-conforming value causes differs by carrier, and is stated with each.
 
 Capability values MUST NOT carry parameters. An extension that needs structured
 detail alongside a capability defines a companion request parameter, or uses
-`authorization_details` {{RFC9396}}. The registry is a flat vocabulary.
+`authorization_details` {{RFC9396}}.
+
+On the wire, every capability value is an opaque token. A recipient compares
+full values and needs no knowledge of how a value was registered. The colon
+(`:`) has meaning only for registration: it marks a member of a value family,
+which one registry entry can cover ({{iana-registry}}). The part of the value
+up to and including its first colon is the family's prefix, and the rest is
+the member's name. A prefix with nothing after it is not a member and names no
+behavior. A value registered on its own does not contain a colon. A server
+recognizes a family member only by its full value; a member whose name the
+family does not admit, or whose behavior the server does not implement, is
+unrecognized like any other value.
 
 ## Signaling No Capability {#none-value}
 
@@ -902,16 +913,32 @@ availability depends on the deployment environment ({{extension-contents}}).
 ## OAuth Client Capabilities Registry {#iana-registry}
 
 This specification requests that IANA establish an "OAuth Client Capabilities"
-registry in the "OAuth Parameters" registry group. Values are registered on a
-Specification Required basis as defined in {{Section 4.6 of RFC8126}}.
+registry in the "OAuth Parameters" registry group. An entry registers either a
+single capability value or a value family ({{syntax}}). Entries are registered
+on a Specification Required basis as defined in {{Section 4.6 of RFC8126}}.
 
 The registry contains the following fields:
 
 Capability Value:
-: The token, conforming to the `capability` production in {{values}}.
+: For a single value, the token, which conforms to the `capability` production
+  in {{values}} and does not contain a colon. For a value family, the prefix,
+  which conforms to that production, ends with a colon, and contains no other
+  colon.
 
 Description:
-: A brief description of the client behavior signaled by the value.
+: A brief description of the client behavior signaled by the value, or by each
+  member of the family.
+
+Member Names:
+: For a value family, the source of member names, such as another IANA
+  registry, and the rule that admits names from it, including any names the
+  rule excludes. A member's name is spelled and compared exactly as its source
+  spells it, and a name with which the member would not conform to the
+  `capability` production cannot be a member. A name the source adds later is
+  a member if the rule admits it. A name the source deprecates remains a member
+  unless a revision of the family's specification excludes it. The other
+  fields, and every requirement this document places on a value, apply to each
+  member. For a single value, "Not applicable".
 
 Status:
 : Either `current` or `obsolete`. A value is registered as `current`. Its
@@ -951,10 +978,13 @@ Designated experts evaluating a registration request should:
 - confirm that the value encodes no information about an end user or a specific
   device ({{privacy-considerations}});
 - consider the security, privacy, interoperability, and operational effects of
-  false assertion and signal removal; and
-- reject values that duplicate the semantics of an existing registration, differ
-  from one only in letter case, or name a document revision rather than a
-  behavior.
+  false assertion and signal removal;
+- for a value family, confirm that the rule admits names precisely, and that
+  CAP-1 through CAP-3 and the criterion in {{eligibility}} hold for every name
+  the rule can admit, including names its source adds later; and
+- reject entries that duplicate the semantics of an existing registration,
+  differ from one only in letter case, or name a document revision rather than
+  a behavior.
 
 The designated experts should presume that a registration is acceptable when
 these requirements are met. They may obtain feedback from the OAuth Working
@@ -967,6 +997,9 @@ Capability Value:
 
 Description:
 : Reserved. Never a capability; sent alone, it signals no capability.
+
+Member Names:
+: Not applicable
 
 Status:
 : current
@@ -1294,6 +1327,9 @@ Capability Value:
 
 Description:
 : The client can process a deferred token response.
+
+Member Names:
+: Not applicable
 
 Status:
 : current
