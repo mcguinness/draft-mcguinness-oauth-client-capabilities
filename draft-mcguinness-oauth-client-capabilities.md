@@ -236,7 +236,9 @@ value appears, in every carrier in {{carriers}} and in {{discovery}}:
 - A value MUST conform to the `capability` production.
 - Order is not significant.
 - Duplicates MUST be ignored.
-- A recipient MUST ignore a value it does not recognize.
+- A recipient MUST NOT act on a value it does not recognize, which includes
+  rejecting a request because of it. The value still counts when deciding
+  whether a signal is present ({{precedence}}).
 
 What a non-conforming value causes differs by carrier, and is stated with each.
 
@@ -262,7 +264,7 @@ out-of-band knowledge.
 
 `none` MUST NOT appear together with any capability value. It is registered
 only to reserve the token ({{iana-registry}}) and enables no behavior, so a
-recipient acts on it as on a value it does not recognize ({{syntax}}). Its
+recipient treats it as a value it does not recognize ({{syntax}}). Its
 presence never makes a request parameter, field, client metadata, or discovery
 value invalid.
 
@@ -671,8 +673,8 @@ originating request elicited ({{extension-contents}}).
 
 # Server Behavior {#server-behavior}
 
-A server MUST NOT reject a request solely because a capability value is
-unrecognized. This does not prevent an extension from refusing a request when
+An unrecognized capability value never causes a server to reject a request
+({{syntax}}). This does not prevent an extension from refusing a request when
 the effective capability set provides no usable processing path
 ({{selection}}), or a server from rejecting an oversized signal ({{limits}}) or
 a repeated request parameter ({{param}}).
