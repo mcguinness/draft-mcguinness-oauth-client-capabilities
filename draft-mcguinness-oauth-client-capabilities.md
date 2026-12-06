@@ -339,7 +339,7 @@ The parameter is defined for use at the authorization endpoint and token
 endpoint. A pushed authorization request can carry this parameter as specified
 by {{RFC9126}}. The parameter MAY appear inside a Request Object {{RFC9101}}.
 An extension MAY define its use at another endpoint that accepts OAuth request
-parameters.
+parameters, subject to the condition below on unrecognized parameters.
 
 ~~~ http-message
 POST /token HTTP/1.1
@@ -388,9 +388,10 @@ A client MAY send `client_capabilities` to any authorization server without
 prior knowledge of whether the server implements this specification at the
 authorization or token endpoint. Sections 3.1 and 3.2 of {{RFC6749}} require an
 authorization server to ignore unrecognized request parameters at those
-endpoints. Specifications that define its use at another endpoint MUST ensure
-that unrecognized request parameters are ignored there. No negotiation
-handshake is defined.
+endpoints. An extension MUST NOT define the parameter at another endpoint
+unless that endpoint's specification also requires unrecognized request
+parameters to be ignored, as {{Section 3.1 of RFC8628}} does at the device
+authorization endpoint. No negotiation handshake is defined.
 
 The parameter MUST NOT be sent with an empty value. A client that wants an
 empty effective set omits the parameter when no metadata default applies and
@@ -565,7 +566,8 @@ Other authorization server requests:
   set. At the client registration and client configuration endpoints, a client
   declares capabilities in client metadata instead ({{metadata}}). An extension
   that needs a capability at another such endpoint defines the request
-  parameter there, which makes that endpoint a parameter endpoint.
+  parameter there, where {{param}} permits it, which makes that endpoint a
+  parameter endpoint.
 
 For a request to a parameter endpoint or a protected resource request, the
 effective capability set is determined as follows:
