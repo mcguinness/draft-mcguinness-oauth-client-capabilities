@@ -54,7 +54,7 @@ With a Request Object, and the same metadata default:
 | `"client_capabilities": "\u0062 \u0063"` | (absent) | b, c: escapes are decoded before the value is parsed |
 | One value of 1,000 `a` characters, unescaped: 1,002 octets | (absent) | That value, not recognized |
 | The same value as 1,000 `\u0061` escapes: 6,002 octets | (absent) | (empty), or the request is rejected, where the server's limit is 4096 octets: the serialized escapes are counted ("Limits") |
-| (absent) | `client_capabilities=b` | a: the outside value is not used |
+| (absent) | `client_capabilities=b` | a: the outside value is not used; b at a server that assembles the request from both sources (OpenID Connect Core 1.0, Section 6.3.3) |
 *Request Object test vectors*
 
 A pushed authorization request is form-encoded (RFC 9126, Section 2), so the
@@ -68,7 +68,7 @@ default:
 | Pushed request | Authorization request | Effective set |
 |---|---|---|
 | `client_capabilities=b` | `request_uri` and `client_capabilities=c` | b: a value sent alongside the `request_uri` is not used |
-| No `client_capabilities` | `request_uri` and `client_capabilities=c` | a: the pushed request has no value, so the default applies |
+| No `client_capabilities` | `request_uri` and `client_capabilities=c` | a: the pushed request has no value, so the default applies; c at a server that assembles the request from both sources |
 | `request` holding a Request Object with `"client_capabilities": "b"` | `request_uri` | b |
 *Pushed authorization request test vectors*
 

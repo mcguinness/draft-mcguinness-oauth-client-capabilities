@@ -362,7 +362,12 @@ of {{precedence}}. An authorization request that uses a `request_uri` from a
 pushed authorization request is built as defined in {{RFC9101}}
 ({{Section 4 of RFC9126}}), so the same holds for the parameters that were
 pushed: a `client_capabilities` value sent alongside the `request_uri` is not
-used. Inside a Request Object, the value is a JSON string containing a
+used. An authorization server that instead assembles the request from both
+sources, as Section 6.3.3 of {{OIDC}} describes for OpenID Connect requests,
+uses an outside value when the Request Object or pushed request contains none.
+A client that needs its signal protected therefore puts the value, or `none`,
+inside the Request Object or pushed request. Inside a Request Object, the value
+is a JSON string containing a
 `capability-list`. An empty string is treated as omitted, as for the
 form-encoded parameter, and a value of any other JSON type, including `null`,
 is invalid.
