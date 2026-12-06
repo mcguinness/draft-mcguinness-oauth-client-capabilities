@@ -669,7 +669,9 @@ MUST NOT promote a request-level capability set to durable client metadata or
 to out-of-band knowledge.
 
 A capability in a pushed authorization request applies to the authorization
-request represented by the resulting `request_uri`, and nothing else. A
+request represented by the resulting `request_uri`, and nothing else. If the
+pushed request carries no value, the default applies when the authorization
+server processes that authorization request. A
 capability governing token endpoint behavior MUST be in the effective set for
 the token request that elicits the behavior; the authorization server MUST NOT
 infer it from an earlier request in the grant. An error that an extension
