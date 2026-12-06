@@ -718,7 +718,10 @@ client_capabilities_supported:
   server recognizes and may act upon.
 
 This metadata member is defined for authorization server metadata {{RFC8414}}
-and for protected resource metadata {{RFC9728}}.
+and for protected resource metadata {{RFC9728}}. In authorization server
+metadata, the list covers requests to the authorization server's parameter
+endpoints. A protected resource that an authorization server hosts, such as
+UserInfo, is covered only by protected resource metadata of its own.
 
 The array MUST NOT contain `none`. If the value is not an array, or any element
 is not a string or does not conform to the `capability` production, the value
