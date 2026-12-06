@@ -516,6 +516,13 @@ by {{limits}}. This rule concerns only the `client_capabilities` field; it does
 not change how the containing protocol handles invalid JSON, a failed
 signature, or its other required validation.
 
+A registration response returns the `client_capabilities` value the
+authorization server registered, as it does for all registered metadata
+({{Section 3.2.1 of RFC7591}}). Because that section lets the server replace a
+requested value, the response shows whether the server kept values it does
+not recognize, which take effect if it later recognizes them. Keeping or
+dropping such a value at registration is not acting on it ({{syntax}}).
+
 A default suits a registered client whose instances can all process a behavior
 but whose requests cannot all carry the parameter, such as a client whose
 refresh requests come from a shared OAuth library that cannot add extension
