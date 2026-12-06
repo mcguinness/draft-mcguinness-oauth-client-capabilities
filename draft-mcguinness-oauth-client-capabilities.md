@@ -461,11 +461,14 @@ allow the field in its preflight response, most simply by listing the field
 name in `Access-Control-Allow-Headers`; a `*` value there covers the field only
 when the request's credentials mode is not `include`. Otherwise the browser
 does not send the request, and ignoring unrecognized values cannot help. A
-resource that advertises `client_capabilities_supported` ({{discovery}}) and
-serves browser-based clients therefore allows the field. A browser-based client
-SHOULD NOT send the field on a cross-origin request unless it knows that the
-protected resource allows the field, for example because the resource
-advertises `client_capabilities_supported`.
+protected resource that advertises `client_capabilities_supported`
+({{discovery}}) MUST allow the field in any CORS preflight that it would allow
+if the preflight did not name the field. Advertising values never requires a
+resource to allow an origin, method, or other header that it would not
+otherwise allow. A browser-based client SHOULD NOT send the field on a
+cross-origin request unless it knows that the protected resource allows the
+field, for example because the resource advertises
+`client_capabilities_supported`.
 
 ## Client Metadata Declaration {#metadata}
 
