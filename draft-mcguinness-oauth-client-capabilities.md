@@ -298,7 +298,7 @@ artifact that only that behavior issues. A server MUST apply those checks
 whenever it exercises the behavior. The value can decide whether the server
 exercises the behavior, but it cannot waive those checks. The first sentence
 does not bar an error that {{server-behavior}} permits for a request that is
-inconsistent with an earlier signal. Absence MUST be safe.
+inconsistent with an earlier signal. Absence of a value never weakens security.
 
 ## CAP-2: Capability Signals Do Not Authorize {#cap-2}
 
