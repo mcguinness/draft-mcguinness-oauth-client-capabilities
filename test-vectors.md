@@ -27,6 +27,8 @@ form decoding.
 | `b,c` | (empty) | Invalid: a comma is not allowed |
 | `b` and `c` two spaces apart | (empty) | Invalid: repeated spaces |
 | `*b` | (empty) | Invalid: does not start with a letter |
+| One value of 512 characters | That value, not recognized | The longest value the `capability` production allows |
+| One value of 513 characters | (empty) | Invalid: longer than the `capability` production allows |
 | 64 members, within 4096 octets | all 64 | Within the size every server admits |
 | A list over the server's limit | (empty), or the request is rejected | "Limits" |
 *Request parameter test vectors*
@@ -53,8 +55,8 @@ With a Request Object, and the same metadata default:
 | `"client_capabilities": ""` | (absent) | a: an empty string is treated as omitted |
 | `"client_capabilities": "none"` | (absent) | (empty): overrides the default for this request |
 | `"client_capabilities": "\u0062 \u0063"` | (absent) | b, c: escapes are decoded before the value is parsed |
-| One value of 1,000 `a` characters, unescaped: 1,002 octets | (absent) | That value, not recognized |
-| The same value as 1,000 `\u0061` escapes: 6,002 octets | (absent) | (empty), or the request is rejected, where the server's limit is 4096 octets: the serialized escapes are counted ("Limits") |
+| 500 `a` characters, a space, and 500 `b` characters, unescaped: 1,003 octets | (absent) | Both values, not recognized |
+| The same two values with each letter written as a `\u` escape: 6,003 octets | (absent) | (empty), or the request is rejected, where the server's limit is 4096 octets: the serialized escapes are counted ("Limits") |
 | (absent) | `client_capabilities=b` | a: the outside value is not used; b at a server that assembles the request from both sources (OpenID Connect Core 1.0, Section 6.3.3) |
 | `"client_capabilities": "b"` | `client_capabilities=c&client_capabilities=d` | b: the Request Object's value is used, so the outside copies are not counted |
 *Request Object test vectors*
