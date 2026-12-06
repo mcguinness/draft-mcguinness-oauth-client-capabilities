@@ -128,8 +128,8 @@ therefore the minimum that covers OAuth's topology.
 At the token endpoint, which the client calls directly, the parameter is still
 the carrier: OAuth endpoints are extended through registered request
 parameters, as {{DTR}} does, and one carrier at each endpoint lets a request
-override a client metadata default without combining two signals. The
-extensions in {{existing-drafts}} use the parameter at the authorization
+override a client metadata default without combining two signals. The mappings
+proposed in {{existing-drafts}} would use the parameter at the authorization
 endpoint only for the optional pre-token hint of {{DTR}} ({{apply-dtr}}); the
 parameter's use there anticipates extensions that change the authorization
 response.
@@ -150,8 +150,9 @@ a signal on the request avoids both ({{staged-rollout}}).
 
 This specification defines carriers and a vocabulary, and reserves the `none`
 sentinel ({{none-value}}). It defines no capability values, changes no existing
-parameter, and does not require existing extensions to migrate;
-{{existing-drafts}} describes how the intended first adopters would use it.
+parameter, and does not require existing extensions to migrate.
+{{existing-drafts}} proposes how the two extensions that motivated it could
+adopt it.
 
 Two uses are out of scope. Capability values do not carry deployment-local
 feature flags or rollout cohort membership, whoever assigns it, because neither
@@ -758,6 +759,12 @@ takes effect only with another value in the same effective set, and what a
 server does when the set contains values whose behaviors combine in one
 response or exclude each other.
 
+An extension that already defines its own signal for a behavior, and registers
+a value alongside or in place of it, specifies how the two coexist: which
+advertisement shows that a server recognizes which signal, and what a server
+that recognizes both does with a request whose signals disagree. This
+specification does not decide that precedence ({{example-coexistence}}).
+
 Because capability signals may be removed by an adversary, an extension MUST
 define a safe absent-signal fallback. If the enabled behavior is how a server
 obtains something it requires, the fallback is another path that meets the
@@ -1174,33 +1181,15 @@ Cache-Control: no-store
 ~~~
 {: title="Deferred response to a request that signals the capability"}
 
-The client then polls as {{DTR}} describes. Each poll carries a DPoP proof
-signed by the key that signed the token request's proof, and the access token
-eventually issued is bound to that key. The polls continue the deferral that
-the original request elicited; a registration of the value states whether they
-also carry it ({{signal-scope}}).
+The client then polls as {{DTR}} describes. The polls continue the deferral
+that the original request elicited; a registration of the value states whether
+they also carry it ({{signal-scope}}).
 
 A token request whose effective set does not contain the value never elicits a
 deferral: the authorization server completes it synchronously, or returns an
 error under the grant's rules (Section 5.3 of {{DTR}}), which is
 `invalid_request` after a pre-token hint ({{existing-drafts}}). Omitting the
-value rules out deferral, not failure. The following response to the same token
-request without the value assumes that the authorization server can complete
-every check it requires without deferral:
-
-~~~ http-message
-HTTP/1.1 200 OK
-Content-Type: application/json
-Cache-Control: no-store
-Pragma: no-cache
-
-{
-  "access_token": "2YotnFZFEjr1zCsicMWpAA",
-  "token_type": "DPoP",
-  "expires_in": 3600
-}
-~~~
-{: title="Synchronous response when the value is absent"}
+value rules out deferral, not failure.
 
 A registered client can instead declare the value as a default in its client
 metadata. Every instance covered by the registration can process the behavior
@@ -1240,6 +1229,51 @@ grant_type=authorization_code&code=SplxlOB...
 
 Its token requests are then never deferred: each receives a token response or
 an error.
+
+## Coexistence with an Existing Signal {#example-coexistence}
+
+An extension that adopts a capability value in place of its own signal meets
+servers and clients built to its earlier form. This example uses the
+deferred-response mapping in {{existing-drafts}}, with one precedence choice
+that {{DTR}} would have to make for itself ({{extension-contents}}).
+
+A legacy-only server implements {{DTR}} as published. It advertises
+`deferred_token_response_supported`, may defer when `completion_mode` includes
+`deferred`, and ignores `client_capabilities` as an unrecognized parameter. A
+dual-support server also lists `accept-deferred-response` in
+`client_capabilities_supported`. Under the illustrative precedence rule, it may
+defer when the token request's effective set contains the value, or when the
+request carries no request-level signal ({{precedence}}) and its
+`completion_mode` includes `deferred`. In the second case the deferral comes
+from the extension's own parameter, not from an effective set. That is why this
+server, unlike the one in {{worked-adoption}} and {{example-registration}},
+can defer a request whose effective set lacks the value: there
+`completion_mode` is retired.
+
+An old client sends `completion_mode=deferred`. A new client sends
+`client_capabilities=accept-deferred-response` to a server that lists the
+value, `completion_mode=deferred` to a server that advertises only the
+Boolean, and both to a server whose metadata it does not have. Each request in
+the following table comes from a client that can process a deferred response,
+except the last:
+
+| Token request carries | Legacy-only server | Dual-support server |
+|---|---|---|
+| `completion_mode=deferred` | May defer | May defer |
+| `client_capabilities=accept-deferred-response` | Does not defer | May defer |
+| Both of the above | May defer | May defer |
+| `completion_mode=deferred` and `client_capabilities=none` | May defer | Does not defer |
+{: title="Deferral by server and token request under the illustrative adoption"}
+
+The last request is the conflict: a client sends `none` to withdraw the
+capability, while a library it uses still adds `completion_mode=deferred`. The
+dual-support server does not defer it. The request carries a request-level
+signal, so `completion_mode` is not consulted, and the effective set is empty;
+the server completes the request synchronously or
+returns an error under the grant's rules. The legacy-only server ignores `none`
+and may defer anyway, which this client cannot process. A client therefore
+withdraws the capability from a legacy-only server by omitting
+`completion_mode` as well.
 
 ## Staged Rollout {#staged-rollout}
 
@@ -1354,25 +1388,27 @@ Specification Document(s):
 
 # Applying This Specification to Existing Drafts {#existing-drafts}
 
-This appendix is informative and describes how the two extensions that
-motivated this work would use the mechanism.
+This appendix is informative. It proposes how the two extensions that
+motivated this work could use the mechanism; adopting a mapping is for each
+extension's authors.
 
 ## Deferred Token Response {#apply-dtr}
 
 ### Token Request Signal
 
-`completion_mode=deferred` becomes `client_capabilities` containing
+`completion_mode=deferred` would become `client_capabilities` containing
 `accept-deferred-response`, and `deferred_interactive` would become a second
 value that takes effect only together with it. The second value signals that
 the client can also surface an interaction, and alone it enables nothing,
 since the authorization server still defers only when
 `accept-deferred-response` is in the token request's effective set
 ({{signal-scope}}). The adoption would state that dependency
-({{extension-contents}}).
+({{extension-contents}}). A server that keeps `completion_mode` alongside the
+value is shown in {{example-coexistence}}.
 
 ### Pre-Token Hint
 
-The pre-token hint of {{DTR}} becomes the value in the preceding request's
+The pre-token hint of {{DTR}} would become the value in the preceding request's
 effective set when that set comes from its `client_capabilities` parameter
 ({{precedence}}). A metadata default is not a hint: the client did not send it,
 and counting it would subject a less-capable instance that redeems the code to
@@ -1398,17 +1434,23 @@ capability set rules out deferral but does not guarantee success.
 ### Discovery and Registry
 
 The proposed single-purpose registry is subsumed by {{iana-registry}}, and the
-`deferred_token_response_supported` authorization server metadata Boolean by
-`client_capabilities_supported` containing the value. Either suffices to show
-that a server recognizes the capability, and a disagreement between them
-affects only which values a client chooses to send ({{discovery}}).
+`deferred_token_response_supported` authorization server metadata Boolean
+would be subsumed by `client_capabilities_supported` containing the value. The
+two do not show the same thing. Section 5.1 of {{DTR}} requires a server that
+publishes metadata to advertise the Boolean, so a server built to {{DTR}}
+advertises it while ignoring `client_capabilities`. Only
+`client_capabilities_supported` containing the value shows that a server
+recognizes the capability value ({{discovery}}). How the two signals coexist is
+for {{DTR}} to specify ({{extension-contents}}); {{example-coexistence}} shows
+one choice.
 
 ## Transaction Authorization Challenge {#apply-txn}
 
-`Accept-Txn-Challenge: ?1` becomes `OAuth-Client-Capabilities: txn-challenge`.
-The Boolean becomes membership of `txn-challenge` in the request's effective
-set ({{precedence}}). Out-of-band knowledge of support applies only when the
-request carries no valid field with at least one member.
+`Accept-Txn-Challenge: ?1` would become
+`OAuth-Client-Capabilities: txn-challenge`, and the Boolean would become
+membership of `txn-challenge` in the request's effective set ({{precedence}}).
+Out-of-band knowledge of support applies only when the request carries no valid
+field with at least one member.
 
 # Design Rationale {#rationale}
 
