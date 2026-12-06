@@ -172,6 +172,9 @@ Capability:
 : A named behavior that a client asserts it can process and that a server may
   choose to exercise.
 
+Server:
+: The authorization server or protected resource that receives a request.
+
 Signal:
 : To convey capability values to a server through one of the carriers defined
   in {{carriers}}; as a noun, the values so conveyed.
@@ -265,8 +268,8 @@ A server cannot verify that a client implements what it signals, and a party
 other than the client can add, remove, or send a signal
 ({{unverified-signals}}). The following three constraints keep that from
 weakening security. They are normative and apply to every registered capability
-value and to every use of the carriers in {{carriers}}. These invariants also
-serve as the admission criterion for the registry; see {{eligibility}}.
+value and to every use of the carriers in {{carriers}}. Meeting them is part of
+the admission criterion for the registry ({{eligibility}}).
 
 ## CAP-1: Security Requirements Are Independent of Capability Signals {#cap-1}
 
@@ -714,18 +717,19 @@ it, and how to name the value.
 
 ## Eligibility {#eligibility}
 
-The invariants in {{invariants}} are the admission criterion. A value may be
-justified on either of two grounds: that a server cannot safely exercise the
-behavior without it, or that a server choosing among several paths would
-otherwise select one the client cannot complete ({{selection}}). The second
-requires that the signal can change whether the operation completes, not merely
-make an already-workable path more convenient.
+The admission criterion for the registry has two parts. A value meets the
+invariants in {{invariants}}, and it is justified on one of two grounds: that a
+server cannot safely exercise the behavior without it, or that a server
+choosing among several paths would otherwise select one the client cannot
+complete ({{selection}}). The second ground requires that the signal can change
+whether the operation completes, not merely make an already-workable path more
+convenient.
 
-A property whose usefulness depends on its truth being established is an
-assurance, not a capability, and belongs in client attestation {{ABCA}}, a
-software statement {{RFC7591}}, or an equivalent signed structure. A capability
-is an assertion; an extension that needs to bind it to a key or trust it in a
-policy decision has misclassified it.
+A property whose usefulness depends on its truth being established needs proof,
+and belongs in client attestation {{ABCA}}, a software statement {{RFC7591}},
+or an equivalent signed structure, not in a capability. A capability is an
+assertion; an extension that needs to bind it to a key or trust it in a policy
+decision has misclassified it.
 
 Prefer server-side discovery where it works. If the client-side behavior can be
 specified as a requirement conditioned on something the server advertises in
@@ -792,11 +796,11 @@ implementation details.
 
 ## Naming Guidance {#naming}
 
-A capability value names a specific client behavior that a server may exercise
-after receiving the value, not a document. `accept-deferred-response` is a
-capability; `draft-ietf-oauth-deferred-token-response` is not. A
-specification MAY register more than one value where a client can usefully
-implement part of it.
+A capability value names a specific behavior that a client can process and a
+server may exercise after receiving the value, not a document.
+`accept-deferred-response` is a capability;
+`draft-ietf-oauth-deferred-token-response` is not. A specification MAY register
+more than one value where a client can usefully implement part of it.
 
 A new revision of an extension whose client-side processing differs registers a
 new value rather than reusing the old one. Registering the new value does not
@@ -982,9 +986,9 @@ Specification Document(s):
 
 Designated experts evaluating a registration request should:
 
-- confirm that the value satisfies CAP-1 through CAP-3 in {{invariants}} and the
-  criterion in {{eligibility}}, that the specification meets the
-  requirements this document places on extensions, including those in
+- confirm that the value satisfies CAP-1 through CAP-3 in {{invariants}} and is
+  justified on one of the grounds in {{eligibility}}, that the specification
+  meets the requirements this document places on extensions, including those in
   {{param}}, {{server-behavior}}, {{selection}}, and {{extension-contents}},
   and that its registered absent-signal behavior is at least as conservative
   as what the server would apply had the value never been defined;
