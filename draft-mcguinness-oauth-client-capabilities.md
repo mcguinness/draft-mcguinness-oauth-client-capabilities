@@ -430,17 +430,17 @@ challenge to a component that completes it. Because the field does not
 necessarily identify the OAuth client, client metadata supplies no default for
 it ({{precedence}}).
 
-A client MUST NOT use the field on a request to an endpoint where the
-`client_capabilities` request parameter is defined: the authorization, pushed
+A client MUST NOT send the field on a request it initiates, except on a
+protected resource request as {{precedence}} defines it, such as a request to
+the OpenID Connect UserInfo endpoint {{OIDC}}. At the authorization, pushed
 authorization request, and token endpoints, and any endpoint where an extension
-defines the parameter. It uses the request parameter there ({{param}}), and an
+defines the request parameter, the client uses the request parameter instead
+({{param}}), and an
 authorization server MUST ignore the field on any request to such an endpoint.
 Using only the parameter at these endpoints gives each request one unambiguous
 effective set, and allows Request Object or pushed-request protections where
 those apply. The field plays no part in any other request to an authorization
-server either, even one authorized with an access token, unless it is a
-protected resource request as {{precedence}} defines it, such as a request to
-the OpenID Connect UserInfo endpoint {{OIDC}}.
+server either, even one authorized with an access token.
 
 The field's value is a Structured Fields List ({{Section 3.1 of RFC9651}}). Each
 member MUST be an Item whose bare item is a Token containing a capability value
