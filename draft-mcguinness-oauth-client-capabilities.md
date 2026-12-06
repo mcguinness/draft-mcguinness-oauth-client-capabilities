@@ -401,7 +401,16 @@ empty effective set omits the parameter when no metadata default applies and
 sends `none` when it needs to override such a default.
 
 The parameter is not repeatable: a client sends its list as one space-delimited
-value. An authorization server counts occurrences among the parameters it
+value. A request's parameters are those in the location its endpoint uses for
+the request method: the query component of a GET request to the authorization
+endpoint, and the form-encoded content of a POST request to the authorization
+endpoint (Section 3.1.2.1 of {{OIDC}}), the pushed authorization request
+endpoint ({{Section 2.1 of RFC9126}}), or the token endpoint (for example,
+{{Section 4.1.3 of RFC6749}}). An extension that defines the parameter at
+another endpoint states the location there. A copy anywhere else, such as in
+the query component of a POST request, is not a parameter of the request: it
+is neither used nor counted. An authorization server counts occurrences among
+the parameters it
 processes, after the Request Object, pushed request, and assembly rules above
 select them, and before discarding empty values. If
 `client_capabilities` occurs more than once among them, the request is
