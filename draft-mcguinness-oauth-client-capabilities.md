@@ -948,6 +948,17 @@ the server's `client_capabilities_supported`, restrict request-level signals to
 values it lists, and SHOULD NOT publish the set in public client metadata. A
 signed but unencrypted Request Object provides integrity, not confidentiality.
 
+A client that follows a redirect can send the field to another origin. On a
+cross-origin redirect, Fetch removes `Authorization` but leaves a field such as
+this one in place ({{FETCH}}), so a destination that allows the field in its
+preflight receives the list the client chose for the original resource. A
+client that considers its list sensitive, or chooses it per resource,
+SHOULD NOT let such a redirect carry the field without re-evaluating it for
+the destination. A browser-based client of that kind cannot see where a
+redirect points, because Fetch gives it only an opaque response for a redirect
+it does not follow; it can instead use the "error" redirect mode, which fails
+the request on any redirect, same-origin or not ({{FETCH}}).
+
 Capability values MUST NOT encode information about an end user or a specific
 device. Extensions assess the fingerprinting effect of capabilities whose
 availability depends on the deployment environment ({{extension-contents}}).
