@@ -1269,6 +1269,7 @@ Content-Type: application/json
 
 {
   "redirect_uris": ["https://app.example/cb"],
+  "grant_types": ["authorization_code", "refresh_token"],
   "token_endpoint_auth_method": "none",
   "client_capabilities": ["accept-deferred-response"]
 }
