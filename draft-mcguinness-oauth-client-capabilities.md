@@ -495,12 +495,20 @@ by {{limits}}. This rule concerns only the `client_capabilities` field; it does
 not change how the containing protocol handles invalid JSON, a failed
 signature, or its other required validation.
 
+A default suits a registered client whose instances can all process a behavior
+but whose requests cannot all carry the parameter, such as a client whose
+refresh requests come from a shared OAuth library that cannot add extension
+parameters. Registration lets that client declare support once. Any request
+that omits the parameter receives the default ({{precedence}}), including one
+from an older instance that predates the parameter.
+
 A party publishing or registering this metadata MUST NOT declare a capability
 unless every client instance covered by that metadata can process the enabled
 behavior, or every less-capable instance will override the default on its
-requests. A client whose instances differ can instead omit the field and signal
-capabilities on each request, which does not depend on every less-capable
-instance overriding the default.
+requests. An instance that cannot send the parameter cannot override, so it has
+to be able to process the behavior. A client whose instances differ can instead
+omit the field and signal capabilities on each request, which does not depend
+on every less-capable instance overriding the default.
 
 A client metadata document published at a Client Identifier URL {{CIMD}} is
 publicly retrievable, applies uniformly to every deployment using the URL, and
@@ -1198,9 +1206,10 @@ error under the grant's rules (Section 5.3 of {{DTR}}), which is
 `invalid_request` after a pre-token hint ({{existing-drafts}}). Omitting the
 value rules out deferral, not failure.
 
-A registered client can instead declare the value as a default in its client
-metadata. Every instance covered by the registration can process the behavior
-or overrides the default on its requests ({{metadata}}):
+A registered client can instead declare the value once, as a default in its
+client metadata ({{metadata}}). This suits a client whose instances can all
+process a deferred response but whose refresh requests come from a shared OAuth
+library that cannot add extension parameters:
 
 ~~~ http-message
 POST /register HTTP/1.1
@@ -1215,11 +1224,12 @@ Content-Type: application/json
 ~~~
 {: title="Default capability set in a registration request"}
 
-The registered client's token requests then carry no `client_capabilities`
-parameter and receive the default ({{precedence}}), so the authorization server
-may defer them, and they carry DPoP proofs for the same reason. An instance
-that cannot process a deferred response overrides the default with `none` on
-its requests:
+Token requests that carry no `client_capabilities` parameter, including those
+refresh requests and any from an older instance, receive the default
+({{precedence}}), so the authorization server may defer them, and they carry
+DPoP proofs for the same reason. A request the client builds itself can still
+override the default, for example with `none` when it needs an immediate
+answer:
 
 ~~~ http-message
 POST /token HTTP/1.1
@@ -1232,10 +1242,9 @@ grant_type=authorization_code&code=SplxlOB...
 &code_verifier=dBjftJeZ...
 &client_capabilities=none
 ~~~
-{: title="A less-capable instance overriding the default"}
+{: title="A request overriding the default"}
 
-Its token requests are then never deferred: each receives a token response or
-an error.
+That request is never deferred: it receives a token response or an error.
 
 ## Coexistence with an Existing Signal {#example-coexistence}
 
