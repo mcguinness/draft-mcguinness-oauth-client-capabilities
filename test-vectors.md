@@ -40,6 +40,7 @@ The same metadata default, with the form-encoded request shown before decoding:
 | `client_capabilities=b++c` | (empty) | Invalid after decoding: repeated spaces |
 | `client_capabilities=` | a | An empty value is treated as omitted |
 | `client_capabilities=b&client_capabilities=c` | Request rejected with `invalid_request` | A repeated parameter is malformed |
+| `client_capabilities=&client_capabilities=b` | Request rejected with `invalid_request` | Occurrences are counted before an empty value is discarded |
 *Form-encoded request test vectors*
 
 With a Request Object, and the same metadata default:
@@ -55,21 +56,23 @@ With a Request Object, and the same metadata default:
 | One value of 1,000 `a` characters, unescaped: 1,002 octets | (absent) | That value, not recognized |
 | The same value as 1,000 `\u0061` escapes: 6,002 octets | (absent) | (empty), or the request is rejected, where the server's limit is 4096 octets: the serialized escapes are counted ("Limits") |
 | (absent) | `client_capabilities=b` | a: the outside value is not used; b at a server that assembles the request from both sources (OpenID Connect Core 1.0, Section 6.3.3) |
+| `"client_capabilities": "b"` | `client_capabilities=c&client_capabilities=d` | b: the Request Object's value is used, so the outside copies are not counted |
 *Request Object test vectors*
 
 A pushed authorization request is form-encoded (RFC 9126, Section 2), so the
 request parameter and form-encoded vectors above apply to the value it carries.
 The Request Object vectors apply only when it carries a Request Object (RFC
 9126, Section 3). Such a request has to carry every authorization parameter
-inside the Request Object, so a value outside it, as in the last Request Object
-row, is not allowed there; it is still not used. With the same metadata
-default:
+inside the Request Object, so a value outside it, as in the Request Object rows
+with a value outside it, is not allowed there; it is still not used. With the
+same metadata default:
 
 | Pushed request | Authorization request | Effective set |
 |---|---|---|
 | `client_capabilities=b` | `request_uri` and `client_capabilities=c` | b: a value sent alongside the `request_uri` is not used |
 | No `client_capabilities` | `request_uri` and `client_capabilities=c` | a: the pushed request has no value, so the default applies; c at a server that assembles the request from both sources |
 | `request` holding a Request Object with `"client_capabilities": "b"` | `request_uri` | b |
+| `client_capabilities=b&client_capabilities=c` | `request_uri` | None: the pushed request is rejected with `invalid_request` |
 *Pushed authorization request test vectors*
 
 ## HTTP Field

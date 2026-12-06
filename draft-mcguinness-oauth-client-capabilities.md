@@ -348,7 +348,8 @@ grant_type=refresh_token&refresh_token=tGzv3JOkF0XG5Qx2TlKWIA
 
 The `capability-list` production ({{syntax}}) is applied to the parameter's
 value after `application/x-www-form-urlencoded` decoding. An empty value is
-treated as omitted, as required by {{RFC6749}}. A non-empty value that does not
+treated as omitted, as required by {{RFC6749}}, except that it still counts as
+an occurrence when checking for repetition. A non-empty value that does not
 match this production, including a value with leading, trailing, or repeated
 spaces, is invalid. A recipient MUST treat an invalid value as signaling the
 empty set and MUST NOT reject the request solely because the value is invalid,
@@ -389,11 +390,18 @@ empty effective set omits the parameter when no metadata default applies and
 sends `none` when it needs to override such a default.
 
 The parameter is not repeatable: a client sends its list as one space-delimited
-value. A request that includes `client_capabilities` more than once is
+value. An authorization server counts occurrences among the parameters it
+processes, after the Request Object, pushed request, and assembly rules above
+select them, and before discarding empty values. If
+`client_capabilities` occurs more than once among them, the request is
 malformed, as Sections 3.1 and 3.2 of {{RFC6749}} provide for that
-specification's own parameters, and an authorization server MUST reject it with
-the `invalid_request` error code (Sections 4.1.2.1 and 5.2 of {{RFC6749}}).
-This differs from an invalid value, which is not rejected.
+specification's own parameters, and the authorization server MUST reject it
+with the `invalid_request` error code (Sections 4.1.2.1 and 5.2 of
+{{RFC6749}}). A copy inside a Request Object and another outside it are not a
+repetition, because the selection rules decide which is used. Rejecting a
+repetition keeps a server that would use the first copy and one that would use
+the last from deriving opposite sets from one request. This differs from an
+invalid value, which is not rejected.
 
 Where the parameter would otherwise be carried in the query component of an
 authorization request URI, a pushed authorization request {{RFC9126}} bounds
