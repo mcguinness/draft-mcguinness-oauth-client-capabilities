@@ -214,7 +214,8 @@ A capability value is a bare token. The syntax uses ABNF {{RFC5234}}, including
 its `ALPHA`, `DIGIT`, and `SP` core rules:
 
 ~~~ abnf
-capability        = ALPHA *( ALPHA / DIGIT / "-" / "_" / "." / ":" )
+capability        = ALPHA 0*511capability-char
+capability-char   = ALPHA / DIGIT / "-" / "_" / "." / ":"
 capability-list   = capability *( SP capability )
 ~~~
 {: title="Capability value syntax"}
@@ -224,7 +225,10 @@ either: the value is valid as a sequence of `NQCHAR` in a form-encoded OAuth
 parameter ({{Appendix A of RFC6749}}), and valid as an `sf-token` in a
 structured field ({{Section 3.3.4 of RFC9651}}). That section also encourages
 new fields to use Strings rather than Tokens; this specification uses Tokens so
-that a value has the same form in both carriers, without quoting.
+that a value has the same form in both carriers, without quoting. A value is at
+most 512 characters long, the Token length that every Structured Fields parser
+has to support ({{Section 3.3.4 of RFC9651}}), so no conforming parser fails on
+a valid value.
 
 Capability values are case-sensitive. Four rules apply wherever a capability
 value appears, in every carrier in {{carriers}} and in {{discovery}}:
