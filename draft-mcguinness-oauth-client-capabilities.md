@@ -280,7 +280,9 @@ requests, because removing the value would remove the check. A behavior that a
 capability enables can carry checks of its own, such as sender-constraining an
 artifact that only that behavior issues. A server MUST apply those checks
 whenever it exercises the behavior. The value can decide whether the server
-exercises the behavior, but it cannot waive those checks. Absence MUST be safe.
+exercises the behavior, but it cannot waive those checks. The first sentence
+does not bar an error that {{server-behavior}} permits for a request that is
+inconsistent with an earlier signal. Absence MUST be safe.
 
 ## CAP-2: Capability Signals Do Not Authorize {#cap-2}
 
@@ -619,7 +621,9 @@ A capability in a pushed authorization request applies to the authorization
 request represented by the resulting `request_uri`, and nothing else. A
 capability governing token endpoint behavior MUST be in the effective set for
 the token request that elicits the behavior; the authorization server MUST NOT
-infer it from an earlier request in the grant. Each request in a sequence that
+infer it from an earlier request in the grant. An error that an extension
+defines for a request inconsistent with an earlier signal ({{server-behavior}})
+infers nothing: it refuses the request. Each request in a sequence that
 an extension defines, such as a poll after a deferred response or a retry after
 a challenge, has its own effective set. The extension states whether a
 follow-on request has to carry the value or continues the behavior that the
@@ -640,8 +644,14 @@ to exercise optional behavior.
 This specification does not define an error for an absent capability and does
 not give any capability mandatory-to-understand semantics; see {{no-require}}.
 An extension MAY define an error for a case in which the server cannot proceed
-without a particular client-side behavior. Such an error reports the
-extension's condition; it does not turn the signal into an authorization input.
+without a particular client-side behavior. It MAY also define an error for a
+request whose effective set lacks a value that the request-level signal of an
+earlier request in the same grant carried, such as a token request after a hint
+on the authorization request, provided the error is a final refusal that issues
+nothing and no security property depends on it: removing the earlier signal
+removes the error, and the request is then handled under its own effective set.
+Either error reports the extension's condition; it does not turn the signal
+into an authorization input.
 
 ## Selecting Among Alternatives {#selection}
 
@@ -819,9 +829,11 @@ a Request Object, or a signed software statement can authenticate or protect
 the assertion without proving it true.
 
 On the front channel, the user agent or another intermediary can modify a bare
-request parameter. Injection can produce a response the client cannot process;
-removal can deny optional functionality. Under CAP-1 through CAP-3, neither may
-weaken security, grant authorization, or skip evidence required by the enabled
+request parameter. Injection can produce a response the client cannot process,
+or, where an extension defines an error for a request inconsistent with an
+earlier signal ({{server-behavior}}), make a later request fail; removal can
+deny optional functionality. Under CAP-1 through CAP-3, neither may weaken
+security, grant authorization, or skip evidence required by the enabled
 behavior.
 
 A signal is not an access control. Any party that can send a request, including
@@ -949,9 +961,9 @@ Designated experts evaluating a registration request should:
 - confirm that the value satisfies CAP-1 through CAP-3 in {{invariants}} and the
   criterion in {{eligibility}}, that the specification meets the
   requirements this document places on extensions, including those in
-  {{param}}, {{selection}}, and {{extension-contents}}, and that its registered
-  absent-signal behavior is at least as conservative as what the server would
-  apply had the value never been defined;
+  {{param}}, {{server-behavior}}, {{selection}}, and {{extension-contents}},
+  and that its registered absent-signal behavior is at least as conservative
+  as what the server would apply had the value never been defined;
 - confirm that the specification defines the optional behavior enabled and
   identifies every applicable carrier and endpoint;
 - confirm that the value encodes no information about an end user or a specific
@@ -1358,15 +1370,13 @@ consent requirement is relaxed (CAP-2).
 The rule in Section 5.2 of {{DTR}} that a token request omitting `deferred`
 after a hint is rejected with `invalid_request` carries over, whether or not
 the server acted on the hint: a token request whose effective set lacks the
-value after a hint, including one that sends `none`, is rejected. That is an
-error the extension defines ({{server-behavior}}), and a consequence of the
-earlier request rather than a capability carried forward: the token request is
-deferred only if its own effective set contains the value ({{signal-scope}}).
-Nor is it a security check, which CAP-1 bars. If the hint is stripped, the
-check goes with it, but the token request is still handled under its own
-effective set and the absent-signal behavior, so no protection is lost. Leaving
-the value out of the token request's effective capability set rules out
-deferral but does not guarantee success.
+value after a hint, including one that sends `none`, is rejected. That is the
+consistency error {{server-behavior}} permits, not a capability carried
+forward: the token request is deferred only if its own effective set contains
+the value ({{signal-scope}}), and if the hint is stripped, the error goes with
+it and the token request is handled under its own effective set and the
+absent-signal behavior. Leaving the value out of the token request's effective
+capability set rules out deferral but does not guarantee success.
 
 ### Discovery and Registry
 
