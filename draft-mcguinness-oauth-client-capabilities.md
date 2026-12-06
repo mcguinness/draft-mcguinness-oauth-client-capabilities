@@ -232,6 +232,12 @@ value appears, in every carrier in {{carriers}} and in {{discovery}}:
 
 What a non-conforming value causes differs by carrier, and is stated with each.
 
+Signaling several values asserts that the client can process each behavior as
+its own extension defines it, and nothing about how they combine. Where one
+value depends on another, two behaviors combine in one response, or two
+behaviors exclude each other, the extensions concerned define the result
+({{extension-contents}}).
+
 Capability values MUST NOT carry parameters. An extension that needs structured
 detail alongside a capability defines a companion request parameter, or uses
 `authorization_details` {{RFC9396}}. The registry is a flat vocabulary.
@@ -746,6 +752,11 @@ the value is meaningful, and which follow-on requests, such as polls or
 retries, carry it ({{signal-scope}}). If the extension defines out-of-band
 knowledge, it states how a client learns that it applies, so that the client
 knows when to send `none`.
+
+An extension also states how its value relates to other values: whether it
+takes effect only with another value in the same effective set, and what a
+server does when the set contains values whose behaviors combine in one
+response or exclude each other.
 
 Because capability signals may be removed by an adversary, an extension MUST
 define a safe absent-signal fallback. If the enabled behavior is how a server
@@ -1352,9 +1363,12 @@ motivated this work would use the mechanism.
 
 `completion_mode=deferred` becomes `client_capabilities` containing
 `accept-deferred-response`, and `deferred_interactive` would become a second
-value that a client sends together with it. The authorization server still
-defers only when `accept-deferred-response` is in the token request's effective
-set ({{signal-scope}}).
+value that takes effect only together with it. The second value signals that
+the client can also surface an interaction, and alone it enables nothing,
+since the authorization server still defers only when
+`accept-deferred-response` is in the token request's effective set
+({{signal-scope}}). The adoption would state that dependency
+({{extension-contents}}).
 
 ### Pre-Token Hint
 
