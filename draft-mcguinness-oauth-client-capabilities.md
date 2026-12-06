@@ -274,9 +274,13 @@ lead it to accept weaker client authentication, sender constraining, or user
 authentication than that assurance demands. Among paths that meet that
 assurance, a value can affect which one the server takes ({{selection}}).
 
-A capability MUST NOT enable a security check that the server would otherwise
-skip, including stricter validation of the client's own requests, because
-removing the value would remove the check. Absence MUST be safe.
+A capability MUST NOT enable a security check on behavior that occurs whether
+or not the value is present, including stricter validation of the client's own
+requests, because removing the value would remove the check. A behavior that a
+capability enables can carry checks of its own, such as sender-constraining an
+artifact that only that behavior issues. A server MUST apply those checks
+whenever it exercises the behavior. The value can decide whether the server
+exercises the behavior, but it cannot waive those checks. Absence MUST be safe.
 
 ## CAP-2: Capability Signals Do Not Authorize {#cap-2}
 
