@@ -1423,7 +1423,7 @@ Endpoints:
   or pushed authorization request endpoint ({{existing-drafts}})
 
 Change Controller:
-: The party responsible for the registration
+: IETF
 
 Specification Document(s):
 : {{DTR}}
