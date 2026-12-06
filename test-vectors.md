@@ -43,6 +43,7 @@ The same metadata default, with the form-encoded request shown before decoding:
 | `client_capabilities=` | a | An empty value is treated as omitted |
 | `client_capabilities=b&client_capabilities=c` | Request rejected with `invalid_request` | A repeated parameter is malformed |
 | `client_capabilities=&client_capabilities=b` | Request rejected with `invalid_request` | Occurrences are counted before an empty value is discarded |
+| `POST /token?client_capabilities=b` with `client_capabilities=c` in the form body | c | Token request parameters are in the form body; the copy in the query component is neither used nor counted |
 *Form-encoded request test vectors*
 
 With a Request Object, and the same metadata default:
