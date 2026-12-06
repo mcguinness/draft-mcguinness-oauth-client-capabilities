@@ -526,8 +526,9 @@ Request to a parameter endpoint:
   ({{param}}), and its default is client metadata ({{metadata}}).
 
 Protected resource request:
-: A request with which a client accesses data that a protected resource serves,
-  including a resource that an authorization server hosts, such as UserInfo.
+: A request with which a client accesses protected data or invokes a protected
+  operation at a protected resource, including a resource that an authorization
+  server hosts, such as UserInfo.
   Its request-level signal is the `OAuth-Client-Capabilities` field
   ({{field}}), and its default is any out-of-band knowledge an extension
   defines.
