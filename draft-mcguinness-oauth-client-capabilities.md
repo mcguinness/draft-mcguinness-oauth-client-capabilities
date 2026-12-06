@@ -749,10 +749,13 @@ knows when to send `none`.
 
 Because capability signals may be removed by an adversary, an extension MUST
 define a safe absent-signal fallback. If the enabled behavior is how a server
-obtains something it requires, the fallback is refusal, not proceeding without
-it. An extension that cannot describe a fallback at least as conservative as
-the pre-extension behavior has not satisfied CAP-1, whatever the value is
-named. The registration records the fallback ({{iana-registry}}).
+obtains something it requires, the fallback is another path that meets the
+requirement ({{selection}}), or refusal when none is available, and never
+proceeding without it. An extension can specify refusal as its own fallback;
+that does not stop a server from taking another path that meets the
+requirement. An extension that cannot describe a fallback at least as
+conservative as the pre-extension behavior has not satisfied CAP-1, whatever
+the value is named. The registration records the fallback ({{iana-registry}}).
 
 Acting on a falsely asserted capability can consume server, downstream, and
 human resources, such as pending state, approval prompts, and notifications to
@@ -1447,9 +1450,10 @@ a Structured Fields List ({{field}}).
 ## Applying the Admission Criterion {#admission}
 
 The behaviors in {{existing-drafts}} qualify if their registrations state the
-safe fallback: a synchronous response or error for deferred response, and
-refusal without the optional transaction challenge. Signal removal suppresses
-optional behavior without weakening a security check.
+safe fallback: a synchronous response or error for deferred response, and,
+without the optional transaction challenge, another path that meets the
+requirement or refusal. Signal removal suppresses optional behavior without
+weakening a security check.
 
 Similar-looking behaviors do not necessarily qualify. A signal cannot gate DPoP
 nonce enforcement {{RFC9449}}, because removing it would weaken replay
