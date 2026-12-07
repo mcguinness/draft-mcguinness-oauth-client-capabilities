@@ -966,14 +966,20 @@ security analysis states how its behavior meets it.
 
 Because capability signals may be removed by an adversary, each extension
 defines a safe absent-signal fallback ({{extension-contents}}), so removal
-costs client functionality, never a server security property. Removing a
-signal that narrows a set widens it instead: stripping a request parameter
-that overrides a metadata default restores the default, and stripping a field
-that replaces out-of-band knowledge, or corrupting it so that it is invalid,
-restores that knowledge. Either can lead a server to exercise a behavior the
-instance cannot
-process, which is a failed exchange, not a weakened one. Injecting `none`
-removes a default, which is the safe direction. A signed Request Object or a
+costs client functionality, never a server security property.
+
+Removing a signal that narrows a set widens it instead:
+
+- Stripping a request parameter that overrides a metadata default restores
+  the default.
+- Stripping a field that replaces out-of-band knowledge, or corrupting it so
+  that it is invalid, restores that knowledge.
+
+Either can lead a server to exercise a behavior the instance cannot process,
+which is a failed exchange, not a weakened one. Injecting `none` removes a
+default, which is the safe direction.
+
+A signed Request Object or a
 pushed authorization request protects a front-channel override only where the
 authorization server enforces its use, since otherwise an attacker can
 substitute an unprotected request: `require_signed_request_object`
