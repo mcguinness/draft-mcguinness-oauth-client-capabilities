@@ -422,16 +422,20 @@ Table of Contents
    A protected resource request is one with which a client accesses
    protected data or invokes a protected operation at a protected
    resource, including a resource that an authorization server hosts,
-   such as UserInfo.  A request to an authorization server that fits
-   none of the first three rows, such as one to the introspection
-   [RFC7662], revocation [RFC7009], client registration [RFC7591], or
-   client configuration [RFC7592] endpoint, or to the device
+   such as UserInfo.  A request to an authorization server endpoint at
+   which a client or another party performs an OAuth operation, such as
+   obtaining, inspecting, or revoking a grant or token, or managing a
+   registration, is in the last row unless it is a request to a
+   parameter endpoint.  Examples are requests to the introspection
+   [RFC7662], revocation [RFC7009], client registration [RFC7591], and
+   client configuration [RFC7592] endpoints, and to the device
    authorization endpoint [RFC8628] at a server that implements no
-   extension defining the parameter there, is in the last row, even when
-   it is authorized with an access token and even if the endpoint's own
-   specification calls it a protected resource.  At the registration and
-   client configuration endpoints, a client declares capabilities in
-   client metadata instead (Section 5.3).
+   extension defining the parameter there.  Such a request is in the
+   last row even when it is authorized with an access token, and even if
+   the endpoint's own specification calls it a protected resource, as
+   Section 2 of [RFC7592] does for client configuration.  At the
+   registration and client configuration endpoints, a client declares
+   capabilities in client metadata instead (Section 5.3).
 
 5.1.  Request Parameter
 
@@ -1095,17 +1099,17 @@ Table of Contents
    removal costs client functionality, never a server security property.
    Removing a signal that narrows a set widens it instead: stripping a
    request parameter that overrides a metadata default restores the
-   default, and stripping or corrupting a field that replaces out-of-
-   band knowledge restores that knowledge.  Either can lead a server to
-   exercise a behavior the instance cannot process, which is a failed
-   exchange, not a weakened one.  Injecting none removes a default,
-   which is the safe direction.  A signed Request Object or a pushed
-   authorization request protects a front-channel override only where
-   the authorization server enforces its use, since otherwise an
-   attacker can substitute an unprotected request:
-   require_signed_request_object (Section 10.5 of [RFC9101]) for Request
-   Objects, and require_pushed_authorization_requests (Section 5 of
-   [RFC9126]) or equivalent policy for pushed requests.
+   default, and stripping a field that replaces out-of-band knowledge,
+   or corrupting it so that it is invalid, restores that knowledge.
+   Either can lead a server to exercise a behavior the instance cannot
+   process, which is a failed exchange, not a weakened one.  Injecting
+   none removes a default, which is the safe direction.  A signed
+   Request Object or a pushed authorization request protects a front-
+   channel override only where the authorization server enforces its
+   use, since otherwise an attacker can substitute an unprotected
+   request: require_signed_request_object (Section 10.5 of [RFC9101])
+   for Request Objects, and require_pushed_authorization_requests
+   (Section 5 of [RFC9126]) or equivalent policy for pushed requests.
 
    A security check that CAP-1 bars a capability from enabling belongs
    in policy or an authenticated negotiation mechanism.

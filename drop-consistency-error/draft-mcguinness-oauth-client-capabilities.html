@@ -1710,16 +1710,20 @@ what applies when it carries no signal:<a href="#section-5-1" class="pilcrow">¶
       </table>
 <p id="section-5-3">A protected resource request is one with which a client accesses protected
 data or invokes a protected operation at a protected resource, including a
-resource that an authorization server hosts, such as UserInfo. A request to an
-authorization server that fits none of the first three rows, such as one to
-the introspection <span>[<a href="#RFC7662" class="cite xref">RFC7662</a>]</span>, revocation <span>[<a href="#RFC7009" class="cite xref">RFC7009</a>]</span>, client registration
-<span>[<a href="#RFC7591" class="cite xref">RFC7591</a>]</span>, or client configuration <span>[<a href="#RFC7592" class="cite xref">RFC7592</a>]</span> endpoint, or to the device
-authorization endpoint <span>[<a href="#RFC8628" class="cite xref">RFC8628</a>]</span> at a server that implements no extension
-defining the parameter there, is in the last row,
-even when it is authorized with an access token and even if the endpoint's own
-specification calls it a protected resource. At the registration and client
-configuration endpoints, a client declares capabilities in client metadata
-instead (<a href="#metadata" class="auto internal xref">Section 5.3</a>).<a href="#section-5-3" class="pilcrow">¶</a></p>
+resource that an authorization server hosts, such as UserInfo. A request to
+an authorization server endpoint at which a client or another party performs
+an OAuth operation, such as obtaining, inspecting, or revoking a grant or
+token, or managing a registration, is in the last row unless it is a request
+to a parameter endpoint. Examples are requests to the introspection
+<span>[<a href="#RFC7662" class="cite xref">RFC7662</a>]</span>, revocation <span>[<a href="#RFC7009" class="cite xref">RFC7009</a>]</span>, client registration <span>[<a href="#RFC7591" class="cite xref">RFC7591</a>]</span>, and
+client configuration <span>[<a href="#RFC7592" class="cite xref">RFC7592</a>]</span> endpoints, and to the device authorization
+endpoint <span>[<a href="#RFC8628" class="cite xref">RFC8628</a>]</span> at a server that implements no extension defining the
+parameter there. Such a request is in the last row even when it is
+authorized with an access token, and even if the endpoint's own
+specification calls it a protected resource, as <span><a href="https://rfc-editor.org/rfc/rfc7592#section-2" class="relref">Section 2</a> of [<a href="#RFC7592" class="cite xref">RFC7592</a>]</span>
+does for client configuration. At the registration and client configuration
+endpoints, a client declares capabilities in client metadata instead
+(<a href="#metadata" class="auto internal xref">Section 5.3</a>).<a href="#section-5-3" class="pilcrow">¶</a></p>
 <div id="param">
 <section id="section-5.1">
         <h3 id="name-request-parameter">
@@ -2414,9 +2418,10 @@ security analysis states how its behavior meets it.<a href="#section-9.1-3" clas
 defines a safe absent-signal fallback (<a href="#extension-contents" class="auto internal xref">Section 8.2</a>), so removal
 costs client functionality, never a server security property. Removing a
 signal that narrows a set widens it instead: stripping a request parameter
-that overrides a metadata default restores the default, and stripping or
-corrupting a field that replaces out-of-band knowledge restores that
-knowledge. Either can lead a server to exercise a behavior the instance cannot
+that overrides a metadata default restores the default, and stripping a field
+that replaces out-of-band knowledge, or corrupting it so that it is invalid,
+restores that knowledge. Either can lead a server to exercise a behavior the
+instance cannot
 process, which is a failed exchange, not a weakened one. Injecting <code>none</code>
 removes a default, which is the safe direction. A signed Request Object or a
 pushed authorization request protects a front-channel override only where the
