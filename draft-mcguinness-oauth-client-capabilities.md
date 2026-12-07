@@ -777,13 +777,18 @@ The array MUST NOT contain `none`. If the value is not an array, or any element
 is not a string or does not conform to the `capability` production, the value
 of this member is invalid and MUST be ignored in its entirety.
 
-A client that has a server's `client_capabilities_supported` SHOULD include in
-a request-level signal to that server only values that appear in it. This does
-not apply to `none` ({{none-value}}), which a server does not list: if
-filtering leaves no value and the client needs to override a metadata default
-or out-of-band knowledge, it sends `none`. A client that does not have the list
-MAY signal values without retrieving it first, except as {{field}} limits for
-browser-based clients; a server that does not recognize a value ignores it.
+What a client sends depends on whether it has the server's
+`client_capabilities_supported`:
+
+- A client that has a server's `client_capabilities_supported` SHOULD include
+  in a request-level signal to that server only values that appear in it.
+  This does not apply to `none` ({{none-value}}), which a server does not
+  list. If filtering leaves no value and the client needs to override a
+  metadata default or out-of-band knowledge, it sends `none`.
+- A client that does not have the list MAY signal values without retrieving
+  it first, except as {{field}} limits for browser-based clients; a server
+  that does not recognize a value ignores it.
+
 Advertising recognized values lets a client that has the list bound request
 size and fingerprinting exposure, following the pattern of Client Hints
 {{RFC8942}}.
