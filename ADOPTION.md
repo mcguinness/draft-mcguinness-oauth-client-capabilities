@@ -74,6 +74,45 @@ request of a client that never sent the hint fail with `invalid_request`. An
 injected declaration cannot cause that error, though it can steer the grant
 onto a path that a token request without the value cannot complete.
 
+### Examples of an advance declaration
+
+These examples assume the hint mapping above, which the draft's summary table
+leaves open. A pushed authorization request carries the declaration in its
+body, which keeps the value off the authorization URI. The value applies only
+to the authorization request that the resulting `request_uri` represents
+("Scope of a Signal"):
+
+~~~ http
+POST /par HTTP/1.1
+Host: as.example.com
+Content-Type: application/x-www-form-urlencoded
+
+response_type=code&client_id=https%3A%2F%2Fapp.example%2Fclient
+&redirect_uri=https%3A%2F%2Fapp.example%2Fcb
+&code_challenge=W6uP...&code_challenge_method=S256
+&client_capabilities=accept-deferred-response
+~~~
+
+The authorization server can use the declaration in choosing a path for the
+grant ("Selecting Among Alternatives"), but does not reject a token request for
+omitting the value ("Scope of a Signal").
+
+In the claims of a Request Object, the value is a JSON string, not an array
+("Request Parameter"):
+
+~~~ json
+{
+  "iss": "https://app.example/client",
+  "aud": "https://as.example.com",
+  "response_type": "code",
+  "client_id": "https://app.example/client",
+  "redirect_uri": "https://app.example/cb",
+  "code_challenge": "W6uP...",
+  "code_challenge_method": "S256",
+  "client_capabilities": "accept-deferred-response"
+}
+~~~
+
 ### Discovery and registry
 
 The proposed single-purpose registry is subsumed by the draft's "OAuth Client

@@ -1185,50 +1185,6 @@ behavior applies at every authorization server that supports it: once
 without DPoP {{RFC9449}}. Such a field cannot be a capability ({{invariants}}),
 and staging a change to it remains a problem for client metadata itself.
 
-## Pushed Authorization Request {#example-par}
-
-A pushed authorization request carries the parameter in its body, which keeps
-the value off the authorization URI. The value applies only to the
-authorization request that the resulting `request_uri` represents
-({{signal-scope}}). This example assumes that {{DTR}} also replaced its
-pre-token hint with an advance declaration, which the mapping in
-{{existing-drafts}} leaves open:
-
-~~~ http-message
-POST /par HTTP/1.1
-Host: as.example.com
-Content-Type: application/x-www-form-urlencoded
-
-response_type=code&client_id=https%3A%2F%2Fapp.example%2Fclient
-&redirect_uri=https%3A%2F%2Fapp.example%2Fcb
-&code_challenge=W6uP...&code_challenge_method=S256
-&client_capabilities=accept-deferred-response
-~~~
-{: title="Capability carried in a pushed authorization request"}
-
-The authorization server could use the declaration in choosing a path for the
-grant ({{selection}}), but would not reject a token request for omitting the
-value ({{signal-scope}}).
-
-## Request Object {#example-request-object}
-
-Under the assumption in {{example-par}}, the value in the claims of a Request
-Object is a JSON string, not an array ({{param}}):
-
-~~~ json
-{
-  "iss": "https://app.example/client",
-  "aud": "https://as.example.com",
-  "response_type": "code",
-  "client_id": "https://app.example/client",
-  "redirect_uri": "https://app.example/cb",
-  "code_challenge": "W6uP...",
-  "code_challenge_method": "S256",
-  "client_capabilities": "accept-deferred-response"
-}
-~~~
-{: title="Capability carried in Request Object claims"}
-
 ## Illustrative Registry Entry {#example-registration}
 
 The following is an illustrative entry for the deferred-response behavior in
