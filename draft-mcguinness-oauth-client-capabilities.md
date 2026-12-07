@@ -332,7 +332,9 @@ what applies when it carries no signal:
 
 A protected resource request is one with which a client accesses protected
 data or invokes a protected operation at a protected resource, including a
-resource that an authorization server hosts, such as UserInfo. A request to
+resource that an authorization server hosts, such as UserInfo.
+
+A request to
 an authorization server endpoint at which a client or another party performs
 an OAuth operation, such as obtaining, inspecting, or revoking a grant or
 token, or managing a registration, is in the last row unless it is a request
