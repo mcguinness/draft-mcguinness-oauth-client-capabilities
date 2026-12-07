@@ -784,14 +784,8 @@ specification documents the value, and an IETF-stream specification that will
 be published as an RFC can also use early allocation {{RFC7120}}.
 
 A value SHOULD NOT carry a revision number, which is a document reference that
-means nothing once the draft is published. Where the revised behavior can be
-named, name it; where it cannot, because a format changed in many small ways
-at once, a bare sequence suffix indexes variants. For example, if a later
-revision changes a
-transaction authorization challenge from form-encoded parameters to a JWT,
-`txn-challenge-jwt` is the preferred value for the revised behavior,
-`txn-challenge-2` is acceptable where no behavioral name is available, and
-`txn-challenge-11`, a draft revision number, is not.
+means nothing once the draft is published. Where a revised behavior cannot be
+named, a bare sequence suffix, such as `txn-challenge-2`, indexes variants.
 
 A protocol version is not a capability under any name, such as `oauth-2.1`,
 because a version changes how a server processes requests rather than what a
