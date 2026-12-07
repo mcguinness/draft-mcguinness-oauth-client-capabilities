@@ -49,7 +49,6 @@ informative:
   RFC9396:
   RFC9449:
   RFC9700:
-  OAUTH21: I-D.ietf-oauth-v2-1
   DTR: I-D.ietf-oauth-deferred-token-response
   TXN-CHALLENGE: I-D.rosomakho-oauth-txn-challenge
   CIMD: I-D.ietf-oauth-client-id-metadata-document
@@ -794,8 +793,9 @@ transaction authorization challenge from form-encoded parameters to a JWT,
 `txn-challenge-2` is acceptable where no behavioral name is available, and
 `txn-challenge-11`, a draft revision number, is not.
 
-A protocol version is not a capability under any name, such as `oauth-2.1`
-({{profiles}}).
+A protocol version is not a capability under any name, such as `oauth-2.1`,
+because a version changes how a server processes requests rather than what a
+client must process in a response.
 
 # Security Considerations {#security-considerations}
 
@@ -1307,24 +1307,6 @@ the server implement something, while a capability states that the client can
 process behavior the server remains free not to exercise. Extensions needing
 hard failure define their own errors; CAP-1 still prevents removal from
 weakening security.
-
-## Capabilities and Profile Selection {#profiles}
-
-Selecting a protocol version or profile, such as OAuth 2.0 or OAuth 2.1 rules
-for a client, is outside this mechanism. A version changes
-the authorization server's request-processing policy, not what a client must
-process in a response, and a signal that enables a check is what CAP-1
-excludes. OAuth 2.1 leaves the choice to the authorization server's
-configuration for each client and defines no version signal
-({{Section 1.8 of OAUTH21}}). A revision that changes what a client must
-process in a response is different: {{naming}} gives it a new capability value.
-
-A version selector sent on each request, so that updated releases can opt in,
-cannot establish a security minimum while requests without it are still
-accepted, because an attacker using the same `client_id` omits it. Protections
-attached to credentials issued under such a selector, such as rotation of a
-refresh token family ({{Section 4.3.1 of OAUTH21}}), can persist after a later
-omission.
 
 ## Trade-offs {#tradeoffs}
 
