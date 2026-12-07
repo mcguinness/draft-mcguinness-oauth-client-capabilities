@@ -194,7 +194,7 @@ Parameter endpoint:
 Request-level signal:
 : The signal carried on the request itself: the request parameter on a request
   to a parameter endpoint, or the HTTP field on a protected resource request
-  ({{precedence}}). Client metadata supplies a default, not a request-level
+  ({{carriers}}). Client metadata supplies a default, not a request-level
   signal.
 
 Out-of-band knowledge:
@@ -333,11 +333,12 @@ what applies when it carries no signal:
 
 A protected resource request is one with which a client accesses protected
 data or invokes a protected operation at a protected resource, including a
-resource that an authorization server hosts, such as UserInfo. A request to
-any other authorization server endpoint at which the server implements no
-extension defining the parameter, such as the introspection {{RFC7662}},
-revocation {{RFC7009}}, device authorization {{RFC8628}}, client registration
-{{RFC7591}}, or client configuration {{RFC7592}} endpoint, is in the last row,
+resource that an authorization server hosts, such as UserInfo. A request to an
+authorization server that fits none of the first three rows, such as one to
+the introspection {{RFC7662}}, revocation {{RFC7009}}, client registration
+{{RFC7591}}, or client configuration {{RFC7592}} endpoint, or to the device
+authorization endpoint {{RFC8628}} at a server that implements no extension
+defining the parameter there, is in the last row,
 even when it is authorized with an access token and even if the endpoint's own
 specification calls it a protected resource. At the registration and client
 configuration endpoints, a client declares capabilities in client metadata
@@ -507,8 +508,9 @@ serializes an empty List by omitting the field ({{Section 3.1 of RFC9651}}),
 and parses an empty field value as an empty List.
 
 `OAuth-Client-Capabilities` is not a CORS-safelisted request header
-{{FETCH}}, so a browser sends it on a cross-origin request only after a
-preflight that allows it, and a `*` in `Access-Control-Allow-Headers` covers it
+{{FETCH}}, so a browser sends a cross-origin request that carries it only
+after a preflight that allows the field, and a `*` in
+`Access-Control-Allow-Headers` covers it
 only when the request's credentials mode is not `include`. A protected
 resource that advertises `client_capabilities_supported` ({{discovery}}) MUST
 allow the field in any CORS preflight that it would allow if the preflight did
@@ -676,7 +678,8 @@ as {{metadata}} requires, because rejecting it would be a terminal discovery
 failure ({{Section 6.1 of CIMD}}) that fails the client's requests until the
 document changes. Limits on the whole document, such as the maximum response
 size in {{Section 10.11 of CIMD}}, still apply, even when the field accounts
-for most of its size.
+for most of its size; a client publishing its metadata this way keeps the
+field well within them.
 
 ## Scope of a Signal {#signal-scope}
 
@@ -873,8 +876,8 @@ server may exercise after receiving the value, not a document:
 more than one value where a client can usefully implement part of it.
 
 A new revision of an extension whose client-side processing differs registers a
-new value rather than reusing the old one; its change controller can mark the
-old one obsolete ({{iana-registry}}), and a server can recognize both.
+new value rather than reusing the old one; the old value's change controller
+can mark it obsolete ({{iana-registry}}), and a server can recognize both.
 
 An extension SHOULD register a value only once the processing it names is
 stable. Because two implementations can give one unregistered value different
@@ -882,13 +885,14 @@ meanings ({{unregistered-values}}), unregistered values SHOULD be confined to
 deployments whose parties have agreed on their meaning out of band, and
 registration SHOULD be sought once deployment becomes interoperable.
 Specification Required ({{iana-registry}}) allows registration once a stable
-specification documents the value, and an IETF-stream specification can also
-use early allocation {{RFC7120}}.
+specification documents the value, and an IETF-stream specification that will
+be published as an RFC can also use early allocation {{RFC7120}}.
 
 A value SHOULD NOT carry a revision number, which is a document reference that
 means nothing once the draft is published. Where the revised behavior can be
-named, name it; where a format changed in many small ways at once, a bare
-sequence suffix indexes variants. For example, if a later revision changes a
+named, name it; where it cannot, because a format changed in many small ways
+at once, a bare sequence suffix indexes variants. For example, if a later
+revision changes a
 transaction authorization challenge from form-encoded parameters to a JWT,
 `txn-challenge-jwt` is the preferred value for the revised behavior,
 `txn-challenge-2` is acceptable where no behavioral name is available, and
@@ -907,8 +911,9 @@ For general OAuth security considerations, see {{Section 10 of RFC6749}} and
 
 A capability signal asserts, but does not prove, that the client implements the
 capability. Transport security, client authentication, a Request Object
-{{RFC9101}}, or a signed software statement can protect the assertion from
-modification without proving it true. Servers MUST NOT treat a capability
+{{RFC9101}}, or a signed software statement can authenticate the assertion or
+protect it from modification without proving it true. Servers MUST NOT treat a
+capability
 signal as evidence of client identity, client software version, or client
 trustworthiness.
 
@@ -916,7 +921,8 @@ On the front channel, the user agent or another intermediary can modify a bare
 request parameter. Injection can produce a response the client cannot process,
 or, where an extension defines an error for a request inconsistent with an
 earlier signal ({{server-behavior}}), make a later request fail; removal can
-deny optional functionality. Neither weakens security under {{invariants}}.
+deny optional functionality. Neither can weaken security, grant authorization,
+or skip evidence the enabled behavior requires ({{invariants}}).
 
 A signal is not an access control. Any party that can send a request, including
 one holding a stolen authorization code, refresh token, or access token, can
@@ -938,7 +944,8 @@ knowledge. Either can lead a server to exercise a behavior the instance cannot
 process, which is a failed exchange, not a weakened one. Injecting `none`
 removes a default, which is the safe direction. A signed Request Object or a
 pushed authorization request protects a front-channel override only where the
-authorization server enforces its use: `require_signed_request_object`
+authorization server enforces its use, since otherwise an attacker can
+substitute an unprotected request: `require_signed_request_object`
 ({{Section 10.5 of RFC9101}}) for Request Objects, and
 `require_pushed_authorization_requests` ({{Section 5 of RFC9126}}) or
 equivalent policy for pushed requests.
@@ -1422,8 +1429,9 @@ For {{DTR}}:
 | `deferred` in `completion_mode` on a request that precedes the token request (the pre-token hint) | `accept-deferred-response` in that request's `client_capabilities` parameter | Request parameter |
 {: title="Proposed mapping for Deferred Token Response"}
 
-Its `deferred_token_response_supported` metadata would correspond to
-`client_capabilities_supported` containing `accept-deferred-response`
+The `deferred_token_response_supported` metadata of {{DTR}} would be subsumed
+by `client_capabilities_supported` containing `accept-deferred-response`,
+although that Boolean alone does not show that a server recognizes the value
 ({{discovery}}). Under the pre-token hint mapping, the rule in Section 5.2 of
 {{DTR}} that a token request omitting `deferred` after a hint is rejected with
 `invalid_request` would become the error that {{server-behavior}} permits: a
@@ -1505,9 +1513,10 @@ omission.
 
 ## Trade-offs {#tradeoffs}
 
-Cache keys become coarser: a protected resource whose responses vary by
-capability keys the cache on the whole list, though protected responses are
-typically not shared-cacheable. A shared registry requires naming discipline
+Cache keys become coarser than with per-feature fields: a protected resource
+whose responses vary by capability sends `Vary: OAuth-Client-Capabilities`,
+keying the cache on the whole list, though protected responses are typically
+not shared-cacheable. A shared registry requires naming discipline
 and agreement on CAP-1 through CAP-3, which a dedicated parameter does not.
 Because a request-level signal replaces the default ({{precedence}}), a client
 that adds one value on a request repeats every default it still wants, but no
