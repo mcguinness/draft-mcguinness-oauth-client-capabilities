@@ -59,6 +59,7 @@ With a Request Object, and the same metadata default:
 | 500 `a` characters, a space, and 500 `b` characters, unescaped: 1,003 octets | (absent) | Both values, not recognized |
 | The same two values with each letter written as a `\u` escape: 6,003 octets | (absent) | (empty), or the request is rejected, where the server's limit is 4096 octets: the serialized escapes are counted ("Limits") |
 | (absent) | `client_capabilities=b` | a: the outside value is not used; b at a server that assembles an OpenID Connect request from both sources (OpenID Connect Core 1.0, Section 6.3.3) |
+| `"client_capabilities": ""` | `client_capabilities=b` | a: the empty string is treated as omitted and the outside value is not used; also a at a server that assembles an OpenID Connect request from both sources, which selects the Request Object's member before treating its empty value as omitted |
 | `"client_capabilities": "b"` | `client_capabilities=c&client_capabilities=d` | b: the Request Object's value is used, so the outside copies are not counted |
 *Request Object test vectors*
 
