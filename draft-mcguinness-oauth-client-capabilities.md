@@ -373,6 +373,22 @@ grant_type=refresh_token&refresh_token=tGzv3JOkF0XG5Qx2TlKWIA
 ~~~
 {: title="A capability signaled on a token request"}
 
+The parameter is not defined for the client registration endpoint. A client
+declares capabilities there using the `client_capabilities` metadata field in
+{{metadata}}.
+
+A client MAY send `client_capabilities` at the authorization, pushed
+authorization request, or token endpoint of any authorization server, without
+prior knowledge of whether the server implements this specification or
+recognizes the values. Sections 3.1 and 3.2 of {{RFC6749}} require an
+authorization server to ignore unrecognized request parameters at the
+authorization and token endpoints, and {{Section 2.1 of RFC9126}} has it
+validate a pushed request as it would an authorization request.
+An extension MUST NOT define the parameter at another endpoint
+unless that endpoint's specification also requires unrecognized request
+parameters to be ignored, as {{Section 3.1 of RFC8628}} does at the device
+authorization endpoint. No negotiation handshake is defined.
+
 The `capability-list` production ({{syntax}}) is applied to the parameter's
 value after `application/x-www-form-urlencoded` decoding. An empty value is
 treated as omitted, as required by {{RFC6749}}, except that it still counts as
@@ -381,6 +397,10 @@ match this production, including a value with leading, trailing, or repeated
 spaces, is invalid. A recipient MUST treat an invalid value as signaling the
 empty set and MUST NOT reject the request solely because the value is invalid,
 except as permitted by {{limits}}.
+
+The parameter MUST NOT be sent with an empty value. A client that wants an
+empty effective set omits the parameter when no metadata default applies and
+sends `none` when it needs to override such a default.
 
 When an authorization request uses a Request Object, the authorization server
 uses only the parameters inside it ({{Section 6.3 of RFC9101}}). A
@@ -404,26 +424,6 @@ the value is a JSON string containing a `capability-list`. An empty string is
 treated as omitted, as for the
 form-encoded parameter, and a value of any other JSON type, including `null`,
 is invalid.
-
-The parameter is not defined for the client registration endpoint. A client
-declares capabilities there using the `client_capabilities` metadata field in
-{{metadata}}.
-
-A client MAY send `client_capabilities` at the authorization, pushed
-authorization request, or token endpoint of any authorization server, without
-prior knowledge of whether the server implements this specification or
-recognizes the values. Sections 3.1 and 3.2 of {{RFC6749}} require an
-authorization server to ignore unrecognized request parameters at the
-authorization and token endpoints, and {{Section 2.1 of RFC9126}} has it
-validate a pushed request as it would an authorization request.
-An extension MUST NOT define the parameter at another endpoint
-unless that endpoint's specification also requires unrecognized request
-parameters to be ignored, as {{Section 3.1 of RFC8628}} does at the device
-authorization endpoint. No negotiation handshake is defined.
-
-The parameter MUST NOT be sent with an empty value. A client that wants an
-empty effective set omits the parameter when no metadata default applies and
-sends `none` when it needs to override such a default.
 
 The parameter is not repeatable: a client sends its list as one space-delimited
 value. A request's parameters are those in the location its endpoint uses for
