@@ -192,7 +192,8 @@ Effective capability set:
 Parameter endpoint:
 : An endpoint at which the `client_capabilities` request parameter is defined:
   the authorization, pushed authorization request, and token endpoints, and any
-  endpoint where an extension defines it ({{param}}).
+  other endpoint where the server implements an extension that defines it
+  ({{param}}).
 
 Request-level signal:
 : The signal carried on the request itself: the request parameter on a request
@@ -327,7 +328,7 @@ kinds that {{precedence}} defines:
 
 | Request | Request-level signal | Default |
 |---|---|---|
-| Authorization, pushed authorization, or token request, or a request to another endpoint where an extension defines the parameter | `client_capabilities` request parameter ({{param}}) | Client metadata ({{metadata}}) |
+| Authorization, pushed authorization, or token request, or a request to another endpoint where the server implements an extension that defines the parameter | `client_capabilities` request parameter ({{param}}) | Client metadata ({{metadata}}) |
 | Protected resource request, including one to UserInfo | `OAuth-Client-Capabilities` field ({{field}}) | Out-of-band knowledge, where an extension defines it |
 | Other authorization server request, such as introspection, revocation, registration, or client configuration, even when authorized with an access token | None | None: no effective set |
 {: title="Carrier and default by kind of request"}
@@ -450,11 +451,9 @@ it ({{precedence}}).
 
 A client MUST NOT send the field on a request it initiates, except on a
 protected resource request as {{precedence}} defines it, such as a request to
-the OpenID Connect UserInfo endpoint {{OIDC}}. At the authorization, pushed
-authorization request, and token endpoints, and any endpoint where an extension
-defines the request parameter, the client uses the request parameter instead
-({{param}}), and an
-authorization server MUST ignore the field on any request to such an endpoint.
+the OpenID Connect UserInfo endpoint {{OIDC}}. At a parameter endpoint, the
+client uses the request parameter instead ({{param}}), and an authorization
+server MUST ignore the field on any request to such an endpoint.
 Using only the parameter at these endpoints gives each request one unambiguous
 effective set, and allows Request Object or pushed-request protections where
 those apply. The field plays no part in any other request to an authorization
@@ -566,8 +565,9 @@ The effective capability set depends on the kind of request:
 
 Request to a parameter endpoint:
 : A request to the authorization, pushed authorization request, or token
-  endpoint, or to another endpoint where an extension defines the request
-  parameter. Its request-level signal is the `client_capabilities` parameter
+  endpoint, or to another endpoint where the server implements an extension
+  that defines the request parameter. Its request-level signal is the
+  `client_capabilities` parameter
   ({{param}}), and its default is client metadata ({{metadata}}).
 
 Protected resource request:
@@ -591,7 +591,7 @@ Other authorization server requests:
   declares capabilities in client metadata instead ({{metadata}}). An extension
   that needs a capability at another such endpoint defines the request
   parameter there, where {{param}} permits it, which makes that endpoint a
-  parameter endpoint.
+  parameter endpoint at a server that implements the extension.
 
 For a request to a parameter endpoint or a protected resource request, the
 effective capability set is determined as follows:
