@@ -702,14 +702,12 @@ registry. A capability set leaves the choice among advertised client behaviors
 to the server.
 
 Issuer-wide behavior is often the intended design, and coupling it to a
-per-issuer metadata flag is a legitimate choice. Where per-client or fractional
-rollout of a behavior that meets {{invariants}} is a requirement, however, an
-extension SHOULD NOT couple the behavior to such a flag, because it then
-becomes all-or-nothing for every client of the issuer; gate it on a capability
-instead. {{RFC9207}} illustrates the trade-off: coupling the advertisement to a
-server-wide delivery commitment allows a client to enforce that `iss` is
-present, but the feature cannot be rolled out per client. A capability could
-not carry that commitment; see the next paragraph.
+per-issuer metadata flag is a legitimate choice. {{RFC9207}} couples the
+advertisement to a server-wide delivery commitment, so a client can enforce
+that `iss` is present; a capability could not carry that commitment (see the
+next paragraph). An eligible capability can support staged rollout
+({{staged-rollout}}). A need for staged rollout does not by itself make a
+behavior eligible.
 
 This specification provides no delivery guarantee, and an extension MUST NOT
 rely on a capability signal or on `client_capabilities_supported` to supply
