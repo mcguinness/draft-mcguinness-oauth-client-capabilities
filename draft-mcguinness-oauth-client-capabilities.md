@@ -48,7 +48,6 @@ informative:
   RFC8942:
   RFC9396:
   RFC9449:
-  RFC9635:
   RFC9700:
   OAUTH21: I-D.ietf-oauth-v2-1
   DTR: I-D.ietf-oauth-deferred-token-response
@@ -1492,25 +1491,17 @@ This appendix is informative.
 ## Survey of Existing Mechanisms {#survey}
 
 OAuth has static client declarations {{RFC7591}}, extensible server metadata
-{{RFC8414}} {{RFC9728}}, and per-extension request parameters, HTTP fields, or
-signals implied by construction, such as a DPoP proof {{RFC9449}}. Static
-metadata cannot vary by request or instance, and server metadata runs only from
-server to client.
-
-A capability is also unlike the existing client constructs. `scope` values are
-consented to, often displayed, and carried in the grant, which CAP-2 bars a
-capability from affecting. `grant_types` and `response_types` select flows and
-constrain which requests a client may make, whereas a capability describes
-optional response processing and its absence is safe under CAP-1. Client
-attestation {{ABCA}} addresses what can be proven about a client rather than
-what it can do ({{eligibility}}).
+{{RFC8414}} {{RFC9728}}, and per-extension signals. Static metadata cannot
+vary by request or instance, and server metadata runs only from server to
+client. A capability is also unlike `scope`, which is consented to and carried
+in the grant (CAP-2), and unlike `grant_types` and `response_types`, which
+constrain which requests a client may make.
 
 Other protocols share one vocabulary across extensions: SIP option tags
-{{RFC3261}}, HTTP preferences {{RFC7240}}, and Client Hints {{RFC8942}}. GNAP
-{{RFC9635}} has registry-backed server-to-client discovery but represents
-client-to-server capabilities per feature. Before this specification, the IANA
-"OAuth Parameters" registry group contained no generic client capability
-parameter, field, or registry {{IANA-OAUTH}}.
+{{RFC3261}}, HTTP preferences {{RFC7240}}, and Client Hints {{RFC8942}}.
+Before this specification, the IANA "OAuth Parameters" registry group
+contained no generic client capability parameter, field, or registry
+{{IANA-OAUTH}}.
 
 ## Comparison with HTTP Preferences {#why-not-prefer}
 
@@ -1522,10 +1513,9 @@ each behavior in {{existing-drafts}} on direct HTTP requests, such as token
 requests and protected resource requests.
 
 As an HTTP field, though, `Prefer` cannot cross the redirect at the
-authorization endpoint ({{asymmetry}}), cannot be carried in a Request Object,
-does not travel with the authorization request that a pushed authorization
-request represents, and has no client metadata form ({{metadata}}). A request
-parameter is needed in any case.
+authorization endpoint ({{asymmetry}}), and it has no Request Object,
+pushed-request, or client metadata form ({{metadata}}), so a request parameter
+is needed in any case.
 
 For the HTTP carrier alone, a registered preference listing capability values,
 such as `Prefer: oauth-client-capabilities="txn-challenge"`, could use the
@@ -1566,21 +1556,13 @@ omission.
 
 ## Trade-offs {#tradeoffs}
 
-Cache keys become coarser. A protected resource whose responses vary by
-capability sends `Vary: OAuth-Client-Capabilities`, keying the cache on the
-whole list. Per-feature fields are more precise, though protected responses are
-typically not shared-cacheable.
-
-Coordination replaces autonomy. Registering a dedicated parameter requires no
-shared vocabulary; this registry requires naming discipline and agreement on
-CAP-1 through CAP-3.
-
+Cache keys become coarser: a protected resource whose responses vary by
+capability keys the cache on the whole list, though protected responses are
+typically not shared-cacheable. A shared registry requires naming discipline
+and agreement on CAP-1 through CAP-3, which a dedicated parameter does not.
 Because a request-level signal replaces the default ({{precedence}}), a client
-that adds one value on a request repeats every default it still wants; in
-exchange, no per-value removal syntax is needed.
-
-The current extension count is small. The registry anticipates continued growth
-and is easier to establish before more incompatible carriers ship.
+that adds one value on a request repeats every default it still wants, but no
+per-value removal syntax is needed.
 
 ## Open Issues {#open-issues}
 {: removeinrfc="true"}
