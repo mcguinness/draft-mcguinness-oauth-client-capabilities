@@ -50,9 +50,6 @@ informative:
   RFC9449:
   RFC9635:
   RFC9700:
-  OAUTH21-VERSIONS:
-    target: https://github.com/oauth-wg/oauth-v2-1/issues/120
-    title: "How can an AS support both 2.0 and 2.1 clients concurrently"
   OAUTH21: I-D.ietf-oauth-v2-1
   DTR: I-D.ietf-oauth-deferred-token-response
   TXN-CHALLENGE: I-D.rosomakho-oauth-txn-challenge
@@ -1640,7 +1637,7 @@ weakening security.
 ## Capabilities and Profile Selection {#profiles}
 
 Selecting a protocol version or profile, such as OAuth 2.0 or OAuth 2.1 rules
-for a client {{OAUTH21-VERSIONS}}, is outside this mechanism. A version changes
+for a client, is outside this mechanism. A version changes
 the authorization server's request-processing policy, not what a client must
 process in a response, and a signal that enables a check is what CAP-1
 excludes. OAuth 2.1 leaves the choice to the authorization server's
@@ -1653,7 +1650,7 @@ cannot establish a security minimum while requests without it are still
 accepted, because an attacker using the same `client_id` omits it. Protections
 attached to credentials issued under such a selector, such as rotation of a
 refresh token family ({{Section 4.3.1 of OAUTH21}}), can persist after a later
-omission. Whether to define such a selector belongs to the OAuth 2.1 work.
+omission.
 
 ## Trade-offs {#tradeoffs}
 
