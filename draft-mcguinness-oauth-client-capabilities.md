@@ -884,16 +884,18 @@ that recognizes both does with a request whose signals disagree. This
 specification does not decide that precedence.
 
 Because capability signals may be removed by an adversary, an extension MUST
-define a safe absent-signal fallback. If the enabled behavior is how a server
-obtains something it requires, the fallback is another path that meets the
-requirement ({{selection}}), or refusal when none is available, and never
-proceeding without it. An extension can specify refusal as its own fallback. A
-server can still take another path that meets the requirement, unless the
-extension requires refusal for that request, as Section 5.2 of {{DTR}} does
-for a token request that omits `deferred` after its own hint. An extension
-that cannot describe a fallback at least as conservative as the pre-extension
-behavior has not satisfied CAP-1, whatever the value is named. The
-registration records the fallback ({{iana-registry}}).
+define a safe absent-signal fallback. An extension that cannot describe a
+fallback at least as conservative as the pre-extension behavior has not
+satisfied CAP-1, whatever the value is named. The registration records the
+fallback ({{iana-registry}}).
+
+If the enabled behavior is how a server obtains something it requires, the
+fallback is another path that meets the requirement ({{selection}}), or
+refusal when none is available, and never proceeding without it. An
+extension can specify refusal as its own fallback. A server can still take
+another path that meets the requirement, unless the extension requires
+refusal for that request, as Section 5.2 of {{DTR}} does for a token request
+that omits `deferred` after its own hint.
 
 Acting on a falsely asserted capability can consume server, downstream, and
 human resources, such as pending state, approval prompts, and notifications to
