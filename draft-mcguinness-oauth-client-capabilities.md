@@ -1543,6 +1543,12 @@ Because a request-level signal replaces the default ({{precedence}}), a client
 that adds one value on a request repeats every default it still wants, but no
 per-value removal syntax is needed.
 
+A capability set carries no client preference order. A client can signal
+several behaviors it can process, leaving the server to choose among them
+under current policy. A protocol in which the client requests one advertised
+option also needs to define what happens if that option is no longer
+available.
+
 ## Open Issues {#open-issues}
 {: removeinrfc="true"}
 
