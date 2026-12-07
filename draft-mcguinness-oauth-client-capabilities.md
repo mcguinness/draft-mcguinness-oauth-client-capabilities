@@ -117,11 +117,9 @@ therefore the minimum that covers OAuth's topology.
 
 At the token endpoint, which the client calls directly, the parameter is still
 the carrier: OAuth endpoints are extended through registered request
-parameters, as {{DTR}} does. The mappings in
-{{existing-drafts}} would use the parameter at the authorization
-endpoint only in place of the optional pre-token hint of {{DTR}}; the
-parameter's use there anticipates extensions that change the authorization
-response.
+parameters, as {{DTR}} does. The mappings in {{existing-drafts}} use the
+parameter only at the token endpoint. Its use at the authorization endpoint
+anticipates extensions that change the authorization response.
 
 ## Clients Without Prior Registration {#open-world}
 
@@ -1128,8 +1126,9 @@ and staging a change to it remains a problem for client metadata itself.
 A pushed authorization request carries the parameter in its body, which keeps
 the value off the authorization URI. The value applies only to the
 authorization request that the resulting `request_uri` represents
-({{signal-scope}}), where, under the adoption in {{existing-drafts}}, it would
-be an advance declaration in place of the pre-token hint of {{DTR}}:
+({{signal-scope}}). This example assumes that {{DTR}} also replaced its
+pre-token hint with an advance declaration, which the mapping in
+{{existing-drafts}} leaves open:
 
 ~~~ http-message
 POST /par HTTP/1.1
@@ -1143,17 +1142,14 @@ response_type=code&client_id=https%3A%2F%2Fapp.example%2Fclient
 ~~~
 {: title="Capability carried in a pushed authorization request"}
 
-The authorization server can use the declaration in choosing a path for the
-grant ({{selection}}), but it does not reject a token request for omitting
-the value ({{signal-scope}}). The pre-token hint differs: after
-`completion_mode=deferred` on the pushed request, a token request whose
-`completion_mode` lacks `deferred` is rejected with `invalid_request`, even if
-it carries the value (Section 5.2 of {{DTR}}).
+The authorization server could use the declaration in choosing a path for the
+grant ({{selection}}), but would not reject a token request for omitting the
+value ({{signal-scope}}).
 
 ## Request Object {#example-request-object}
 
-In the claims of a Request Object, the value is a JSON string, not an array
-({{param}}):
+Under the assumption in {{example-par}}, the value in the claims of a Request
+Object is a JSON string, not an array ({{param}}):
 
 ~~~ json
 {
@@ -1201,17 +1197,13 @@ Status:
 Absent-Signal Behavior:
 : The authorization server does not defer. It responds synchronously only if
   it can complete every check it requires without deferral, and otherwise
-  returns an error. Unlike the pre-token hint in Section 5.2 of {{DTR}}, an
-  advance declaration of the value does not change this ({{signal-scope}}).
+  returns an error.
 
 Carriers:
 : request parameter
 
 Endpoints:
-: token endpoint, on a request that can be deferred but not on polls; and, as
-  an advance declaration, any endpoint whose request precedes the token request in the grant, such as the
-  authorization or pushed authorization request endpoint
-  ({{existing-drafts}})
+: token endpoint, on a request that can be deferred but not on polls
 
 Change Controller:
 : IETF
@@ -1232,19 +1224,18 @@ For {{DTR}}:
 |---|---|---|
 | `deferred` in `completion_mode` on the token request | `accept-deferred-response` | Request parameter |
 | `deferred_interactive` in `completion_mode` | A second value, which takes effect only with `accept-deferred-response` | Request parameter |
-| `deferred` in `completion_mode` on a request that precedes the token request (the pre-token hint) | `accept-deferred-response` in that request's `client_capabilities` parameter, as an advance declaration | Request parameter |
 {: title="Proposed mapping for Deferred Token Response"}
 
 The `deferred_token_response_supported` metadata of {{DTR}} would be subsumed
 by `client_capabilities_supported` containing `accept-deferred-response`,
 although that Boolean alone does not show that a server recognizes the value
-({{discovery}}). An advance declaration is the value in the request-level
-signal of a request that precedes the token request: the authorization
-server can use it in choosing the grant's path, but it does not bind the
-token request ({{signal-scope}}). The rule in Section 5.2 of {{DTR}} that
-rejects a token request omitting `deferred` after a hint would still bind a
-client that sends that hint, but not one that sends only an advance
-declaration.
+({{discovery}}). This mapping illustrates a client that opts in at the token
+endpoint without sending the pre-token hint of Section 5.2 of {{DTR}}. How an
+adopting extension handles clients that send that hint is a separate
+coexistence decision ({{extension-contents}}). The hint could also be replaced
+by an advance declaration, the value carried on a request that precedes the
+token request, which unlike the hint would not bind the token request
+({{signal-scope}}).
 
 For {{TXN-CHALLENGE}}, `Accept-Txn-Challenge: ?1` would become
 `OAuth-Client-Capabilities: txn-challenge` in the HTTP field.

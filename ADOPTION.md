@@ -24,9 +24,10 @@ under [Coexistence with the existing signal](#coexistence-with-the-existing-sign
 
 ### Pre-token hint
 
-The pre-token hint of DTR would map to an advance declaration: the value in
-the `client_capabilities` parameter of the preceding request ("Request
-Parameter"). Where that request goes to an
+The draft's summary table maps only the token request signal. If DTR also
+mapped its pre-token hint, the hint would become an advance declaration: the
+value in the `client_capabilities` parameter of the preceding request
+("Request Parameter"). Where that request goes to an
 endpoint other than the authorization or pushed authorization request
 endpoint, such as the device authorization endpoint, DTR would define the
 request parameter there ("Request Parameter"). The authorization server can
