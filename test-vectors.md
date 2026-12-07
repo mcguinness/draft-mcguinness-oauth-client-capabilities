@@ -83,6 +83,7 @@ same metadata default:
 | No `client_capabilities` | `request_uri` and `client_capabilities=c` | a: the pushed request has no value, so the default applies; the OpenID Connect assembly rule does not apply to a pushed request |
 | `request` holding a Request Object with `"client_capabilities": "b"` | `request_uri` | b |
 | `client_capabilities=b&client_capabilities=c` | `request_uri` | None: the pushed request is rejected with `invalid_request` |
+| No `client_capabilities`, while the metadata default is `["a"]` | `request_uri`, after the metadata default changes to `["b"]` | b: the default is resolved when the authorization request is processed, not when the request is pushed |
 *Pushed authorization request test vectors*
 
 ## HTTP Field

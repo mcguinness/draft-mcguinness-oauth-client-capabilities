@@ -327,7 +327,8 @@ kinds that {{precedence}} defines:
 
 | Request | Request-level signal | Default |
 |---|---|---|
-| Authorization, pushed authorization, or token request, or a request to another endpoint where the server implements an extension that defines the parameter | `client_capabilities` request parameter ({{param}}) | Client metadata ({{metadata}}) |
+| Authorization or token request, or a request to another endpoint where the server implements an extension that defines the parameter | `client_capabilities` request parameter ({{param}}) | Client metadata ({{metadata}}) |
+| Pushed authorization request | `client_capabilities` request parameter, validated when pushed; it is the signal of the authorization request that the `request_uri` represents | None of its own: the default is resolved when that authorization request is processed ({{signal-scope}}) |
 | Protected resource request, including one to UserInfo | `OAuth-Client-Capabilities` field ({{field}}) | Out-of-band knowledge, where an extension defines it |
 | Other authorization server request, such as introspection, revocation, registration, or client configuration, even when authorized with an access token | None | None: no effective set |
 {: title="Carrier and default by kind of request"}
@@ -597,8 +598,9 @@ Other authorization server requests:
   parameter there, where {{param}} permits it, which makes that endpoint a
   parameter endpoint at a server that implements the extension.
 
-For a request to a parameter endpoint or a protected resource request, the
-effective capability set is determined as follows:
+For a protected resource request, or a request to a parameter endpoint other
+than a pushed authorization request ({{signal-scope}}), the effective
+capability set is determined as follows:
 
 1. If the request carries its request-level signal, the signal's value is the
    effective set. A request parameter that is invalid ({{param}}) or exceeds a
