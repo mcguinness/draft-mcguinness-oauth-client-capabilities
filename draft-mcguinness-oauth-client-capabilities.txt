@@ -171,9 +171,9 @@ Table of Contents
    request parameters, as [DTR] does, and one carrier at each endpoint
    lets a request override a client metadata default without combining
    two signals.  The mappings proposed in Appendix B would use the
-   parameter at the authorization endpoint only for the optional pre-
-   token hint of [DTR]; the parameter's use there anticipates extensions
-   that change the authorization response.
+   parameter at the authorization endpoint only in place of the optional
+   pre-token hint of [DTR]; the parameter's use there anticipates
+   extensions that change the authorization response.
 
 1.2.  Clients Without Prior Registration
 
@@ -352,10 +352,8 @@ Table of Contents
    its own, such as sender-constraining an artifact that only that
    behavior issues.  A server MUST apply those checks whenever it
    exercises the behavior.  The value can decide whether the server
-   exercises the behavior, but it cannot waive those checks.  The error
-   that Section 6 permits for a request inconsistent with an earlier
-   signal does not enable or waive a security check.  Absence of a value
-   never weakens security.
+   exercises the behavior, but it cannot waive those checks.  Absence of
+   a value never weakens security.
 
 4.2.  CAP-2: Capability Signals Do Not Authorize
 
@@ -835,14 +833,26 @@ Table of Contents
    server processes that authorization request.  A capability governing
    token endpoint behavior MUST be in the effective set for the token
    request that elicits the behavior; the authorization server MUST NOT
-   infer it from an earlier request in the grant.  An error that an
-   extension defines for a request inconsistent with an earlier signal
-   (Section 6) infers nothing: it refuses the request.  Each request in
-   a sequence that an extension defines, such as a poll after a deferred
-   response or a retry after a challenge, has its own effective set.
-   The extension states whether a follow-on request has to carry the
-   value or continues the behavior that the originating request elicited
-   (Section 8.2).
+   infer it from an earlier request in the grant.  A server MUST NOT
+   reject a request solely because its effective capability set lacks a
+   value carried by an earlier request-level signal in the same grant.
+   Such a request, including one that sends none, is processed under its
+   own effective set.  The server can still refuse it when no path that
+   meets the grant's requirements can complete (Section 6.1).  The test
+   is whether, given the same grant state and the same request, the
+   server would still refuse if it disregarded the earlier signal and
+   any record of it: a verification still pending that prevents
+   completing the request without the behavior passes; a stored record
+   that the client sent the value earlier does not.  That prohibition
+   does not apply to a request that continues a behavior an earlier
+   request already elicited, such as a poll of an issued deferral code,
+   which follows the rules for that behavior, and it does not limit an
+   extension's rule for a parameter of its own, such as Section 5.2 of
+   [DTR].  Each request in a sequence that an extension defines, such as
+   a poll after a deferred response or a retry after a challenge, has
+   its own effective set.  The extension states whether a follow-on
+   request has to carry the value or continues the behavior that the
+   originating request elicited (Section 8.2).
 
 6.  Server Behavior
 
@@ -861,14 +871,8 @@ Table of Contents
    and does not give any capability mandatory-to-understand semantics;
    see Appendix C.3.  An extension MAY define an error for a case in
    which the server cannot proceed without a particular client-side
-   behavior.  It MAY also define an error for a request whose effective
-   set lacks a value that the request-level signal of an earlier request
-   in the same grant carried, such as a token request after a hint on
-   the authorization request, provided the error is a final refusal that
-   issues nothing and no security property depends on it: removing the
-   earlier signal removes the error, and the request is then handled
-   under its own effective set.  Either error reports the extension's
-   condition; it does not turn the signal into an authorization input.
+   behavior.  The error reports the extension's condition; it does not
+   turn the signal into an authorization input.
 
 6.1.  Selecting Among Alternatives
 
@@ -1000,8 +1004,8 @@ Table of Contents
    when none is available, and never proceeding without it.  An
    extension can specify refusal as its own fallback.  A server can
    still take another path that meets the requirement, unless the
-   extension requires refusal for that request, as the error for a
-   request inconsistent with an earlier signal does (Section 6).  An
+   extension requires refusal for that request, as Section 5.2 of [DTR]
+   does for a token request that omits deferred after its own hint.  An
    extension that cannot describe a fallback at least as conservative as
    the pre-extension behavior has not satisfied CAP-1, whatever the
    value is named.  The registration records the fallback
@@ -1074,11 +1078,10 @@ Table of Contents
 
    On the front channel, the user agent or another intermediary can
    modify a bare request parameter.  Injection can produce a response
-   the client cannot process, or, where an extension defines an error
-   for a request inconsistent with an earlier signal (Section 6), make a
-   later request fail; removal can deny optional functionality.  Neither
-   can weaken security, grant authorization, or skip evidence the
-   enabled behavior requires (Section 4).
+   the client cannot process, or steer the grant onto a path that a
+   later request cannot complete; removal can deny optional
+   functionality.  Neither can weaken security, grant authorization, or
+   skip evidence the enabled behavior requires (Section 4).
 
    A signal is not an access control.  Any party that can send a
    request, including one holding a stolen authorization code, refresh
@@ -1501,11 +1504,10 @@ A.1.  Worked Adoption
 
    This example follows one adoption of the deferred-response behavior
    in Appendix B, from discovery to a default declared in client
-   metadata.  The deferred response and the behavior when the value is
-   absent are those [DTR] defines; this specification changes only how
-   the client signals that it can process the response.  No request
-   before the token request carries the value, so no pre-token hint
-   (Appendix B) applies.
+   metadata.  The deferred response, and the behavior when the value is
+   absent (Section 5.3 of [DTR]), are those [DTR] defines; this
+   specification changes only how the client signals that it can process
+   the response.
 
    The authorization server advertises the value in its metadata
    [RFC8414] (Section 7):
@@ -1560,8 +1562,7 @@ A.1.  Worked Adoption
    A token request whose effective set does not contain the value never
    elicits a deferral: the authorization server completes it
    synchronously, or returns an error under the grant's rules
-   (Section 5.3 of [DTR]), which is invalid_request after a pre-token
-   hint (Appendix B).  Omitting the value rules out deferral, not
+   (Section 5.3 of [DTR]).  Omitting the value rules out deferral, not
    failure.
 
    A registered client can instead declare the value once, as a default
@@ -1634,7 +1635,8 @@ A.3.  Pushed Authorization Request
    which keeps the value off the authorization URI.  The value applies
    only to the authorization request that the resulting request_uri
    represents (Section 5.6), where, under the adoption in Appendix B, it
-   would be a pre-token hint:
+   would be an advance declaration in place of the pre-token hint of
+   [DTR]:
 
    POST /par HTTP/1.1
    Host: as.example.com
@@ -1646,6 +1648,13 @@ A.3.  Pushed Authorization Request
    &client_capabilities=accept-deferred-response
 
        Figure 9: Capability carried in a pushed authorization request
+
+   The authorization server can use the declaration in choosing a path
+   for the grant (Section 6.1), but it does not reject a token request
+   for omitting the value (Section 5.6).  The pre-token hint differs:
+   after completion_mode=deferred on the pushed request, a token request
+   whose completion_mode lacks deferred is rejected with
+   invalid_request, even if it carries the value (Section 5.2 of [DTR]).
 
 A.4.  Request Object
 
@@ -1692,18 +1701,17 @@ A.6.  Illustrative Registry Entry
 
    Absent-Signal Behavior:  The authorization server does not defer.  It
       responds synchronously only if it can complete every check it
-      requires without deferral, and otherwise returns an error.  If an
-      earlier request in the grant carried the value as a pre-token
-      hint, it instead rejects the token request with invalid_request
-      (Appendix B).
+      requires without deferral, and otherwise returns an error.  Unlike
+      the pre-token hint in Section 5.2 of [DTR], an advance declaration
+      of the value does not change this (Section 5.6).
 
    Carriers:  request parameter, client metadata
 
    Endpoints:  token endpoint, on a request that can be deferred but not
-      on polls; and, as a pre-token hint carried only in the request
-      parameter, any endpoint whose request precedes the token request
-      in the grant, such as the authorization or pushed authorization
-      request endpoint (Appendix B)
+      on polls; and, as an advance declaration carried only in the
+      request parameter, any endpoint whose request precedes the token
+      request in the grant, such as the authorization or pushed
+      authorization request endpoint (Appendix B)
 
    Change Controller:  IETF
 
@@ -1734,8 +1742,8 @@ Appendix B.  Applying This Specification to Existing Drafts
      | deferred in           | accept-deferred-response | Request    |
      | completion_mode on a  | in that request's        | parameter  |
      | request that precedes | client_capabilities      |            |
-     | the token request     | parameter                |            |
-     | (the pre-token hint)  |                          |            |
+     | the token request     | parameter, as an advance |            |
+     | (the pre-token hint)  | declaration              |            |
      +-----------------------+--------------------------+------------+
 
            Table 4: Proposed mapping for Deferred Token Response
@@ -1743,12 +1751,13 @@ Appendix B.  Applying This Specification to Existing Drafts
    The deferred_token_response_supported metadata of [DTR] would be
    subsumed by client_capabilities_supported containing accept-deferred-
    response, although that Boolean alone does not show that a server
-   recognizes the value (Section 7).  Under the pre-token hint mapping,
-   the rule in Section 5.2 of [DTR] that a token request omitting
-   deferred after a hint is rejected with invalid_request would become
-   the error that Section 6 permits: a token request whose effective set
-   lacks the value after a hint is rejected, and if the hint is
-   stripped, the error goes with it.
+   recognizes the value (Section 7).  An advance declaration is the
+   value in the request-level signal of a request that precedes the
+   token request: the authorization server can use it in choosing the
+   grant's path, but it does not bind the token request (Section 5.6).
+   The rule in Section 5.2 of [DTR] that rejects a token request
+   omitting deferred after a hint would still bind a client that sends
+   that hint, but not one that sends only an advance declaration.
 
    For [TXN-CHALLENGE], Accept-Txn-Challenge: ?1 would become OAuth-
    Client-Capabilities: txn-challenge in the HTTP field.

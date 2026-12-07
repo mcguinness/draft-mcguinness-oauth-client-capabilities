@@ -1405,7 +1405,7 @@ the carrier: OAuth endpoints are extended through registered request
 parameters, as <span>[<a href="#DTR" class="cite xref">DTR</a>]</span> does, and one carrier at each endpoint lets a request
 override a client metadata default without combining two signals. The mappings
 proposed in <a href="#existing-drafts" class="auto internal xref">Appendix B</a> would use the parameter at the authorization
-endpoint only for the optional pre-token hint of <span>[<a href="#DTR" class="cite xref">DTR</a>]</span>; the
+endpoint only in place of the optional pre-token hint of <span>[<a href="#DTR" class="cite xref">DTR</a>]</span>; the
 parameter's use there anticipates extensions that change the authorization
 response.<a href="#section-1.1-2" class="pilcrow">¶</a></p>
 </section>
@@ -1633,10 +1633,8 @@ requests, because removing the value would remove the check. A behavior that a
 capability enables can carry checks of its own, such as sender-constraining an
 artifact that only that behavior issues. A server <span class="bcp14">MUST</span> apply those checks
 whenever it exercises the behavior. The value can decide whether the server
-exercises the behavior, but it cannot waive those checks. The error that
-<a href="#server-behavior" class="auto internal xref">Section 6</a> permits for a request inconsistent with an earlier signal
-does not enable or waive a security check. Absence of a value never weakens
-security.<a href="#section-4.1-3" class="pilcrow">¶</a></p>
+exercises the behavior, but it cannot waive those checks. Absence of a value
+never weakens security.<a href="#section-4.1-3" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="cap-2">
@@ -2151,15 +2149,26 @@ authorization request represented by the resulting <code>request_uri</code>, and
 nothing else. If the pushed request carries no value, the default is
 resolved when the authorization server processes that authorization request.
 A capability governing token endpoint behavior <span class="bcp14">MUST</span> be in the effective set
-for
-the token request that elicits the behavior; the authorization server <span class="bcp14">MUST NOT</span>
-infer it from an earlier request in the grant. An error that an extension
-defines for a request inconsistent with an earlier signal (<a href="#server-behavior" class="auto internal xref">Section 6</a>)
-infers nothing: it refuses the request. Each request in a sequence that
-an extension defines, such as a poll after a deferred response or a retry after
-a challenge, has its own effective set. The extension states whether a
-follow-on request has to carry the value or continues the behavior that the
-originating request elicited (<a href="#extension-contents" class="auto internal xref">Section 8.2</a>).<a href="#section-5.6-2" class="pilcrow">¶</a></p>
+for the token request that elicits the behavior; the authorization server
+<span class="bcp14">MUST NOT</span> infer it from an earlier request in the grant. A server <span class="bcp14">MUST NOT</span>
+reject a request solely because its effective capability set lacks a value
+carried by an earlier request-level signal in the same grant. Such a
+request, including one that sends <code>none</code>, is processed under its own
+effective set. The server can still refuse it when no path that meets the
+grant's requirements can complete (<a href="#selection" class="auto internal xref">Section 6.1</a>). The test is whether, given
+the same grant state and the same request, the server would still refuse if
+it disregarded the earlier signal and any record of it: a verification still
+pending that prevents completing the request without the behavior passes; a
+stored record that the client sent the value earlier does not. That
+prohibition does not apply to a request that continues a behavior an
+earlier request already elicited, such as a poll of an issued deferral code,
+which follows the rules for that behavior, and it does not limit an
+extension's rule for a parameter of its own, such as Section 5.2 of <span>[<a href="#DTR" class="cite xref">DTR</a>]</span>.
+Each request in a
+sequence that an extension defines, such as a poll after a deferred response
+or a retry after a challenge, has its own effective set. The extension states
+whether a follow-on request has to carry the value or continues the behavior
+that the originating request elicited (<a href="#extension-contents" class="auto internal xref">Section 8.2</a>).<a href="#section-5.6-2" class="pilcrow">¶</a></p>
 </section>
 </div>
 </section>
@@ -2180,14 +2189,8 @@ to exercise optional behavior.<a href="#section-6-2" class="pilcrow">¶</a></p>
 <p id="section-6-3">This specification does not define an error for an absent capability and does
 not give any capability mandatory-to-understand semantics; see <a href="#no-require" class="auto internal xref">Appendix C.3</a>.
 An extension <span class="bcp14">MAY</span> define an error for a case in which the server cannot proceed
-without a particular client-side behavior. It <span class="bcp14">MAY</span> also define an error for a
-request whose effective set lacks a value that the request-level signal of an
-earlier request in the same grant carried, such as a token request after a hint
-on the authorization request, provided the error is a final refusal that issues
-nothing and no security property depends on it: removing the earlier signal
-removes the error, and the request is then handled under its own effective set.
-Either error reports the extension's condition; it does not turn the signal
-into an authorization input.<a href="#section-6-3" class="pilcrow">¶</a></p>
+without a particular client-side behavior. The error reports the extension's
+condition; it does not turn the signal into an authorization input.<a href="#section-6-3" class="pilcrow">¶</a></p>
 <div id="selection">
 <section id="section-6.1">
         <h3 id="name-selecting-among-alternative">
@@ -2318,8 +2321,8 @@ obtains something it requires, the fallback is another path that meets the
 requirement (<a href="#selection" class="auto internal xref">Section 6.1</a>), or refusal when none is available, and never
 proceeding without it. An extension can specify refusal as its own fallback. A
 server can still take another path that meets the requirement, unless the
-extension requires refusal for that request, as the error for a request
-inconsistent with an earlier signal does (<a href="#server-behavior" class="auto internal xref">Section 6</a>). An extension
+extension requires refusal for that request, as Section 5.2 of <span>[<a href="#DTR" class="cite xref">DTR</a>]</span> does
+for a token request that omits <code>deferred</code> after its own hint. An extension
 that cannot describe a fallback at least as conservative as the pre-extension
 behavior has not satisfied CAP-1, whatever the value is named. The
 registration records the fallback (<a href="#iana-registry" class="auto internal xref">Section 11.1</a>).<a href="#section-8.2-4" class="pilcrow">¶</a></p>
@@ -2392,11 +2395,11 @@ capability
 signal as evidence of client identity, client software version, or client
 trustworthiness.<a href="#section-9.1-1" class="pilcrow">¶</a></p>
 <p id="section-9.1-2">On the front channel, the user agent or another intermediary can modify a bare
-request parameter. Injection can produce a response the client cannot process,
-or, where an extension defines an error for a request inconsistent with an
-earlier signal (<a href="#server-behavior" class="auto internal xref">Section 6</a>), make a later request fail; removal can
-deny optional functionality. Neither can weaken security, grant authorization,
-or skip evidence the enabled behavior requires (<a href="#invariants" class="auto internal xref">Section 4</a>).<a href="#section-9.1-2" class="pilcrow">¶</a></p>
+request parameter. Injection can produce a response the client cannot
+process, or steer the grant onto a path that a later request cannot
+complete; removal can deny optional functionality. Neither can weaken
+security, grant authorization, or skip evidence the enabled behavior
+requires (<a href="#invariants" class="auto internal xref">Section 4</a>).<a href="#section-9.1-2" class="pilcrow">¶</a></p>
 <p id="section-9.1-3">A signal is not an access control. Any party that can send a request, including
 one holding a stolen authorization code, refresh token, or access token, can
 assert a value, elicit the enabled behavior, and choose among the paths
@@ -2964,10 +2967,9 @@ the form-encoded request bodies are for display only.<a href="#appendix-A-1" cla
         </h3>
 <p id="appendix-A.1-1">This example follows one adoption of the deferred-response behavior in
 <a href="#existing-drafts" class="auto internal xref">Appendix B</a>, from discovery to a default declared in client metadata.
-The deferred response and the behavior when the value is absent are those
-<span>[<a href="#DTR" class="cite xref">DTR</a>]</span> defines; this specification changes only how the client signals that it
-can process the response. No request before the token request carries the
-value, so no pre-token hint (<a href="#existing-drafts" class="auto internal xref">Appendix B</a>) applies.<a href="#appendix-A.1-1" class="pilcrow">¶</a></p>
+The deferred response, and the behavior when the value is absent (Section 5.3
+of <span>[<a href="#DTR" class="cite xref">DTR</a>]</span>), are those <span>[<a href="#DTR" class="cite xref">DTR</a>]</span> defines; this specification changes only how
+the client signals that it can process the response.<a href="#appendix-A.1-1" class="pilcrow">¶</a></p>
 <p id="appendix-A.1-2">The authorization server advertises the value in its metadata <span>[<a href="#RFC8414" class="cite xref">RFC8414</a>]</span>
 (<a href="#discovery" class="auto internal xref">Section 7</a>):<a href="#appendix-A.1-2" class="pilcrow">¶</a></p>
 <span id="name-authorization-server-metada"></span><figure id="figure-4">
@@ -3030,9 +3032,8 @@ that the original request elicited; a registration of the value states whether
 they also carry it (<a href="#signal-scope" class="auto internal xref">Section 5.6</a>).<a href="#appendix-A.1-8" class="pilcrow">¶</a></p>
 <p id="appendix-A.1-9">A token request whose effective set does not contain the value never elicits a
 deferral: the authorization server completes it synchronously, or returns an
-error under the grant's rules (Section 5.3 of <span>[<a href="#DTR" class="cite xref">DTR</a>]</span>), which is
-<code>invalid_request</code> after a pre-token hint (<a href="#existing-drafts" class="auto internal xref">Appendix B</a>). Omitting the
-value rules out deferral, not failure.<a href="#appendix-A.1-9" class="pilcrow">¶</a></p>
+error under the grant's rules (Section 5.3 of <span>[<a href="#DTR" class="cite xref">DTR</a>]</span>). Omitting the value
+rules out deferral, not failure.<a href="#appendix-A.1-9" class="pilcrow">¶</a></p>
 <p id="appendix-A.1-10">A registered client can instead declare the value once, as a default in its
 client metadata (<a href="#metadata" class="auto internal xref">Section 5.3</a>). This suits a client whose instances can all
 process a deferred response but whose refresh requests come from a shared OAuth
@@ -3114,7 +3115,7 @@ and staging a change to it remains a problem for client metadata itself.<a href=
 the value off the authorization URI. The value applies only to the
 authorization request that the resulting <code>request_uri</code> represents
 (<a href="#signal-scope" class="auto internal xref">Section 5.6</a>), where, under the adoption in <a href="#existing-drafts" class="auto internal xref">Appendix B</a>, it would
-be a pre-token hint:<a href="#appendix-A.3-1" class="pilcrow">¶</a></p>
+be an advance declaration in place of the pre-token hint of <span>[<a href="#DTR" class="cite xref">DTR</a>]</span>:<a href="#appendix-A.3-1" class="pilcrow">¶</a></p>
 <span id="name-capability-carried-in-a-pus"></span><figure id="figure-9">
           <div class="lang-http-message sourcecode" id="appendix-A.3-2.1">
 <pre>
@@ -3131,6 +3132,12 @@ response_type=code&amp;client_id=https%3A%2F%2Fapp.example%2Fclient
 <figcaption><a href="#figure-9" class="selfRef">Figure 9</a>:
 <a href="#name-capability-carried-in-a-pus" class="selfRef">Capability carried in a pushed authorization request</a>
           </figcaption></figure>
+<p id="appendix-A.3-3">The authorization server can use the declaration in choosing a path for the
+grant (<a href="#selection" class="auto internal xref">Section 6.1</a>), but it does not reject a token request for omitting
+the value (<a href="#signal-scope" class="auto internal xref">Section 5.6</a>). The pre-token hint differs: after
+<code>completion_mode=deferred</code> on the pushed request, a token request whose
+<code>completion_mode</code> lacks <code>deferred</code> is rejected with <code>invalid_request</code>, even if
+it carries the value (Section 5.2 of <span>[<a href="#DTR" class="cite xref">DTR</a>]</span>).<a href="#appendix-A.3-3" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="example-request-object">
@@ -3210,9 +3217,8 @@ registration request.<a href="#appendix-A.6-1" class="pilcrow">¶</a></p>
           <dd style="margin-left: 1.5em" id="appendix-A.6-2.8">
             <p id="appendix-A.6-2.8.1">The authorization server does not defer. It responds synchronously only if
 it can complete every check it requires without deferral, and otherwise
-returns an error. If an earlier request in the grant carried the value as a
-pre-token hint, it instead rejects the token request with <code>invalid_request</code>
-(<a href="#existing-drafts" class="auto internal xref">Appendix B</a>).<a href="#appendix-A.6-2.8.1" class="pilcrow">¶</a></p>
+returns an error. Unlike the pre-token hint in Section 5.2 of <span>[<a href="#DTR" class="cite xref">DTR</a>]</span>, an
+advance declaration of the value does not change this (<a href="#signal-scope" class="auto internal xref">Section 5.6</a>).<a href="#appendix-A.6-2.8.1" class="pilcrow">¶</a></p>
 </dd>
           <dd class="break"></dd>
 <dt id="appendix-A.6-2.9">Carriers:</dt>
@@ -3223,9 +3229,10 @@ pre-token hint, it instead rejects the token request with <code>invalid_request<
 <dt id="appendix-A.6-2.11">Endpoints:</dt>
           <dd style="margin-left: 1.5em" id="appendix-A.6-2.12">
             <p id="appendix-A.6-2.12.1">token endpoint, on a request that can be deferred but not on polls; and, as
-a pre-token hint carried only in the request parameter, any endpoint whose
-request precedes the token request in the grant, such as the authorization
-or pushed authorization request endpoint (<a href="#existing-drafts" class="auto internal xref">Appendix B</a>)<a href="#appendix-A.6-2.12.1" class="pilcrow">¶</a></p>
+an advance declaration carried only in the request parameter, any endpoint
+whose request precedes the token request in the grant, such as the
+authorization or pushed authorization request endpoint
+(<a href="#existing-drafts" class="auto internal xref">Appendix B</a>)<a href="#appendix-A.6-2.12.1" class="pilcrow">¶</a></p>
 </dd>
           <dd class="break"></dd>
 <dt id="appendix-A.6-2.13">Change Controller:</dt>
@@ -3286,7 +3293,7 @@ existing and new signals coexist (<a href="#extension-contents" class="auto inte
             <td class="text-left" rowspan="1" colspan="1">
               <code>deferred</code> in <code>completion_mode</code> on a request that precedes the token request (the pre-token hint)</td>
             <td class="text-left" rowspan="1" colspan="1">
-              <code>accept-deferred-response</code> in that request's <code>client_capabilities</code> parameter</td>
+              <code>accept-deferred-response</code> in that request's <code>client_capabilities</code> parameter, as an advance declaration</td>
             <td class="text-left" rowspan="1" colspan="1">Request parameter</td>
           </tr>
         </tbody>
@@ -3294,11 +3301,13 @@ existing and new signals coexist (<a href="#extension-contents" class="auto inte
 <p id="appendix-B-4">The <code>deferred_token_response_supported</code> metadata of <span>[<a href="#DTR" class="cite xref">DTR</a>]</span> would be subsumed
 by <code>client_capabilities_supported</code> containing <code>accept-deferred-response</code>,
 although that Boolean alone does not show that a server recognizes the value
-(<a href="#discovery" class="auto internal xref">Section 7</a>). Under the pre-token hint mapping, the rule in Section 5.2 of
-<span>[<a href="#DTR" class="cite xref">DTR</a>]</span> that a token request omitting <code>deferred</code> after a hint is rejected with
-<code>invalid_request</code> would become the error that <a href="#server-behavior" class="auto internal xref">Section 6</a> permits: a
-token request whose effective set lacks the value after a hint is rejected,
-and if the hint is stripped, the error goes with it.<a href="#appendix-B-4" class="pilcrow">¶</a></p>
+(<a href="#discovery" class="auto internal xref">Section 7</a>). An advance declaration is the value in the request-level
+signal of a request that precedes the token request: the authorization
+server can use it in choosing the grant's path, but it does not bind the
+token request (<a href="#signal-scope" class="auto internal xref">Section 5.6</a>). The rule in Section 5.2 of <span>[<a href="#DTR" class="cite xref">DTR</a>]</span> that
+rejects a token request omitting <code>deferred</code> after a hint would still bind a
+client that sends that hint, but not one that sends only an advance
+declaration.<a href="#appendix-B-4" class="pilcrow">¶</a></p>
 <p id="appendix-B-5">For <span>[<a href="#TXN-CHALLENGE" class="cite xref">TXN-CHALLENGE</a>]</span>, <code>Accept-Txn-Challenge: ?1</code> would become
 <code>OAuth-Client-Capabilities: txn-challenge</code> in the HTTP field.<a href="#appendix-B-5" class="pilcrow">¶</a></p>
 </section>
