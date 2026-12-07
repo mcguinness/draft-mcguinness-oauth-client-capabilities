@@ -271,8 +271,8 @@ That replacement applies to capability values, including a default declared in
 metadata, such as the encryption algorithms above. Moving a tier 3 field to
 per-instance selection takes an extension that defines the selector and its
 precedence over the registered value, as [OSKAN] does for ID Token signing,
-where `id_token_signing_alg` overrides the registered
-`id_token_signed_response_alg`. OSKAN's scope excludes encryption.
+where `id_token_signing_alg`, when the provider honors it, overrides the
+registered `id_token_signed_response_alg`. OSKAN's scope excludes encryption.
 
 ## CIMD: no capability values, but a carrier that needs care
 
