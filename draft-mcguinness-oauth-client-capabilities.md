@@ -46,7 +46,6 @@ informative:
   RFC7662:
   RFC8628:
   RFC8942:
-  RFC8701:
   RFC9396:
   RFC9449:
   RFC9700:
@@ -1453,17 +1452,6 @@ available.
   considerations in {{downgrade}} apply to a per-request signal: a signed or
   pushed request protects its own signal, but only server policy that
   requires one prevents substitution of an unprotected request.
-- Whether to reserve capability values that always remain unrecognized, which
-  clients add to signals they already send, as GREASE {{RFC8701}} does for
-  TLS, so that servers that reject unrecognized values are found before a new
-  value is deployed. Adding such a value has to preserve the signal's meaning:
-  added to an otherwise absent signal, it suppresses the default even though
-  the server recognizes nothing. It cannot join a signal containing only
-  `none`, which is sent alone ({{none-value}}), and appended to a signal at
-  the limits in {{limits}}, such as one with 64 members, it can make a
-  conforming server reject the request. Still to resolve are how such values
-  relate to the filter in {{discovery}}, to fingerprinting, and to `Vary`,
-  and how many values to reserve.
 
 # Acknowledgments
 {:numbered="false"}
