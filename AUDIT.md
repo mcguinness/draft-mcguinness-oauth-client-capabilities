@@ -226,11 +226,10 @@ relaying `acr_values` only a SHOULD (Section 4), so a new advertisement would
 not tell the resource server which existing clients do it. The retry after a
 DPoP `use_dpop_nonce` error is in the same position.
 
-Note the carrier consequence. Client metadata supplies no default at a protected
-resource, so selection at a resource server reads the HTTP field and any
-out-of-band knowledge an extension defines. A client that wants its paths chosen
-well sends the field on resource requests, unless such out-of-band knowledge
-already covers it; a metadata default cannot serve this use.
+Note the carrier consequence. Selection at a resource server reads the HTTP
+field and any out-of-band knowledge an extension defines. A client that wants
+its paths chosen well sends the field on resource requests, unless such
+out-of-band knowledge already covers it.
 
 ## Tier 3: capability-shaped but already served by static client metadata
 
@@ -264,11 +263,9 @@ does not, and the existing static field is the right answer.
   endpoint, so per-registration is correct here too.
 
 **The boundary case.** Variation matters when a single registered client has
-heterogeneous instances, which is why a request-level signal overrides the
-default in the draft's section on determining the effective capability set.
-That replacement applies to capability values, including a default declared in
-`client_capabilities` metadata. It does not override other registered
-metadata, such as the encryption algorithms above. Moving a tier 3 field to
+heterogeneous instances, which is why the draft carries capability values on
+each request rather than in registered metadata. A capability signal does not
+override registered metadata, such as the encryption algorithms above. Moving a tier 3 field to
 per-instance selection takes an extension that defines the selector and its
 precedence over the registered value, as [OSKAN] does for ID Token signing,
 where `id_token_signing_alg`, when the provider honors it, overrides the
@@ -291,38 +288,36 @@ server-side half is advertised as `client_id_metadata_document_supported` in
 authorization server metadata. A capability value would duplicate the
 `client_id` itself. CIMD therefore belongs in tier 2.
 
-What is worth attention is CIMD as a *carrier* for other capabilities, where
-three of its properties cut against the client metadata field.
+What is worth attention is CIMD as a *carrier* for other capabilities. The
+draft defines no client metadata field for capabilities, and three of CIMD's
+properties show why one would serve CIMD clients poorly.
 
 - **Public by construction.** The Client Identifier URL "MUST use the `https`
   URL scheme" and any authorization server fetches the document from it.
-  Publication is the mechanism, not a deployment choice. The draft's Privacy
-  Considerations advise that clients treating their capability set as sensitive
-  "SHOULD NOT publish the set in public client metadata"; for a CIMD client that
-  advice resolves to "use the request parameter," because the carrier has no
+  Publication is the mechanism, not a deployment choice, so a capability set
+  declared there would be public. A client that treats its set as sensitive
+  would have to use the request parameter, because the carrier has no
   non-public variant.
 - **Uniform across instances by construction.** CIMD does not address
   per-instance variation: each Client Identifier URL is one client identity and
-  its metadata applies uniformly to every use of that URL. The draft's Client
-  Metadata Declaration section already forbids declaring a capability unless
-  every instance covered by the metadata can process the enabled behavior or
-  overrides the default, and notes that clients whose instances differ can
-  omit the field instead. For CIMD that is not an edge case; it is the default
-  for any software deployed more than once, which is the population the
-  draft's Clients Without Prior Registration section holds up as its
-  motivation. The metadata carrier is thus usually the wrong choice for
-  precisely the clients that motivate the mechanism.
+  its metadata applies uniformly to every use of that URL. A declared
+  capability would be safe only if every instance covered by the metadata
+  could process the enabled behavior or override the declaration. For CIMD
+  that is not an edge case; instances that differ are the norm for any
+  software deployed more than once, which is the population the draft's
+  Clients Without Prior Registration section holds up as its motivation. A
+  metadata carrier would thus usually be the wrong choice for precisely the
+  clients that motivate the mechanism.
 - **Stale by construction.** An authorization server "MAY cache the client
   metadata" and "SHOULD respect HTTP cache headers ... but MAY define its own
   upper and/or lower bounds on an acceptable cache lifetime as well." A client
   that edits its document cannot know when the change takes effect and cannot
   bound the delay.
 
-None of this breaks anything, because the request parameter is authoritative for
-each request. The conclusion is one of emphasis: **for CIMD-identified clients
-the request parameter is the primary carrier, and the metadata field is a narrow
-optimization**, appropriate only where a capability is non-sensitive and
-genuinely universal across every deployment of the software.
+The conclusion: **for CIMD-identified clients the request parameter is the
+carrier.** A client metadata default would be a narrow optimization, appropriate
+only where a capability is non-sensitive and genuinely universal across every
+deployment of the software; the draft leaves it as an open issue.
 
 ## Client attestation: not a capability, and a counter-example worth copying
 
@@ -423,13 +418,13 @@ on the other side.
 
 The argument for it is granularity. An attestation carries `cnf`, the Client
 Instance Key, so it is instance-scoped, and instance-level variation is exactly
-what the draft's replacement semantics exist to handle. An instance-scoped
+what the draft's per-request signal exists to handle. An instance-scoped
 signed carrier looks like the right shape.
 
 It is the right granularity and the wrong lifetime, and the signature buys
 nothing. An attestation is minted by an issuer at a point in time and reused
 across requests for its validity period, so a capability inside it is immutable
-for that window, which defeats a per-request override, the very thing
+for that window, which defeats per-request signaling, the very thing
 instance-level signaling is for. And CAP-3 forbids a server relying on a
 capability signal being truthful, so the signature adds no license to trust it.
 The attestation issuer is also poorly placed to vouch for a runtime processing
