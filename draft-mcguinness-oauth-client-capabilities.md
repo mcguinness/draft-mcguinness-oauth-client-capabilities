@@ -699,25 +699,28 @@ parameter is rejected then, but the value is the request-level signal of the
 authorization request represented by the resulting `request_uri`, and of
 nothing else. If the pushed request carries no value, the default is
 resolved when the authorization server processes that authorization request.
+
 A capability governing token endpoint behavior MUST be in the effective set
 for the token request that elicits the behavior; the authorization server
-MUST NOT infer it from an earlier request in the grant. A server MUST NOT
-reject a request solely because its effective capability set lacks a value
-carried by an earlier request-level signal in the same grant. Such a
-request, including one that sends `none`, is processed under its own
-effective set. The server can still refuse it when no path that meets the
-grant's requirements can complete ({{selection}}). The test is whether, given
-the same grant state and the same request, the server would still refuse if
-it disregarded the earlier signal and any record of it: a verification still
-pending that prevents completing the request without the behavior passes; a
-stored record that the client sent the value earlier does not. That
-prohibition does not apply to a request that continues a behavior an
-earlier request already elicited, such as a poll of an issued deferral code,
-which follows the rules for that behavior, and it does not limit an
-extension's rule for a parameter of its own, such as Section 5.2 of {{DTR}}.
-Each request in a
-sequence that an extension defines, such as a poll after a deferred response
-or a retry after a challenge, has its own effective set. The extension states
+MUST NOT infer it from an earlier request in the grant.
+
+A server MUST NOT reject a request solely because its effective capability
+set lacks a value carried by an earlier request-level signal in the same
+grant. Such a request, including one that sends `none`, is processed under
+its own effective set. The server can still refuse it when no path that
+meets the grant's requirements can complete ({{selection}}). The test is
+whether, given the same grant state and the same request, the server would
+still refuse if it disregarded the earlier signal and any record of it: a
+verification still pending that prevents completing the request without the
+behavior passes; a stored record that the client sent the value earlier does
+not. That prohibition does not limit an extension's rule for a parameter of
+its own, such as Section 5.2 of {{DTR}}.
+
+The prohibition also does not apply to a request that continues a behavior
+an earlier request already elicited, such as a poll of an issued deferral
+code, which follows the rules for that behavior. Each request in a sequence
+that an extension defines, such as a poll after a deferred response or a
+retry after a challenge, has its own effective set. The extension states
 whether a follow-on request has to carry the value or continues the behavior
 that the originating request elicited ({{extension-contents}}).
 
