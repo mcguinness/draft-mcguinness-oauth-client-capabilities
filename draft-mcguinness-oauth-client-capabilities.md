@@ -558,10 +558,11 @@ on every less-capable instance overriding the default.
 
 A client metadata document published at a Client Identifier URL {{CIMD}} is
 publicly retrievable, applies uniformly to every deployment using the URL, and
-may be cached. A client identified by such a document uses the request
-parameter ({{param}}) for any capability whose support varies by instance, by
-request, or by authorization server, and declares in the document only a
-default that the preceding paragraph permits.
+may be cached. For requests to a parameter endpoint, a client identified by
+such a document uses the request parameter ({{param}}) for any capability
+whose support varies by instance, by request, or by authorization server,
+and declares in the document only a default that the preceding paragraph
+permits.
 
 ## Determining the Effective Capability Set {#precedence}
 
