@@ -465,7 +465,12 @@ Table of Contents
    set is empty.  The assembly rule does not reach a request_uri from a
    pushed authorization request.  A client that needs its signal
    protected therefore puts the value inside the Request Object or
-   pushed request.
+   pushed request.  Under this assembly, a Request Object cannot protect
+   an empty effective set: a client sends no empty value, and a Request
+   Object without the member leaves an outside value eligible.  A client
+   that needs an empty set protected sends a pushed authorization
+   request instead, or a Request Object to an authorization server that
+   uses only the parameters inside it (Section 6.3 of [RFC9101]).
 
    Inside a Request Object, the value is a JSON string containing a
    capability-list.  An empty string is treated as omitted, as for the
@@ -939,8 +944,11 @@ Table of Contents
    extension defines a safe absent-signal fallback (Section 8.2), so
    removal costs client functionality, never a server security property.
 
-   A signal only adds values to the effective set, so removing or
-   corrupting one never widens it.
+   A signal that is removed, or corrupted so that it is invalid,
+   contributes no values (Section 5.3), so neither change widens the
+   effective set; at a protected resource, out-of-band values still
+   apply.  A corruption that leaves a different valid signal is an
+   injection.
 
    Injection and removal remain possible on the front channel
    (Section 9.1).  A signed Request Object or a pushed authorization
@@ -1155,11 +1163,6 @@ Table of Contents
               RFC 6749, DOI 10.17487/RFC6749, October 2012,
               <https://www.rfc-editor.org/rfc/rfc6749>.
 
-   [RFC7591]  Richer, J., Ed., Jones, M., Bradley, J., Machulak, M., and
-              P. Hunt, "OAuth 2.0 Dynamic Client Registration Protocol",
-              RFC 7591, DOI 10.17487/RFC7591, July 2015,
-              <https://www.rfc-editor.org/rfc/rfc7591>.
-
    [RFC8126]  Cotton, M., Leiba, B., and T. Narten, "Guidelines for
               Writing an IANA Considerations Section in RFCs", BCP 26,
               RFC 8126, DOI 10.17487/RFC8126, June 2017,
@@ -1246,6 +1249,11 @@ Table of Contents
    [RFC7240]  Snell, J., "Prefer Header for HTTP", RFC 7240,
               DOI 10.17487/RFC7240, June 2014,
               <https://www.rfc-editor.org/rfc/rfc7240>.
+
+   [RFC7591]  Richer, J., Ed., Jones, M., Bradley, J., Machulak, M., and
+              P. Hunt, "OAuth 2.0 Dynamic Client Registration Protocol",
+              RFC 7591, DOI 10.17487/RFC7591, July 2015,
+              <https://www.rfc-editor.org/rfc/rfc7591>.
 
    [RFC7592]  Richer, J., Ed., Jones, M., Bradley, J., and M. Machulak,
               "OAuth 2.0 Dynamic Client Registration Management
