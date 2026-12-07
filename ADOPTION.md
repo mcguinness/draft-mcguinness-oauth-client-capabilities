@@ -41,9 +41,9 @@ relaxed (CAP-2).
 
 The rule in Section 5.2 of DTR that a token request omitting `deferred` after
 a hint is rejected with `invalid_request` would not carry over to the
-declaration. The draft does not let an earlier request's signal make the
-token request fail ("Scope of a Signal"): a token request whose effective
-set lacks the value, including one that sends `none`, is handled under
+declaration. Omitting a value declared earlier is not, by itself, grounds
+for rejecting the token request ("Scope of a Signal"): a token request whose
+effective set lacks the value, including one that sends `none`, is handled under
 that set and the absent-signal behavior, whether or not the server acted on
 the declaration. The server can still return an error when no path can
 complete, such as while a verification it started is still pending; a stored
