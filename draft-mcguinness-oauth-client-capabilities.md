@@ -906,51 +906,42 @@ For general OAuth security considerations, see {{Section 10 of RFC6749}} and
 ## Unverified Signals {#unverified-signals}
 
 A capability signal asserts, but does not prove, that the client implements the
-capability. Depending on their use, transport security, client authentication,
-a Request Object, or a signed software statement can authenticate or protect
-the assertion without proving it true.
+capability. Transport security, client authentication, a Request Object
+{{RFC9101}}, or a signed software statement can protect the assertion from
+modification without proving it true. Servers MUST NOT treat a capability
+signal as evidence of client identity, client software version, or client
+trustworthiness.
 
 On the front channel, the user agent or another intermediary can modify a bare
 request parameter. Injection can produce a response the client cannot process,
 or, where an extension defines an error for a request inconsistent with an
 earlier signal ({{server-behavior}}), make a later request fail; removal can
-deny optional functionality. Under CAP-1 through CAP-3, neither may weaken
-security, grant authorization, or skip evidence required by the enabled
-behavior.
+deny optional functionality. Neither weakens security under {{invariants}}.
 
 A signal is not an access control. Any party that can send a request, including
 one holding a stolen authorization code, refresh token, or access token, can
 assert a value, elicit the enabled behavior, and choose among the paths
-{{selection}} permits. Each enabled behavior and each selectable path therefore
-has to be safe when such a party chooses it while holding only the credentials
-the request carries, including a challenge that party could relay to another
-user. CAP-3 requires this, and an extension's security analysis states how its
-behavior meets it.
-
-Servers MUST NOT treat a capability signal as evidence of client identity,
-client software version, or client trustworthiness. Where a Request Object
-{{RFC9101}} or software statement carries a set, the signature prevents
-third-party modification but does not prove implementation. See {{param}} and
-{{precedence}}.
+{{selection}} permits, including a challenge it could relay to another user.
+CAP-3 requires each enabled behavior and selectable path to be safe when such a
+party holds only the credentials the request carries, and an extension's
+security analysis states how its behavior meets it.
 
 ## Downgrade {#downgrade}
 
 Because capability signals may be removed by an adversary, each extension
-defines a safe absent-signal fallback ({{extension-contents}}). With such a
-fallback, removal costs client functionality, never a server security property.
-Removing a signal that narrows a set widens it instead:
-stripping a request parameter that overrides a metadata default restores the
-default, and stripping a field that replaces out-of-band knowledge restores
-that knowledge. Either can lead a server to exercise a behavior the instance
-cannot process, which is a failed exchange, not a weakened one. Corrupting a
-field so that it is invalid has the same effect as stripping it. Injecting
-`none` removes out-of-band knowledge, which is the safe direction. On the front
-channel, a signed Request Object or a pushed authorization request protects the
-integrity of the override it carries, but an attacker can still substitute an
-unprotected request unless the authorization server enforces its use:
-`require_signed_request_object` ({{Section 10.5 of RFC9101}}) for Request
-Objects, and `require_pushed_authorization_requests` ({{Section 5 of RFC9126}})
-or equivalent policy for pushed requests.
+defines a safe absent-signal fallback ({{extension-contents}}), so removal
+costs client functionality, never a server security property. Removing a
+signal that narrows a set widens it instead: stripping a request parameter
+that overrides a metadata default restores the default, and stripping or
+corrupting a field that replaces out-of-band knowledge restores that
+knowledge. Either can lead a server to exercise a behavior the instance cannot
+process, which is a failed exchange, not a weakened one. Injecting `none`
+removes a default, which is the safe direction. A signed Request Object or a
+pushed authorization request protects a front-channel override only where the
+authorization server enforces its use: `require_signed_request_object`
+({{Section 10.5 of RFC9101}}) for Request Objects, and
+`require_pushed_authorization_requests` ({{Section 5 of RFC9126}}) or
+equivalent policy for pushed requests.
 
 A security check that CAP-1 bars a capability from enabling belongs in policy or
 an authenticated negotiation mechanism.
