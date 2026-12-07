@@ -815,6 +815,12 @@ response parameter rarely needs one: Sections 4.1.2 and 5.1 of {{RFC6749}}
 already require clients to ignore unrecognized authorization response
 parameters and token response members.
 
+When a client requests one specific option from a list the server advertises,
+prefer a parameter that names the requested option directly. For example, a
+signing-algorithm parameter can use JWS `alg` identifiers from their existing
+registry. A capability set leaves the choice among advertised client behaviors
+to the server.
+
 Issuer-wide behavior is often the intended design, and coupling it to a
 per-issuer metadata flag is a legitimate choice. Where per-client or fractional
 rollout of a behavior that meets {{invariants}} is a requirement, however, an
