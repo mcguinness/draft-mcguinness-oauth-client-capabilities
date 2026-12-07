@@ -813,11 +813,9 @@ Table of Contents
    a per-issuer metadata flag is a legitimate choice.  [RFC9207] couples
    the advertisement to a server-wide delivery commitment, so a client
    can enforce that iss is present; a capability could not carry that
-   commitment (see the next paragraph).  For a behavior that is eligible
-   on the grounds above, a capability also allows the behavior to be
-   enabled per client or in stages (Appendix A.2), whereas a per-issuer
-   flag enables it for every client of the issuer at once.  The need for
-   staged rollout does not by itself make a behavior eligible.
+   commitment (see the next paragraph).  An eligible capability can
+   support staged rollout (Appendix A.2).  A need for staged rollout
+   does not by itself make a behavior eligible.
 
    This specification provides no delivery guarantee, and an extension
    MUST NOT rely on a capability signal or on
@@ -1494,11 +1492,13 @@ Appendix B.  Applying This Specification to Existing Drafts
    The deferred_token_response_supported metadata of [DTR] would be
    subsumed by client_capabilities_supported containing accept-deferred-
    response, although that Boolean alone does not show that a server
-   recognizes the value (Section 7).  This mapping leaves the pre-token
-   hint of Section 5.2 of [DTR] unchanged.  The value could instead be
-   carried on a request that precedes the token request, as an advance
-   declaration, but unlike the hint it would not bind the token request
-   (Section 5.5).
+   recognizes the value (Section 7).  This mapping illustrates a client
+   that opts in at the token endpoint without sending the pre-token hint
+   of Section 5.2 of [DTR].  How an adopting extension handles clients
+   that send that hint is a separate coexistence decision (Section 8.2).
+   The hint could also be replaced by an advance declaration, the value
+   carried on a request that precedes the token request, which unlike
+   the hint would not bind the token request (Section 5.5).
 
    For [TXN-CHALLENGE], Accept-Txn-Challenge: ?1 would become OAuth-
    Client-Capabilities: txn-challenge in the HTTP field.

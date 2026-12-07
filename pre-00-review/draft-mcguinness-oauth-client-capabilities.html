@@ -2099,10 +2099,8 @@ to the server.<a href="#section-8.1-4" class="pilcrow">¶</a></p>
 per-issuer metadata flag is a legitimate choice. <span>[<a href="#RFC9207" class="cite xref">RFC9207</a>]</span> couples the
 advertisement to a server-wide delivery commitment, so a client can enforce
 that <code>iss</code> is present; a capability could not carry that commitment (see the
-next paragraph). For a behavior that is eligible on the grounds above, a
-capability also allows the behavior to be enabled per client or in stages
-(<a href="#staged-rollout" class="auto internal xref">Appendix A.2</a>), whereas a per-issuer flag enables it for every client of
-the issuer at once. The need for staged rollout does not by itself make a
+next paragraph). An eligible capability can support staged rollout
+(<a href="#staged-rollout" class="auto internal xref">Appendix A.2</a>). A need for staged rollout does not by itself make a
 behavior eligible.<a href="#section-8.1-5" class="pilcrow">¶</a></p>
 <p id="section-8.1-6">This specification provides no delivery guarantee, and an extension <span class="bcp14">MUST NOT</span>
 rely on a capability signal or on <code>client_capabilities_supported</code> to supply
@@ -2967,10 +2965,13 @@ existing and new signals coexist (<a href="#extension-contents" class="auto inte
 <p id="appendix-B-4">The <code>deferred_token_response_supported</code> metadata of <span>[<a href="#DTR" class="cite xref">DTR</a>]</span> would be subsumed
 by <code>client_capabilities_supported</code> containing <code>accept-deferred-response</code>,
 although that Boolean alone does not show that a server recognizes the value
-(<a href="#discovery" class="auto internal xref">Section 7</a>). This mapping leaves the pre-token hint of Section 5.2 of
-<span>[<a href="#DTR" class="cite xref">DTR</a>]</span> unchanged. The value could instead be carried on a request that
-precedes the token request, as an advance declaration, but unlike the hint it
-would not bind the token request (<a href="#signal-scope" class="auto internal xref">Section 5.5</a>).<a href="#appendix-B-4" class="pilcrow">¶</a></p>
+(<a href="#discovery" class="auto internal xref">Section 7</a>). This mapping illustrates a client that opts in at the token
+endpoint without sending the pre-token hint of Section 5.2 of <span>[<a href="#DTR" class="cite xref">DTR</a>]</span>. How an
+adopting extension handles clients that send that hint is a separate
+coexistence decision (<a href="#extension-contents" class="auto internal xref">Section 8.2</a>). The hint could also be replaced
+by an advance declaration, the value carried on a request that precedes the
+token request, which unlike the hint would not bind the token request
+(<a href="#signal-scope" class="auto internal xref">Section 5.5</a>).<a href="#appendix-B-4" class="pilcrow">¶</a></p>
 <p id="appendix-B-5">For <span>[<a href="#TXN-CHALLENGE" class="cite xref">TXN-CHALLENGE</a>]</span>, <code>Accept-Txn-Challenge: ?1</code> would become
 <code>OAuth-Client-Capabilities: txn-challenge</code> in the HTTP field.<a href="#appendix-B-5" class="pilcrow">¶</a></p>
 </section>
