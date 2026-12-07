@@ -333,16 +333,20 @@ what applies when it carries no signal:
 
 A protected resource request is one with which a client accesses protected
 data or invokes a protected operation at a protected resource, including a
-resource that an authorization server hosts, such as UserInfo. A request to an
-authorization server that fits none of the first three rows, such as one to
-the introspection {{RFC7662}}, revocation {{RFC7009}}, client registration
-{{RFC7591}}, or client configuration {{RFC7592}} endpoint, or to the device
-authorization endpoint {{RFC8628}} at a server that implements no extension
-defining the parameter there, is in the last row,
-even when it is authorized with an access token and even if the endpoint's own
-specification calls it a protected resource. At the registration and client
-configuration endpoints, a client declares capabilities in client metadata
-instead ({{metadata}}).
+resource that an authorization server hosts, such as UserInfo. A request to
+an authorization server endpoint at which a client or another party performs
+an OAuth operation, such as obtaining, inspecting, or revoking a grant or
+token, or managing a registration, is in the last row unless it is a request
+to a parameter endpoint. Examples are requests to the introspection
+{{RFC7662}}, revocation {{RFC7009}}, client registration {{RFC7591}}, and
+client configuration {{RFC7592}} endpoints, and to the device authorization
+endpoint {{RFC8628}} at a server that implements no extension defining the
+parameter there. Such a request is in the last row even when it is
+authorized with an access token, and even if the endpoint's own
+specification calls it a protected resource, as {{Section 2 of RFC7592}}
+does for client configuration. At the registration and client configuration
+endpoints, a client declares capabilities in client metadata instead
+({{metadata}}).
 
 ## Request Parameter {#param}
 
