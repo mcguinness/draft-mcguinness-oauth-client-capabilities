@@ -482,11 +482,13 @@ A client MUST NOT send the field on a request it initiates, except on a
 protected resource request as {{carriers}} defines it, such as a request to
 the OpenID Connect UserInfo endpoint {{OIDC}}. At a parameter endpoint, the
 client uses the request parameter instead ({{param}}), and an authorization
-server MUST ignore the field on any request to such an endpoint.
-Using only the parameter at these endpoints gives each request one unambiguous
-effective set, and allows Request Object or pushed-request protections where
-those apply. The field plays no part in any other request to an authorization
-server either, even one authorized with an access token.
+server MUST ignore the field on any request to such an endpoint. The field
+plays no part in any other request to an authorization server either, even
+one authorized with an access token.
+
+Using only the request parameter at a parameter endpoint gives each request
+one unambiguous effective set, and allows Request Object or pushed-request
+protections where those apply.
 
 The field's value is a Structured Fields List ({{Section 3.1 of RFC9651}}). Each
 member MUST be an Item, without parameters, whose bare item is a Token
