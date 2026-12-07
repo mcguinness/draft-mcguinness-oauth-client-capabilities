@@ -12,6 +12,8 @@ OAuth extensions increasingly need the server to know, before it acts, whether t
 
 * [Applying the Admission Test to Existing OAuth Behaviors](AUDIT.md): runs the draft's admission criterion over existing specs. Finds that admissibility turns on framing but that framing alone is not enough: a candidate can satisfy CAP-1 and still be barred by CAP-2. DPoP nonce enforcement and token-lifetime concessions fail; offering the nonce challenge, framed as a selection with refusal as the fallback, passes. Also separates gating from selection: a behavior can be safe to issue unconditionally and still warrant a signal, so that a resource server choosing among challenge paths does not pick one the client cannot complete. Most candidates surveyed need no capability at all.
 
+* [Proposed Adoption by the Motivating Drafts](ADOPTION.md): how Deferred Token Response and Transaction Authorization Challenge could adopt the mechanism, including a client that sends DTR's own pre-token hint and how old and new clients and servers coexist. The draft keeps a summary table.
+
 * [Test Vectors](test-vectors.md): parsing vectors for each carrier (request parameter, Request Object, HTTP field, client metadata), request classification, and discovery, derived from the draft's rules. Kept here rather than in the draft for the -00 submission.
 
 ## Motivating Drafts
