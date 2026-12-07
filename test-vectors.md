@@ -5,8 +5,8 @@ rather than in the draft for the -00 submission. Section names refer to the
 draft. Each row applies the rules of the specification to one input, and names
 the rule where it is not obvious. The values `a`, `b` and `c` are placeholders
 that the server recognizes; `x` and `B` are values it does not recognize.
-`none` is never recognized, so a set containing only `none` is shown as
-(empty).
+`none` is never recognized and is removed from an effective set once presence
+is decided, so a set containing only `none` is shown as (empty).
 Signals are within the size limits in "Limits" unless a row says
 otherwise.
 

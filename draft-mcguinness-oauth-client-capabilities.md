@@ -608,6 +608,9 @@ effective capability set is determined as follows:
    the request. Client metadata is never the default for a protected resource
    request.
 3. If neither is present, the effective set is empty.
+4. The reserved token `none` is removed from the effective set. Presence was
+   decided in step 1, so a signal that contains only `none` replaces the
+   default and leaves the effective set empty.
 
 A request-level signal replaces the default rather than augmenting it, so that
 a less-capable instance can override a default for its own requests. To
@@ -627,7 +630,7 @@ apply.
 | Empty | Default | Default |
 | Invalid, or over a limit | Empty set | Default |
 | Valid, with no recognized value | No recognized value | No recognized value |
-| `none` alone | No recognized value | No recognized value |
+| `none` alone | Empty set | Empty set |
 {: title="Effective capability set by request-level signal"}
 
 The table omits three rules: a client does not send an empty parameter, a
