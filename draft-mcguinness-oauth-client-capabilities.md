@@ -867,48 +867,32 @@ implementation details.
 ## Naming Guidance {#naming}
 
 A capability value names a specific behavior that a client can process and a
-server may exercise after receiving the value, not a document.
+server may exercise after receiving the value, not a document:
 `accept-deferred-response` is a capability;
 `draft-ietf-oauth-deferred-token-response` is not. A specification MAY register
 more than one value where a client can usefully implement part of it.
 
 A new revision of an extension whose client-side processing differs registers a
-new value rather than reusing the old one. Registering the new value does not
-retire the old one; its change controller can mark it obsolete in the registry
-({{iana-registry}}). A server that recognizes several
-revisions of a behavior serves clients built against each of them from a single
-deployment.
+new value rather than reusing the old one; its change controller can mark the
+old one obsolete ({{iana-registry}}), and a server can recognize both.
 
-Because client-side processing may change while an extension is being revised,
-an extension SHOULD register a value only once the processing it names is
-stable. Unregistered values are not a general substitute in the interim,
-because two implementations can give one value different meanings
-({{unregistered-values}}). Unregistered values therefore SHOULD be confined
-to deployments whose parties have agreed on their meaning out of band, and
-registration SHOULD be sought once deployment becomes interoperable. The
-registry's Specification Required policy ({{iana-registry}}) allows a value to
-be registered once a stable specification documents it; for an IETF-stream
-specification that will be published as an RFC, early allocation {{RFC7120}}
-is also available.
+An extension SHOULD register a value only once the processing it names is
+stable. Because two implementations can give one unregistered value different
+meanings ({{unregistered-values}}), unregistered values SHOULD be confined to
+deployments whose parties have agreed on their meaning out of band, and
+registration SHOULD be sought once deployment becomes interoperable.
+Specification Required ({{iana-registry}}) allows registration once a stable
+specification documents the value, and an IETF-stream specification can also
+use early allocation {{RFC7120}}.
 
-A revision number is a document reference, so a value SHOULD NOT carry one: it
-means nothing once the draft is published, and a run of revisions with
-identical client processing would imply as many variants. Where the revised
-behavior can be named, name it. Where it cannot, because a format changed in
-many small ways at once, a bare sequence suffix indexes variants without
-pointing at a document.
-
-The following non-normative example shows the distinction. Suppose an
-extension defines a transaction authorization challenge, and a later revision
-changes the challenge from a set of form-encoded parameters to a JWT, so that a
-client built against the earlier revision cannot parse the later one:
-
-- `txn-challenge` names the original behavior.
-- `txn-challenge-jwt` names the revised behavior by what a client must now
-  parse, and is the preferred registration.
-- `txn-challenge-2` is acceptable where no behavioral name is available.
-- `txn-challenge-11` is not, because the suffix names a draft revision rather
-  than a behavior.
+A value SHOULD NOT carry a revision number, which is a document reference that
+means nothing once the draft is published. Where the revised behavior can be
+named, name it; where a format changed in many small ways at once, a bare
+sequence suffix indexes variants. For example, if a later revision changes a
+transaction authorization challenge from form-encoded parameters to a JWT,
+`txn-challenge-jwt` is the preferred value for the revised behavior,
+`txn-challenge-2` is acceptable where no behavioral name is available, and
+`txn-challenge-11`, a draft revision number, is not.
 
 A protocol version is not a capability under any name, such as `oauth-2.1`
 ({{profiles}}).
