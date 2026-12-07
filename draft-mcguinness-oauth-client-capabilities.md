@@ -570,7 +570,8 @@ Request to a parameter endpoint:
   endpoint, or to another endpoint where the server implements an extension
   that defines the request parameter. Its request-level signal is the
   `client_capabilities` parameter
-  ({{param}}), and its default is client metadata ({{metadata}}).
+  ({{param}}), and its default is client metadata ({{metadata}}). A pushed
+  authorization request has no effective set of its own ({{signal-scope}}).
 
 Protected resource request:
 : A request with which a client accesses protected data or invokes a protected
@@ -697,11 +698,15 @@ the grant. Client metadata supplies a default for each request as described in
 MUST NOT promote a request-level capability set to durable client metadata or
 to out-of-band knowledge.
 
-A capability in a pushed authorization request applies to the authorization
-request represented by the resulting `request_uri`, and nothing else. If the
-pushed request carries no value, the default applies when the authorization
-server processes that authorization request. A
-capability governing token endpoint behavior MUST be in the effective set for
+A pushed authorization request has no effective set of its own. The
+authorization server validates its `client_capabilities` value under
+{{param}} and {{limits}} when it receives the pushed request, so a repeated
+parameter is rejected then, but the value is the request-level signal of the
+authorization request represented by the resulting `request_uri`, and of
+nothing else. If the pushed request carries no value, the default is
+resolved when the authorization server processes that authorization request.
+A capability governing token endpoint behavior MUST be in the effective set
+for
 the token request that elicits the behavior; the authorization server MUST NOT
 infer it from an earlier request in the grant. An error that an extension
 defines for a request inconsistent with an earlier signal ({{server-behavior}})
