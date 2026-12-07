@@ -388,35 +388,46 @@ Table of Contents
    signal and what applies when it carries no signal.  The following
    table summarizes the kinds that Section 5.4 defines:
 
-    +=======================+===========================+=============+
-    | Request               | Request-level signal      | Default     |
-    +=======================+===========================+=============+
-    | Authorization, pushed | client_capabilities       | Client      |
-    | authorization, or     | request parameter         | metadata    |
-    | token request, or a   | (Section 5.1)             | (Section    |
-    | request to another    |                           | 5.3)        |
-    | endpoint where the    |                           |             |
-    | server implements an  |                           |             |
-    | extension that        |                           |             |
-    | defines the parameter |                           |             |
-    +-----------------------+---------------------------+-------------+
-    | Protected resource    | OAuth-Client-Capabilities | Out-of-band |
-    | request, including    | field (Section 5.2)       | knowledge,  |
-    | one to UserInfo       |                           | where an    |
-    |                       |                           | extension   |
-    |                       |                           | defines it  |
-    +-----------------------+---------------------------+-------------+
-    | Other authorization   | None                      | None: no    |
-    | server request, such  |                           | effective   |
-    | as introspection,     |                           | set         |
-    | revocation,           |                           |             |
-    | registration, or      |                           |             |
-    | client configuration, |                           |             |
-    | even when authorized  |                           |             |
-    | with an access token  |                           |             |
-    +-----------------------+---------------------------+-------------+
+   +======================+===========================+===============+
+   | Request              | Request-level signal      | Default       |
+   +======================+===========================+===============+
+   | Authorization or     | client_capabilities       | Client        |
+   | token request, or a  | request parameter         | metadata      |
+   | request to another   | (Section 5.1)             | (Section 5.3) |
+   | endpoint where the   |                           |               |
+   | server implements an |                           |               |
+   | extension that       |                           |               |
+   | defines the          |                           |               |
+   | parameter            |                           |               |
+   +----------------------+---------------------------+---------------+
+   | Pushed authorization | client_capabilities       | None of its   |
+   | request              | request parameter,        | own: the      |
+   |                      | validated when pushed; it | default is    |
+   |                      | is the signal of the      | resolved when |
+   |                      | authorization request     | that          |
+   |                      | that the request_uri      | authorization |
+   |                      | represents                | request is    |
+   |                      |                           | processed     |
+   |                      |                           | (Section 5.6) |
+   +----------------------+---------------------------+---------------+
+   | Protected resource   | OAuth-Client-Capabilities | Out-of-band   |
+   | request, including   | field (Section 5.2)       | knowledge,    |
+   | one to UserInfo      |                           | where an      |
+   |                      |                           | extension     |
+   |                      |                           | defines it    |
+   +----------------------+---------------------------+---------------+
+   | Other authorization  | None                      | None: no      |
+   | server request, such |                           | effective set |
+   | as introspection,    |                           |               |
+   | revocation,          |                           |               |
+   | registration, or     |                           |               |
+   | client               |                           |               |
+   | configuration, even  |                           |               |
+   | when authorized with |                           |               |
+   | an access token      |                           |               |
+   +----------------------+---------------------------+---------------+
 
-              Table 1: Carrier and default by kind of request
+             Table 1: Carrier and default by kind of request
 
 5.1.  Request Parameter
 
@@ -656,11 +667,11 @@ Table of Contents
 
    A client metadata document published at a Client Identifier URL
    [CIMD] is publicly retrievable, applies uniformly to every deployment
-   using the URL, and may be cached.  A client identified by such a
-   document uses the request parameter (Section 5.1) for any capability
-   whose support varies by instance, by request, or by authorization
-   server, and declares in the document only a default that the
-   preceding paragraph permits.
+   using the URL, and may be cached.  For requests to a parameter
+   endpoint, a client identified by such a document uses the request
+   parameter (Section 5.1) for any capability whose support varies by
+   instance, by request, or by authorization server, and declares in the
+   document only a default that the preceding paragraph permits.
 
 5.4.  Determining the Effective Capability Set
 
@@ -698,8 +709,9 @@ Table of Contents
       makes that endpoint a parameter endpoint at a server that
       implements the extension.
 
-   For a request to a parameter endpoint or a protected resource
-   request, the effective capability set is determined as follows:
+   For a protected resource request, or a request to a parameter
+   endpoint other than a pushed authorization request (Section 5.6), the
+   effective capability set is determined as follows:
 
    1.  If the request carries its request-level signal, the signal's
        value is the effective set.  A request parameter that is invalid
@@ -728,11 +740,14 @@ Table of Contents
 
    A server acts on a value from a carrier only where the specification
    defining the value makes it meaningful in that carrier and at that
-   endpoint, as its registration records (Section 11.1).  Elsewhere, the
-   server treats the value as one it does not recognize (Section 3.1).
-   Out-of-band knowledge applies as the extension that defines it
-   states.  This check follows the steps above, so a valid request-level
-   signal that contains only such values still replaces the default.
+   endpoint, as its registration records (Section 11.1).  For an
+   unregistered value, the agreement under which a deployment's parties
+   recognize it (Section 8.3) identifies the carriers and endpoints in
+   which it is meaningful.  Elsewhere, the server treats the value as
+   one it does not recognize (Section 3.1).  Out-of-band knowledge
+   applies as the extension that defines it states.  This check follows
+   the steps above, so a valid request-level signal that contains only
+   such values still replaces the default.
 
    The following table summarizes the result of these steps for each
    form a request-level signal can take.  Section 5.1, Section 5.2, and

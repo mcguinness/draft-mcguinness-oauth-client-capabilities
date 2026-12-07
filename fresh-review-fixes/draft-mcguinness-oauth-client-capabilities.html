@@ -1712,10 +1712,16 @@ kinds that <a href="#precedence" class="auto internal xref">Section 5.4</a> defi
         </thead>
         <tbody>
           <tr>
-            <td class="text-left" rowspan="1" colspan="1">Authorization, pushed authorization, or token request, or a request to another endpoint where the server implements an extension that defines the parameter</td>
+            <td class="text-left" rowspan="1" colspan="1">Authorization or token request, or a request to another endpoint where the server implements an extension that defines the parameter</td>
             <td class="text-left" rowspan="1" colspan="1">
               <code>client_capabilities</code> request parameter (<a href="#param" class="auto internal xref">Section 5.1</a>)</td>
             <td class="text-left" rowspan="1" colspan="1">Client metadata (<a href="#metadata" class="auto internal xref">Section 5.3</a>)</td>
+          </tr>
+          <tr>
+            <td class="text-left" rowspan="1" colspan="1">Pushed authorization request</td>
+            <td class="text-left" rowspan="1" colspan="1">
+              <code>client_capabilities</code> request parameter, validated when pushed; it is the signal of the authorization request that the <code>request_uri</code> represents</td>
+            <td class="text-left" rowspan="1" colspan="1">None of its own: the default is resolved when that authorization request is processed (<a href="#signal-scope" class="auto internal xref">Section 5.6</a>)</td>
           </tr>
           <tr>
             <td class="text-left" rowspan="1" colspan="1">Protected resource request, including one to UserInfo</td>
@@ -1961,10 +1967,11 @@ omit the field and signal capabilities on each request, which does not depend
 on every less-capable instance overriding the default.<a href="#section-5.3-6" class="pilcrow">¶</a></p>
 <p id="section-5.3-7">A client metadata document published at a Client Identifier URL <span>[<a href="#CIMD" class="cite xref">CIMD</a>]</span> is
 publicly retrievable, applies uniformly to every deployment using the URL, and
-may be cached. A client identified by such a document uses the request
-parameter (<a href="#param" class="auto internal xref">Section 5.1</a>) for any capability whose support varies by instance, by
-request, or by authorization server, and declares in the document only a
-default that the preceding paragraph permits.<a href="#section-5.3-7" class="pilcrow">¶</a></p>
+may be cached. For requests to a parameter endpoint, a client identified by
+such a document uses the request parameter (<a href="#param" class="auto internal xref">Section 5.1</a>) for any capability
+whose support varies by instance, by request, or by authorization server,
+and declares in the document only a default that the preceding paragraph
+permits.<a href="#section-5.3-7" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="precedence">
@@ -2012,8 +2019,9 @@ parameter endpoint at a server that implements the extension.<a href="#section-5
 </dd>
         <dd class="break"></dd>
 </dl>
-<p id="section-5.4-3">For a request to a parameter endpoint or a protected resource request, the
-effective capability set is determined as follows:<a href="#section-5.4-3" class="pilcrow">¶</a></p>
+<p id="section-5.4-3">For a protected resource request, or a request to a parameter endpoint other
+than a pushed authorization request (<a href="#signal-scope" class="auto internal xref">Section 5.6</a>), the effective
+capability set is determined as follows:<a href="#section-5.4-3" class="pilcrow">¶</a></p>
 <ol start="1" type="1" class="normal type-1" id="section-5.4-4">
 <li id="section-5.4-4.1">
             <p id="section-5.4-4.1.1">If the request carries its request-level signal, the signal's value is the
@@ -2045,8 +2053,11 @@ override it without signaling any capability, a client sends <code>none</code>
 (<a href="#none-value" class="auto internal xref">Section 3.2</a>).<a href="#section-5.4-5" class="pilcrow">¶</a></p>
 <p id="section-5.4-6">A server acts on a value from a carrier only where the specification defining
 the value makes it meaningful in that carrier and at that endpoint, as its
-registration records (<a href="#iana-registry" class="auto internal xref">Section 11.1</a>). Elsewhere, the server treats the
-value as one it does not recognize (<a href="#syntax" class="auto internal xref">Section 3.1</a>). Out-of-band knowledge applies
+registration records (<a href="#iana-registry" class="auto internal xref">Section 11.1</a>). For an unregistered value, the
+agreement under which a deployment's parties recognize it (<a href="#naming" class="auto internal xref">Section 8.3</a>)
+identifies the carriers and endpoints in which it is meaningful. Elsewhere,
+the server treats the value as one it does not recognize (<a href="#syntax" class="auto internal xref">Section 3.1</a>).
+Out-of-band knowledge applies
 as the extension that defines it states. This check follows the steps above,
 so a valid request-level signal that contains only such values still replaces
 the default.<a href="#section-5.4-6" class="pilcrow">¶</a></p>
