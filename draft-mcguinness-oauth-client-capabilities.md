@@ -321,8 +321,8 @@ validation, or other evidence required by the behavior it enables.
 # Carriers {#carriers}
 
 The kind of request decides which carrier conveys its request-level signal and
-what applies when it carries none. The following table summarizes the kinds
-that {{precedence}} defines:
+what applies when it carries no signal. The following table summarizes the
+kinds that {{precedence}} defines:
 
 | Request | Request-level signal | Default |
 |---|---|---|
@@ -374,9 +374,10 @@ pushed authorization request is built as defined in {{RFC9101}}
 pushed: a `client_capabilities` value sent alongside the `request_uri` is not
 used. An authorization server that assembles an OpenID Connect request from a
 Request Object and the outside parameters, as Section 6.3.3 of {{OIDC}}
-describes, instead uses an outside value when the Request Object contains
-none. That rule does not reach a `request_uri` from a pushed authorization
-request. A client that needs its signal protected therefore puts the value, or
+describes, instead uses an outside value when the Request Object has no
+`client_capabilities` member. That rule does not reach a `request_uri`
+from a pushed authorization request. A client that needs its signal
+protected therefore puts the value, or
 `none`, inside the Request Object or pushed request. Inside a Request Object,
 the value is a JSON string containing a `capability-list`. An empty string is
 treated as omitted, as for the
@@ -611,7 +612,8 @@ override it without signaling any capability, a client sends `none`
 
 The following table summarizes the result of these steps for each form a
 request-level signal can take. {{param}}, {{field}}, and {{limits}} govern.
-"Default" means the result of step 2, or the empty set when there is none; in
+"Default" means the result of step 2, or the empty set when there is no
+default; in
 the last two rows the request carries its signal, so the default does not
 apply.
 
