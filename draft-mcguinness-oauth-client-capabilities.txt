@@ -422,20 +422,22 @@ Table of Contents
    A protected resource request is one with which a client accesses
    protected data or invokes a protected operation at a protected
    resource, including a resource that an authorization server hosts,
-   such as UserInfo.  A request to an authorization server endpoint at
-   which a client or another party performs an OAuth operation, such as
-   obtaining, inspecting, or revoking a grant or token, or managing a
-   registration, is in the last row unless it is a request to a
-   parameter endpoint.  Examples are requests to the introspection
-   [RFC7662], revocation [RFC7009], client registration [RFC7591], and
-   client configuration [RFC7592] endpoints, and to the device
-   authorization endpoint [RFC8628] at a server that implements no
-   extension defining the parameter there.  Such a request is in the
-   last row even when it is authorized with an access token, and even if
-   the endpoint's own specification calls it a protected resource, as
-   Section 2 of [RFC7592] does for client configuration.  At the
-   registration and client configuration endpoints, a client declares
-   capabilities in client metadata instead (Section 5.3).
+   such as UserInfo.
+
+   A request to an authorization server endpoint at which a client or
+   another party performs an OAuth operation, such as obtaining,
+   inspecting, or revoking a grant or token, or managing a registration,
+   is in the last row unless it is a request to a parameter endpoint.
+   Examples are requests to the introspection [RFC7662], revocation
+   [RFC7009], client registration [RFC7591], and client configuration
+   [RFC7592] endpoints, and to the device authorization endpoint
+   [RFC8628] at a server that implements no extension defining the
+   parameter there.  Such a request is in the last row even when it is
+   authorized with an access token, and even if the endpoint's own
+   specification calls it a protected resource, as Section 2 of
+   [RFC7592] does for client configuration.  At the registration and
+   client configuration endpoints, a client declares capabilities in
+   client metadata instead (Section 5.3).
 
 5.1.  Request Parameter
 
@@ -608,18 +610,20 @@ Table of Contents
    (Section 3.1 of [RFC9651]), and parses an empty field value as an
    empty List.
 
-   OAuth-Client-Capabilities is not a CORS-safelisted request header
-   [FETCH], so a browser sends a cross-origin request that carries it
-   only after a preflight that allows the field, and a * in Access-
-   Control-Allow-Headers covers it only when the request's credentials
-   mode is not include.  A protected resource that advertises
-   client_capabilities_supported (Section 7) MUST allow the field in any
+   A protected resource that advertises client_capabilities_supported
+   (Section 7) MUST allow the OAuth-Client-Capabilities field in any
    CORS preflight that it would allow if the preflight did not name the
-   field, which never requires it to allow an origin, method, or other
+   field.  This never requires it to allow an origin, method, or other
    header that it would not otherwise allow.  A browser-based client
    SHOULD NOT send the field on a cross-origin request unless it knows
    that the protected resource allows the field, for example because the
    resource advertises client_capabilities_supported.
+
+   These rules exist because OAuth-Client-Capabilities is not a CORS-
+   safelisted request header [FETCH]: a browser sends a cross-origin
+   request that carries it only after a preflight that allows the field,
+   and a * in Access-Control-Allow-Headers covers it only when the
+   request's credentials mode is not include.
 
 5.3.  Client Metadata Declaration
 
@@ -794,25 +798,38 @@ Table of Contents
    decoded octets admits at least every signal that this floor requires
    it to admit; it still applies a finite limit to the encoded length.
 
-   A signal that exceeds a limit MUST be treated as invalid: a request
-   parameter then signals the empty set (Section 5.1), a field is
-   treated as absent (Section 5.2), and a client metadata field is
-   ignored (Section 5.3).  A server MAY instead reject the request that
-   carries the signal, or a registration request whose metadata carries
-   it, using an error response appropriate to the endpoint or
-   application protocol.  In particular, invalid_request is available at
-   OAuth endpoints and invalid_client_metadata at a registration
-   endpoint [RFC7591], while a protected resource can use an
-   application-specific response.  This does not extend to a metadata
-   document published at a Client Identifier URL [CIMD]: an otherwise
-   acceptable document whose client_capabilities field exceeds a limit
-   is accepted with the field ignored, as Section 5.3 requires, because
-   rejecting it would be a terminal discovery failure (Section 6.1 of
-   [CIMD]) that fails the client's requests until the document changes.
-   Limits on the whole document, such as the maximum response size in
-   Section 10.11 of [CIMD], still apply, even when the field accounts
-   for most of its size; a client publishing its metadata this way keeps
-   the field well within them.
+   A signal that exceeds a limit MUST be treated as invalid, with the
+   result in the second column of the following table.  A server MAY
+   instead reject the request that carries the signal, or a registration
+   request whose metadata carries it, using an error response
+   appropriate to the endpoint or application protocol; the third column
+   gives examples.
+
+   +===========+===================+==================================+
+   | Carrier   | Result            | Example error response           |
+   +===========+===================+==================================+
+   | Request   | Signals the empty | invalid_request at an OAuth      |
+   | parameter | set (Section 5.1) | endpoint                         |
+   +-----------+-------------------+----------------------------------+
+   | HTTP      | Treated as absent | An application-specific response |
+   | field     | (Section 5.2)     | from a protected resource        |
+   +-----------+-------------------+----------------------------------+
+   | Client    | Field ignored     | invalid_client_metadata at a     |
+   | metadata  | (Section 5.3)     | registration endpoint [RFC7591]  |
+   +-----------+-------------------+----------------------------------+
+
+             Table 4: Handling a signal that exceeds a limit
+
+   This option does not extend to a metadata document published at a
+   Client Identifier URL [CIMD]: an otherwise acceptable document whose
+   client_capabilities field exceeds a limit is accepted with the field
+   ignored, as Section 5.3 requires, because rejecting it would be a
+   terminal discovery failure (Section 6.1 of [CIMD]) that fails the
+   client's requests until the document changes.  Limits on the whole
+   document, such as the maximum response size in Section 10.11 of
+   [CIMD], still apply, even when the field accounts for most of its
+   size; a client publishing its metadata this way keeps the field well
+   within them.
 
 5.6.  Scope of a Signal
 
@@ -830,29 +847,34 @@ Table of Contents
    level signal of the authorization request represented by the
    resulting request_uri, and of nothing else.  If the pushed request
    carries no value, the default is resolved when the authorization
-   server processes that authorization request.  A capability governing
-   token endpoint behavior MUST be in the effective set for the token
-   request that elicits the behavior; the authorization server MUST NOT
-   infer it from an earlier request in the grant.  A server MUST NOT
-   reject a request solely because its effective capability set lacks a
-   value carried by an earlier request-level signal in the same grant.
-   Such a request, including one that sends none, is processed under its
-   own effective set.  The server can still refuse it when no path that
-   meets the grant's requirements can complete (Section 6.1).  The test
-   is whether, given the same grant state and the same request, the
-   server would still refuse if it disregarded the earlier signal and
-   any record of it: a verification still pending that prevents
-   completing the request without the behavior passes; a stored record
-   that the client sent the value earlier does not.  That prohibition
-   does not apply to a request that continues a behavior an earlier
-   request already elicited, such as a poll of an issued deferral code,
-   which follows the rules for that behavior, and it does not limit an
-   extension's rule for a parameter of its own, such as Section 5.2 of
-   [DTR].  Each request in a sequence that an extension defines, such as
-   a poll after a deferred response or a retry after a challenge, has
-   its own effective set.  The extension states whether a follow-on
-   request has to carry the value or continues the behavior that the
-   originating request elicited (Section 8.2).
+   server processes that authorization request.
+
+   A capability governing token endpoint behavior MUST be in the
+   effective set for the token request that elicits the behavior; the
+   authorization server MUST NOT infer it from an earlier request in the
+   grant.
+
+   A server MUST NOT reject a request solely because its effective
+   capability set lacks a value carried by an earlier request-level
+   signal in the same grant.  Such a request, including one that sends
+   none, is processed under its own effective set.  The server can still
+   refuse it when no path that meets the grant's requirements can
+   complete (Section 6.1).  The test is whether, given the same grant
+   state and the same request, the server would still refuse if it
+   disregarded the earlier signal and any record of it: a verification
+   still pending that prevents completing the request without the
+   behavior passes; a stored record that the client sent the value
+   earlier does not.  That prohibition does not limit an extension's
+   rule for a parameter of its own, such as Section 5.2 of [DTR].
+
+   The prohibition also does not apply to a request that continues a
+   behavior an earlier request already elicited, such as a poll of an
+   issued deferral code, which follows the rules for that behavior.
+   Each request in a sequence that an extension defines, such as a poll
+   after a deferred response or a retry after a challenge, has its own
+   effective set.  The extension states whether a follow-on request has
+   to carry the value or continues the behavior that the originating
+   request elicited (Section 8.2).
 
 6.  Server Behavior
 
@@ -908,17 +930,24 @@ Table of Contents
    production, the value of this member is invalid and MUST be ignored
    in its entirety.
 
-   A client that has a server's client_capabilities_supported SHOULD
-   include in a request-level signal to that server only values that
-   appear in it.  This does not apply to none (Section 3.2), which a
-   server does not list: if filtering leaves no value and the client
-   needs to override a metadata default or out-of-band knowledge, it
-   sends none.  A client that does not have the list MAY signal values
-   without retrieving it first, except as Section 5.2 limits for
-   browser-based clients; a server that does not recognize a value
-   ignores it.  Advertising recognized values lets a client that has the
-   list bound request size and fingerprinting exposure, following the
-   pattern of Client Hints [RFC8942].
+   What a client sends depends on whether it has the server's
+   client_capabilities_supported:
+
+   *  A client that has a server's client_capabilities_supported SHOULD
+      include in a request-level signal to that server only values that
+      appear in it.  This does not apply to none (Section 3.2), which a
+      server does not list.  If filtering leaves no value and the client
+      needs to override a metadata default or out-of-band knowledge, it
+      sends none.
+
+   *  A client that does not have the list MAY signal values without
+      retrieving it first, except as Section 5.2 limits for browser-
+      based clients; a server that does not recognize a value ignores
+      it.
+
+   Advertising recognized values lets a client that has the list bound
+   request size and fingerprinting exposure, following the pattern of
+   Client Hints [RFC8942].
 
    Absence of client_capabilities_supported does not indicate that the
    server fails to support this specification.
@@ -1103,16 +1132,22 @@ Table of Contents
    Because capability signals may be removed by an adversary, each
    extension defines a safe absent-signal fallback (Section 8.2), so
    removal costs client functionality, never a server security property.
-   Removing a signal that narrows a set widens it instead: stripping a
-   request parameter that overrides a metadata default restores the
-   default, and stripping a field that replaces out-of-band knowledge,
-   or corrupting it so that it is invalid, restores that knowledge.
+
+   Removing a signal that narrows a set widens it instead:
+
+   *  Stripping a request parameter that overrides a metadata default
+      restores the default.
+
+   *  Stripping a field that replaces out-of-band knowledge, or
+      corrupting it so that it is invalid, restores that knowledge.
+
    Either can lead a server to exercise a behavior the instance cannot
    process, which is a failed exchange, not a weakened one.  Injecting
-   none removes a default, which is the safe direction.  A signed
-   Request Object or a pushed authorization request protects a front-
-   channel override only where the authorization server enforces its
-   use, since otherwise an attacker can substitute an unprotected
+   none removes a default, which is the safe direction.
+
+   A signed Request Object or a pushed authorization request protects a
+   front-channel override only where the authorization server enforces
+   its use, since otherwise an attacker can substitute an unprotected
    request: require_signed_request_object (Section 10.5 of [RFC9101])
    for Request Objects, and require_pushed_authorization_requests
    (Section 5 of [RFC9126]) or equivalent policy for pushed requests.
@@ -1757,7 +1792,7 @@ Appendix B.  Applying This Specification to Existing Drafts
      | (the pre-token hint)  | declaration              |            |
      +-----------------------+--------------------------+------------+
 
-           Table 4: Proposed mapping for Deferred Token Response
+           Table 5: Proposed mapping for Deferred Token Response
 
    The deferred_token_response_supported metadata of [DTR] would be
    subsumed by client_capabilities_supported containing accept-deferred-
