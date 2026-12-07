@@ -139,12 +139,11 @@ avoids both ({{staged-rollout}}).
 
 ## Scope {#scope}
 
-This specification defines carriers and a vocabulary, and reserves the `none`
-sentinel ({{none-value}}). It defines no capability values and no client
-metadata default ({{open-issues}}), changes no existing parameter, and does not
-require existing extensions to migrate.
-{{existing-drafts}} proposes how the two extensions that motivated it could
-adopt it.
+This specification defines carriers and a vocabulary. It defines no capability
+values and no client
+metadata default, changes no existing parameter, and does not
+require existing extensions to migrate. The two extensions that motivated it
+could adopt it as {{existing-drafts}} proposes.
 
 Two uses are out of scope. Capability values do not carry deployment-local
 feature flags or rollout cohort membership, whoever assigns it, because neither
@@ -174,8 +173,7 @@ Signal:
 Recognize:
 : A recipient recognizes a capability value when it implements what the value
   names: the server behavior, or, for a client reading a server's list, the
-  client processing. The reserved token `none` names nothing and is never
-  recognized.
+  client processing.
 
 Effective capability set:
 : The capability set that applies to a request, determined as in
@@ -231,8 +229,7 @@ value appears, in every carrier in {{carriers}} and in {{discovery}}:
 - Order is not significant.
 - Duplicates MUST be ignored.
 - A recipient MUST NOT act on a value it does not recognize, which includes
-  rejecting a request because of it. The value still counts when deciding
-  whether a signal is present ({{precedence}}).
+  rejecting a request because of it.
 
 What a non-conforming value causes differs by carrier, and is stated with each.
 
@@ -247,22 +244,6 @@ detail alongside a capability defines a companion request parameter, or uses
 `authorization_details` {{RFC9396}}. The registry is a flat vocabulary, and a
 value is opaque: the period and colon that the syntax allows carry no
 structure.
-
-## Signaling No Capability {#none-value}
-
-The token `none` is reserved and is never a capability. A client sends it as
-the complete value of the `client_capabilities` request parameter, or as the
-only member of the `OAuth-Client-Capabilities` field, to send a signal that
-contains no capability. Because a request-level signal replaces any default
-({{precedence}}), sending `none` in the field overrides out-of-band knowledge,
-the only default, for that request. A request to a parameter endpoint has no
-default, so `none` there leaves the effective set empty, as omitting the
-parameter does.
-
-`none` MUST NOT appear together with any capability value. It is registered
-only to reserve the token ({{iana-registry}}) and enables no behavior, so a
-recipient treats it as a value it does not recognize ({{syntax}}). Its
-presence never makes a request parameter, field, or discovery value invalid.
 
 # Capability Invariants {#invariants}
 
@@ -313,16 +294,18 @@ validation, or other evidence required by the behavior it enables.
 
 # Carriers {#carriers}
 
-The kind of request decides which carrier conveys its request-level signal and
-what applies when it carries no signal:
+The kind of request decides which carrier conveys its request-level signal:
 
-| Request | Request-level signal | Default |
-|---|---|---|
-| Authorization or token request, or a request to another endpoint where the server implements an extension that defines the parameter | `client_capabilities` request parameter ({{param}}) | None |
-| Pushed authorization request | `client_capabilities` request parameter, validated when pushed; it is the signal of the authorization request that the `request_uri` represents ({{signal-scope}}) | None |
-| Protected resource request, including one to UserInfo | `OAuth-Client-Capabilities` field ({{field}}) | Out-of-band knowledge, where an extension defines it |
-| Other authorization server request, such as introspection, revocation, registration, or client configuration, even when authorized with an access token | None | None: no effective set |
-{: title="Carrier and default by kind of request"}
+| Request | Request-level signal |
+|---|---|
+| Authorization or token request, or a request to another endpoint where the server implements an extension that defines the parameter | `client_capabilities` request parameter ({{param}}) |
+| Pushed authorization request | `client_capabilities` request parameter, validated when pushed; it is the signal of the authorization request that the `request_uri` represents ({{signal-scope}}) |
+| Protected resource request, including one to UserInfo | `OAuth-Client-Capabilities` field ({{field}}) |
+| Other authorization server request, such as introspection, revocation, registration, or client configuration, even when authorized with an access token | None: such a request has no effective set |
+{: title="Carrier by kind of request"}
+
+At a protected resource, out-of-band knowledge that an extension defines also
+contributes to the effective set ({{precedence}}).
 
 A protected resource request is one with which a client accesses protected
 data or invokes a protected operation at a protected resource, including a
@@ -384,8 +367,8 @@ value after `application/x-www-form-urlencoded` decoding. An empty value is
 treated as omitted, as required by {{RFC6749}}, except that it still counts as
 an occurrence when checking for repetition. A non-empty value that does not
 match this production, including a value with leading, trailing, or repeated
-spaces, is invalid. A recipient MUST treat an invalid value as signaling the
-empty set and MUST NOT reject the request solely because the value is invalid,
+spaces, is invalid. A recipient MUST treat an invalid value as contributing
+no values and MUST NOT reject the request solely because the value is invalid,
 except as permitted by {{limits}}.
 
 The parameter MUST NOT be sent with an empty value. A client that wants an
@@ -408,8 +391,13 @@ describes, instead uses an outside value when the Request Object has no
 empty string is present: it is selected over an outside value and then treated
 as omitted, so the effective set is empty. The assembly rule does not reach a
 `request_uri` from a pushed authorization request. A client that needs its
-signal protected therefore puts the value, or `none`, inside the Request
-Object or pushed request.
+signal protected therefore puts the value inside the Request Object or pushed
+request. Under this assembly, a Request Object cannot protect an empty
+effective set: a client sends no empty value, and a Request Object without the
+member leaves an outside value eligible. A client that needs an empty set protected
+sends a pushed authorization request instead, or a Request Object to an
+authorization server that uses only the parameters inside it
+({{Section 6.3 of RFC9101}}).
 
 Inside a Request Object, the value is a JSON string containing a
 `capability-list`. An empty string is treated as omitted, as for the
@@ -492,9 +480,11 @@ List. The field is invalid if parsing fails, if any member is not a Token Item,
 or if any member's Token does not conform to the `capability` production in
 {{values}}. A Structured Fields Token can be well formed and still violate that
 production, as `*bad` does. A recipient MUST treat an invalid field as absent.
-It contributes no capabilities, and the rule in {{precedence}} for a protected
-resource request without a valid field then applies, including any out-of-band
-knowledge an extension defines.
+It contributes no values, though out-of-band knowledge that an extension
+defines still applies ({{precedence}}). Of the two responses to a parse
+failure that {{Section 4.2 of RFC9651}} allows, ignoring the field or treating
+the message as malformed, this specification takes the first, and applies it
+to invalid members as well.
 
 A recipient MUST ignore parameters.
 
@@ -528,26 +518,14 @@ credentials mode is not `include`.
 
 For a protected resource request, or a request to a parameter endpoint other
 than a pushed authorization request ({{signal-scope}}), the effective
-capability set is determined as follows, using the request-level signal and
-default that {{carriers}} assigns:
-
-1. If the request carries its request-level signal, the signal's value is the
-   effective set. A request parameter that is invalid ({{param}}) or exceeds a
-   limit ({{limits}}) is still present, and the effective set is then empty. A
-   field counts only if it is valid and has at least one member, even if the
-   server recognizes no value in it; an absent field, an empty List, and an
-   invalid field are treated alike, as no signal.
-2. Otherwise, the default is the effective set. For a protected resource
-   request, it is the out-of-band knowledge an extension defines, if any. A
-   request to a parameter endpoint has no default.
-3. If neither is present, the effective set is empty.
-4. The reserved token `none` is removed from the effective set. Presence was
-   decided in step 1, so a signal that contains only `none` replaces the
-   default and leaves the effective set empty.
-
-A request-level signal replaces the default rather than augmenting it, so that
-a client can override out-of-band knowledge for its own requests. To override
-it without signaling any capability, a client sends `none` ({{none-value}}).
+capability set contains the values of the request-level signal that
+{{carriers}} assigns. At a protected resource, it also contains each value
+that out-of-band knowledge, where an extension defines it, establishes for the
+request. A signal that is absent, empty, invalid ({{param}}, {{field}}), or
+over a limit ({{limits}}) contributes no values, so the effective set is then
+empty apart from any out-of-band values. Nothing else contributes values; in
+particular, a server does not carry values over from an earlier request
+({{signal-scope}}).
 
 A server acts on a value from a carrier only where the specification defining
 the value makes it meaningful in that carrier and at that endpoint, as its
@@ -555,35 +533,8 @@ registration records ({{iana-registry}}). For an unregistered value, the
 agreement under which a deployment's parties recognize it ({{naming}})
 identifies the carriers and endpoints in which it is meaningful. Elsewhere,
 the server treats the value as one it does not recognize ({{syntax}}).
-Out-of-band knowledge applies
-as the extension that defines it states. This check follows the steps above,
-so a valid request-level signal that contains only such values still replaces
-the default.
-
-The following table summarizes the result of these steps for each form a
-request-level signal can take. {{param}}, {{field}}, and {{limits}} govern.
-"Default" means the result of step 2, or the empty set when there is no
-default; in
-the last two rows the request carries its signal, so the default does not
-apply.
-
-| Request-level signal | Request parameter | HTTP field |
-|---|---|---|
-| Absent | Empty set | Default |
-| Empty | Empty set | Default |
-| Invalid, or over a limit | Empty set | Default |
-| Valid, with no recognized value | No recognized value | No recognized value |
-| `none` alone | Empty set | Empty set |
-{: title="Effective capability set by request-level signal"}
-
-An invalid field is treated as absent: of the two responses to a parse
-failure that {{Section 4.2 of RFC9651}} allows, ignoring the field or treating
-the message as malformed, this specification takes the first, and applies it
-to invalid members as well.
-
-The table omits three rules: a client does not send an empty parameter, a
-request that repeats the parameter is rejected ({{param}}), and a server can
-reject a request whose signal exceeds a limit ({{limits}}).
+Out-of-band knowledge applies where the extension that defines it states, and
+only adds values.
 
 ## Limits {#limits}
 
@@ -605,16 +556,11 @@ Decoding never lengthens a value, so a recipient that measures decoded octets
 admits at least every signal that this floor requires it to admit; it still
 applies a finite limit to the encoded length.
 
-A signal that exceeds a limit MUST be treated as invalid, with the result in
-the second column of the following table. A server MAY instead reject the
-request that carries the signal, using an error response appropriate to the
-endpoint or application protocol; the third column gives examples.
-
-| Carrier | Result | Example error response |
-|---|---|---|
-| Request parameter | Signals the empty set ({{param}}) | `invalid_request` at an OAuth endpoint |
-| HTTP field | Treated as absent ({{field}}) | An application-specific response from a protected resource |
-{: title="Handling a signal that exceeds a limit"}
+A signal that exceeds a limit MUST be treated as invalid, so it contributes no
+values ({{param}}, {{field}}). A server MAY instead reject the request that
+carries the signal, using an error response appropriate to the endpoint or
+application protocol, such as `invalid_request` at an OAuth endpoint or an
+application-specific response from a protected resource.
 
 ## Scope of a Signal {#signal-scope}
 
@@ -636,8 +582,7 @@ MUST NOT infer it from an earlier request in the grant.
 
 A server MUST NOT reject a request solely because its effective capability
 set lacks a value carried by an earlier request-level signal in the same
-grant. Such a request, including one that sends `none`, is processed under
-its own effective set. The server can still refuse it when no path that
+grant. Such a request is processed under its own effective set. The server can still refuse it when no path that
 meets the grant's requirements can complete ({{selection}}). The test is
 whether, given the same grant state and the same request, the server would
 still refuse if it disregarded the earlier signal and any record of it: a
@@ -698,7 +643,7 @@ metadata, the list covers requests to the authorization server's parameter
 endpoints. A protected resource that an authorization server hosts, such as
 UserInfo, is covered only by protected resource metadata of its own.
 
-The array MUST NOT contain `none`. If the value is not an array, or any element
+If the value is not an array, or any element
 is not a string or does not conform to the `capability` production, the value
 of this member is invalid and MUST be ignored in its entirety.
 
@@ -707,9 +652,6 @@ What a client sends depends on whether it has the server's
 
 - A client that has a server's `client_capabilities_supported` SHOULD include
   in a request-level signal to that server only values that appear in it.
-  This does not apply to `none` ({{none-value}}), which a server does not
-  list. If filtering leaves no value and the client needs to override
-  out-of-band knowledge, it sends `none`.
 - A client that does not have the list MAY signal values without retrieving
   it first, except as {{field}} limits for browser-based clients; a server
   that does not recognize a value ignores it.
@@ -781,8 +723,8 @@ server will honor it.
 An extension states, in the registration, the carriers and endpoints at which
 the value is meaningful, and which follow-on requests, such as polls or
 retries, carry it ({{signal-scope}}). If the extension defines out-of-band
-knowledge, it states how a client learns that it applies, so that the client
-knows when to send `none`.
+knowledge, it states how that knowledge is established, since no signal
+withdraws it.
 
 An extension also states how its value relates to other values: whether it
 takes effect only with another value in the same effective set, and what a
@@ -892,13 +834,12 @@ Because capability signals may be removed by an adversary, each extension
 defines a safe absent-signal fallback ({{extension-contents}}), so removal
 costs client functionality, never a server security property.
 
-Removing a signal that narrows a set widens it instead: stripping a field that
-replaces out-of-band knowledge, or corrupting it so that it is invalid,
-restores that knowledge. This can lead a server to exercise a behavior the
-instance cannot process, which is a failed exchange, not a weakened one.
-Injecting `none` removes that knowledge, which is the safe direction.
+After request assembly ({{param}}), an absent or invalid signal contributes
+no values ({{precedence}}). At a protected resource, independently established
+out-of-band values still apply.
 
-A signed Request Object or a
+Injection and removal remain possible on the front channel
+({{unverified-signals}}). A signed Request Object or a
 pushed authorization request protects a front-channel signal only where the
 authorization server enforces its use, since otherwise an attacker can
 substitute an unprotected request: `require_signed_request_object`
@@ -1026,32 +967,7 @@ The designated experts should presume that a registration is acceptable when
 these requirements are met. They may obtain feedback from the OAuth Working
 Group or its successor, but working group consensus is not required.
 
-The registry's initial content is:
-
-Capability Value:
-: `none`
-
-Description:
-: Reserved. Never a capability; sent alone, it signals no capability.
-
-Status:
-: current
-
-Absent-Signal Behavior:
-: Not applicable. `none` is reserved and is never a capability.
-
-Carriers:
-: request parameter, HTTP field
-
-Endpoints:
-: Any authorization server endpoint at which the request parameter is defined,
-  and any protected resource
-
-Change Controller:
-: IETF
-
-Specification Document(s):
-: This specification, {{none-value}}
+The registry is initially empty.
 
 ## OAuth Parameters Registry {#iana-params}
 
