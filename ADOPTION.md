@@ -24,33 +24,36 @@ under [Coexistence with the existing signal](#coexistence-with-the-existing-sign
 
 ### Pre-token hint
 
-The pre-token hint of DTR would become the value in the preceding request's
-effective set when that set comes from its `client_capabilities` parameter
-("Determining the Effective Capability Set"). A metadata default is not a
-hint: the client did not send it, and counting it would subject a less-capable
-instance that redeems the code to the consistency rule below for a hint it
-never made. Where that request goes to an endpoint other than the
-authorization or pushed authorization request endpoint, such as the device
-authorization endpoint, DTR would define the request parameter there
-("Request Parameter"). The authorization server can act on a hint for the
-originating grant as Section 5.2 of DTR describes, provided the assurance the
-grant requires is decided without the hint ("Selecting Among Alternatives")
-and no consent requirement is relaxed (CAP-2).
+The pre-token hint of DTR would map to an advance declaration: the value in
+the preceding request's effective set when that set comes from its
+`client_capabilities` parameter ("Determining the Effective Capability
+Set"). A metadata default is not an advance declaration: the client did not
+send it, and
+counting it could put the grant on a deferral-aware path that a less-capable
+instance redeeming the code cannot complete. Where that request goes to an
+endpoint other than the authorization or pushed authorization request
+endpoint, such as the device authorization endpoint, DTR would define the
+request parameter there ("Request Parameter"). The authorization server can
+act on a declaration for the originating grant as Section 5.2 of DTR
+describes for a hint, provided the assurance the grant requires is decided
+without it ("Selecting Among Alternatives") and no consent requirement is
+relaxed (CAP-2).
 
 The rule in Section 5.2 of DTR that a token request omitting `deferred` after
-a hint is rejected with `invalid_request` carries over, whether or not the
-server acted on the hint: a token request whose effective set lacks the value
-after a hint, including one that sends `none`, is rejected. That is the
-consistency error that "Server Behavior" permits, not a capability carried
-forward: the token request is deferred only if its own effective set contains
-the value ("Scope of a Signal"), and if the hint is stripped, the error goes
-with it and the token request is handled under its own effective set and the
-absent-signal behavior. Leaving the value out of the token request's effective
-capability set rules out deferral but does not guarantee success.
+a hint is rejected with `invalid_request` would not carry over to the
+declaration. The draft does not let an earlier request's signal make the
+token request fail ("Scope of a Signal"): a token request whose effective
+set lacks the value, including one that sends `none`, is handled under
+that set and the absent-signal behavior, whether or not the server acted on
+the declaration. The server can still return an error when no path can
+complete, such as while a verification it started is still pending; a stored
+record that the client sent the declaration is not such a reason.
+Leaving the value out of the token request's effective capability set rules
+out deferral but does not guarantee success.
 
 ### Clients that send DTR's own hint
 
-The native hint and the proposed mapping have different outcomes:
+The native hint and the proposed declaration have different outcomes:
 
 - A client that sends DTR's native hint, `completion_mode=deferred` on the
   preceding request, has to send `completion_mode=deferred` on the token
@@ -61,6 +64,18 @@ The native hint and the proposed mapping have different outcomes:
 - The hint is optional. A client that sends no hint can opt in at the token
   endpoint alone, choosing the signal by what the server advertises, as the
   coexistence table below shows.
+- A client that sends only the advance declaration,
+  `client_capabilities=accept-deferred-response` without
+  `completion_mode=deferred`, on the preceding request is not bound by the
+  rule in Section 5.2 of DTR: its token request is handled under its own
+  effective set, as the previous section describes. A client that sends both
+  is bound by it.
+
+The difference also matters on the front channel. A party that injects
+`completion_mode=deferred` into an authorization request can make the token
+request of a client that never sent the hint fail with `invalid_request`. An
+injected declaration cannot cause that error, though it can steer the grant
+onto a path that a token request without the value cannot complete.
 
 ### Discovery and registry
 

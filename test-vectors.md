@@ -86,6 +86,20 @@ same metadata default:
 | No `client_capabilities`, while the metadata default is `["a"]` | `request_uri`, after the metadata default changes to `["b"]` | b: the default is resolved when the authorization request is processed, not when the request is pushed |
 *Pushed authorization request test vectors*
 
+A request-level signal applies only to its own request ("Scope of a
+Signal"). The rows below share the metadata default, and `b` enables a
+behavior at the token endpoint. The last two rows apply the test in that
+section: given the same grant state and request, would the server still
+refuse if it disregarded the earlier signal and any record of it?
+
+| Authorization request | Grant state at the token request | Token request | Result |
+|---|---|---|---|
+| `client_capabilities=b` | Nothing pending | No `client_capabilities` | Effective set a: the authorization request's value does not carry over |
+| `client_capabilities=b` | Nothing pending | `client_capabilities=none` | Effective set (empty): lacking `b` is not grounds for rejecting the token request |
+| `client_capabilities=b` | A verification the server started, possibly because of `b`, is still pending, and the request cannot complete without the behavior `b` enables | `client_capabilities=none` | Effective set (empty); the server can refuse, because it would refuse even if it disregarded `b` |
+| `client_capabilities=b` | Nothing pending; the server stored a record that the authorization request carried `b` | `client_capabilities=none` | Effective set (empty); the server must not refuse on that record, which exists only because of `b` |
+*Cross-request test vectors*
+
 ## HTTP Field
 
 Without out-of-band knowledge:
