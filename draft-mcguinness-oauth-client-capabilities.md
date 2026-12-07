@@ -626,8 +626,11 @@ override it without signaling any capability, a client sends `none`
 
 A server acts on a value from a carrier only where the specification defining
 the value makes it meaningful in that carrier and at that endpoint, as its
-registration records ({{iana-registry}}). Elsewhere, the server treats the
-value as one it does not recognize ({{syntax}}). Out-of-band knowledge applies
+registration records ({{iana-registry}}). For an unregistered value, the
+agreement under which a deployment's parties recognize it ({{naming}})
+identifies the carriers and endpoints in which it is meaningful. Elsewhere,
+the server treats the value as one it does not recognize ({{syntax}}).
+Out-of-band knowledge applies
 as the extension that defines it states. This check follows the steps above,
 so a valid request-level signal that contains only such values still replaces
 the default.
