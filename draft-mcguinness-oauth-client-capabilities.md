@@ -1323,16 +1323,13 @@ available.
   would need a per-request override, including one that leaves the effective
   set empty, and a way to separate the capabilities of client software from
   those of a running instance.
-- What guidance should this document give an extension choosing between a
-  per-request signal and registered configuration for behavior at the
-  authorization endpoint? For example, an extension could bind a
-  response-signing algorithm to a registered redirect URI. Registration
-  fixes the algorithm bound to each URI, but the front-channel request still
-  selects which URI is used, so substituting a URI with an older binding
-  selects the older algorithm. The downgrade
-  considerations in {{downgrade}} apply to a per-request signal: a signed or
-  pushed request protects its own signal, but only server policy that
-  requires one prevents substitution of an unprotected request.
+- Which extension needs a per-request signal at the authorization endpoint,
+  and what in the authorization response changes as a result? The motivating
+  exchanges, a token request and a protected resource request, are direct
+  requests, where a registered `Prefer` preference could also carry the
+  signal ({{why-not-prefer}}). An answer would decide whether a later
+  revision keeps the parameter at the authorization and pushed authorization
+  request endpoints.
 
 # Acknowledgments
 {:numbered="false"}
