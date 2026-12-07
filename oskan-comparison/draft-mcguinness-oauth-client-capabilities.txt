@@ -1892,8 +1892,11 @@ C.6.  Open Issues
       between a per-request signal and registered configuration for
       behavior at the authorization endpoint?  For example, an extension
       could bind a response-signing algorithm to a registered redirect
-      URI.  The downgrade considerations in Section 9.2 apply to a per-
-      request signal: a signed or pushed request protects its own
+      URI.  Registration fixes the algorithm bound to each URI, but the
+      front-channel request still selects which URI is used, so
+      substituting a URI with an older binding selects the older
+      algorithm.  The downgrade considerations in Section 9.2 apply to a
+      per-request signal: a signed or pushed request protects its own
       signal, but only server policy that requires one prevents
       substitution of an unprotected request.
 
@@ -1903,9 +1906,12 @@ C.6.  Open Issues
       unrecognized values are found before a new value is deployed.
       Adding such a value has to preserve the signal's meaning: added to
       an otherwise absent signal, it suppresses the default even though
-      the server recognizes nothing.  Still to resolve are how such
-      values relate to the filter in Section 7, to fingerprinting, and
-      to Vary, and how many values to reserve.
+      the server recognizes nothing.  It cannot join a signal containing
+      only none, which is sent alone (Section 3.2), and appended to a
+      signal at the limits in Section 5.5, such as one with 64 members,
+      it can make a conforming server reject the request.  Still to
+      resolve are how such values relate to the filter in Section 7, to
+      fingerprinting, and to Vary, and how many values to reserve.
 
 Acknowledgments
 
