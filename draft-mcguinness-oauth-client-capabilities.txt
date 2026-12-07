@@ -97,11 +97,9 @@ Table of Contents
      12.2.  Informative References
    Appendix A.  Examples
      A.1.  Worked Adoption
-     A.2.  Staged Rollout
-     A.3.  Pushed Authorization Request
-     A.4.  Request Object
-     A.5.  Protected Resource Metadata
-     A.6.  Illustrative Registry Entry
+     A.2.  Challenge at a Protected Resource
+     A.3.  Staged Rollout
+     A.4.  Illustrative Registry Entry
    Appendix B.  Applying This Specification to Existing Drafts
    Appendix C.  Design Rationale
      C.1.  Survey of Existing Mechanisms
@@ -174,7 +172,7 @@ Table of Contents
    refreshes its cached copy.  Such a change could not be staged one
    release or one authorization server at a time, and rolling it back
    would wait out the same caches; a signal on the request avoids both
-   (Appendix A.2).
+   (Appendix A.3).
 
 1.3.  Scope
 
@@ -188,7 +186,7 @@ Table of Contents
    deployment-local feature flags or rollout cohort membership, whoever
    assigns it, because neither describes what a client can process; a
    client may still use its own cohorts to decide which values to signal
-   (Appendix A.2).  Nor do capability values signal conformance to a
+   (Appendix A.3).  Nor do capability values signal conformance to a
    requirement.  A claim of conformance cannot be verified and can be
    omitted by anyone who would violate the requirement, so enforcement
    keys on the client's identity rather than the claim; a claim of non-
@@ -814,7 +812,7 @@ Table of Contents
    the advertisement to a server-wide delivery commitment, so a client
    can enforce that iss is present; a capability could not carry that
    commitment (see the next paragraph).  An eligible capability can
-   support staged rollout (Appendix A.2).  A need for staged rollout
+   support staged rollout (Appendix A.3).  A need for staged rollout
    does not by itself make a behavior eligible.
 
    This specification provides no delivery guarantee, and an extension
@@ -988,7 +986,7 @@ Table of Contents
    agent.  The marginal disclosure to an authorization server is
    smaller, since it already receives a client_id that often identifies
    the software, but a capability set can still add information.  A set
-   that changes during a staged rollout (Appendix A.2) can also identify
+   that changes during a staged rollout (Appendix A.3) can also identify
    a release or rollout cohort.
 
    Clients that consider their capability set sensitive SHOULD use
@@ -1301,7 +1299,7 @@ Appendix A.  Examples
    This specification registers no capability values.  The accept-
    deferred-response and txn-challenge values below are illustrative,
    corresponding to behaviors described in Appendix B.  Line breaks in
-   the form-encoded request bodies are for display only.
+   form-encoded request bodies and in field values are for display only.
 
 A.1.  Worked Adoption
 
@@ -1367,7 +1365,72 @@ A.1.  Worked Adoption
    (Section 5.3 of [DTR]).  Omitting the value rules out deferral, not
    failure.
 
-A.2.  Staged Rollout
+A.2.  Challenge at a Protected Resource
+
+   This example follows the transaction challenge behavior of
+   [TXN-CHALLENGE], adopted as Appendix B proposes.  The challenge, and
+   how the client completes it, are those [TXN-CHALLENGE] defines; this
+   specification changes only how the client signals that it can process
+   the challenge.
+
+   The protected resource advertises the value in its metadata [RFC9728]
+   (Section 7):
+
+   {
+     "resource": "https://api.example.com",
+     "authorization_servers": ["https://as.example.com"],
+     "client_capabilities_supported": ["txn-challenge"]
+   }
+
+               Figure 7: Protected resource metadata excerpt
+
+   A payment at this resource requires transaction-specific approval,
+   whatever the request carries (Section 6.1).  A client that can
+   process the challenge, itself or by relaying it to a component that
+   completes it (Section 5.2), signals the value on its request:
+
+   POST /payments HTTP/1.1
+   Host: api.example.com
+   Authorization: DPoP Kz~8mXK1EalYznwH-LC-1fBAo.4Ljp~zsPE_NeO.gxU
+   DPoP: eyJ0eXAiOiJkcG9wK2p3dCIsImFsZyI6IkVTMjU2IiwiandrIjp7...
+   OAuth-Client-Capabilities: txn-challenge
+   Content-Type: application/json
+   Content-Length: 61
+
+   {"amount": "250.00", "currency": "EUR", "payee": "acct-4471"}
+
+            Figure 8: Signaling on a protected resource request
+
+   The resource elects to return the challenge defined in Section 4.2 of
+   [TXN-CHALLENGE].  The response could have differed without the field,
+   so it lists the field in Vary (Section 5.2):
+
+   HTTP/1.1 401 Unauthorized
+   Vary: OAuth-Client-Capabilities
+   WWW-Authenticate: DPoP error="transaction_authorization_required",
+     algs="ES256",
+     transaction_challenge="eyJhbGciOiJFUzI1NiIsInR5cCI6InR4bi1h..."
+
+       Figure 9: Challenge in response to a request that signals the
+                                 capability
+
+   The resource could return the same challenge to a request without the
+   field if it knew out of band that the client supports challenges
+   (Section 4.1 of [TXN-CHALLENGE]), since that knowledge also puts the
+   value in the effective set (Section 5.3).  With neither, it does not
+   return the challenge.  The payment still requires approval, so the
+   resource refuses the request unless another path meets that
+   requirement (Section 6.1).  A missing value never lets the payment
+   proceed without approval (Section 4.1).
+
+   Signaling the value authorizes nothing (Section 4.2): the resource
+   accepts the payment only with an access token bound to the challenged
+   transaction (Section 6.2 of [TXN-CHALLENGE]).  Nor does the resource
+   rely on the signal being true (Section 4.3): a sender that signals
+   the value without any way to complete the challenge only leaves the
+   payment unapproved.
+
+A.3.  Staged Rollout
 
    A client identified by a published metadata document [CIMD] stages
    optional behavior on the request.  Suppose an updated release can
@@ -1386,62 +1449,7 @@ A.2.  Staged Rollout
    be a capability (Section 4), and staging a change to it remains a
    problem for client metadata itself.
 
-A.3.  Pushed Authorization Request
-
-   A pushed authorization request carries the parameter in its body,
-   which keeps the value off the authorization URI.  The value applies
-   only to the authorization request that the resulting request_uri
-   represents (Section 5.5).  This example assumes that [DTR] also
-   replaced its pre-token hint with an advance declaration, which the
-   mapping in Appendix B leaves open:
-
-   POST /par HTTP/1.1
-   Host: as.example.com
-   Content-Type: application/x-www-form-urlencoded
-
-   response_type=code&client_id=https%3A%2F%2Fapp.example%2Fclient
-   &redirect_uri=https%3A%2F%2Fapp.example%2Fcb
-   &code_challenge=W6uP...&code_challenge_method=S256
-   &client_capabilities=accept-deferred-response
-
-       Figure 7: Capability carried in a pushed authorization request
-
-   The authorization server could use the declaration in choosing a path
-   for the grant (Section 6.1), but would not reject a token request for
-   omitting the value (Section 5.5).
-
-A.4.  Request Object
-
-   Under the assumption in Appendix A.3, the value in the claims of a
-   Request Object is a JSON string, not an array (Section 5.1):
-
-   {
-     "iss": "https://app.example/client",
-     "aud": "https://as.example.com",
-     "response_type": "code",
-     "client_id": "https://app.example/client",
-     "redirect_uri": "https://app.example/cb",
-     "code_challenge": "W6uP...",
-     "code_challenge_method": "S256",
-     "client_capabilities": "accept-deferred-response"
-   }
-
-           Figure 8: Capability carried in Request Object claims
-
-A.5.  Protected Resource Metadata
-
-   A protected resource advertises the values it recognizes in its
-   metadata [RFC9728] (Section 7):
-
-   {
-     "resource": "https://api.example.com",
-     "authorization_servers": ["https://as.example.com"],
-     "client_capabilities_supported": ["txn-challenge"]
-   }
-
-               Figure 9: Protected resource metadata excerpt
-
-A.6.  Illustrative Registry Entry
+A.4.  Illustrative Registry Entry
 
    The following is an illustrative entry for the deferred-response
    behavior in Appendix B, filled in as Section 11.1 describes.  It is

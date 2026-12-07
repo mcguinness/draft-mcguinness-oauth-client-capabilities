@@ -1283,19 +1283,13 @@ with each capability and the behavior when that capability is absent.<a href="#s
                 <p id="section-toc.1-1.13.2.1.1"><a href="#appendix-A.1" class="auto internal xref">A.1</a>.  <a href="#name-worked-adoption" class="internal xref">Worked Adoption</a></p>
 </li>
               <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.13.2.2">
-                <p id="section-toc.1-1.13.2.2.1"><a href="#appendix-A.2" class="auto internal xref">A.2</a>.  <a href="#name-staged-rollout" class="internal xref">Staged Rollout</a></p>
+                <p id="section-toc.1-1.13.2.2.1"><a href="#appendix-A.2" class="auto internal xref">A.2</a>.  <a href="#name-challenge-at-a-protected-re" class="internal xref">Challenge at a Protected Resource</a></p>
 </li>
               <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.13.2.3">
-                <p id="section-toc.1-1.13.2.3.1"><a href="#appendix-A.3" class="auto internal xref">A.3</a>.  <a href="#name-pushed-authorization-reques" class="internal xref">Pushed Authorization Request</a></p>
+                <p id="section-toc.1-1.13.2.3.1"><a href="#appendix-A.3" class="auto internal xref">A.3</a>.  <a href="#name-staged-rollout" class="internal xref">Staged Rollout</a></p>
 </li>
               <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.13.2.4">
-                <p id="section-toc.1-1.13.2.4.1"><a href="#appendix-A.4" class="auto internal xref">A.4</a>.  <a href="#name-request-object" class="internal xref">Request Object</a></p>
-</li>
-              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.13.2.5">
-                <p id="section-toc.1-1.13.2.5.1"><a href="#appendix-A.5" class="auto internal xref">A.5</a>.  <a href="#name-protected-resource-metadata" class="internal xref">Protected Resource Metadata</a></p>
-</li>
-              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.13.2.6">
-                <p id="section-toc.1-1.13.2.6.1"><a href="#appendix-A.6" class="auto internal xref">A.6</a>.  <a href="#name-illustrative-registry-entry" class="internal xref">Illustrative Registry Entry</a></p>
+                <p id="section-toc.1-1.13.2.4.1"><a href="#appendix-A.4" class="auto internal xref">A.4</a>.  <a href="#name-illustrative-registry-entry" class="internal xref">Illustrative Registry Entry</a></p>
 </li>
             </ul>
 </li>
@@ -1400,7 +1394,7 @@ would apply to every instance that uses the URL, and a change would reach each
 authorization server only as that server refreshes its cached copy. Such a
 change could not be staged one release or one authorization server at a time,
 and rolling it back would wait out the same caches; a signal on the request
-avoids both (<a href="#staged-rollout" class="auto internal xref">Appendix A.2</a>).<a href="#section-1.2-1" class="pilcrow">¶</a></p>
+avoids both (<a href="#staged-rollout" class="auto internal xref">Appendix A.3</a>).<a href="#section-1.2-1" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="scope">
@@ -1416,7 +1410,7 @@ could adopt it as <a href="#existing-drafts" class="auto internal xref">Appendix
 <p id="section-1.3-2">Two uses are out of scope. Capability values do not carry deployment-local
 feature flags or rollout cohort membership, whoever assigns it, because neither
 describes what a client can process; a client may still use its own cohorts to
-decide which values to signal (<a href="#staged-rollout" class="auto internal xref">Appendix A.2</a>). Nor do capability values
+decide which values to signal (<a href="#staged-rollout" class="auto internal xref">Appendix A.3</a>). Nor do capability values
 signal conformance to a requirement. A claim of conformance cannot be verified
 and can be omitted by anyone who would violate the requirement, so enforcement
 keys on the client's identity rather than the claim; a claim of non-conformance
@@ -2100,7 +2094,7 @@ per-issuer metadata flag is a legitimate choice. <span>[<a href="#RFC9207" class
 advertisement to a server-wide delivery commitment, so a client can enforce
 that <code>iss</code> is present; a capability could not carry that commitment (see the
 next paragraph). An eligible capability can support staged rollout
-(<a href="#staged-rollout" class="auto internal xref">Appendix A.2</a>). A need for staged rollout does not by itself make a
+(<a href="#staged-rollout" class="auto internal xref">Appendix A.3</a>). A need for staged rollout does not by itself make a
 behavior eligible.<a href="#section-8.1-5" class="pilcrow">¶</a></p>
 <p id="section-8.1-6">This specification provides no delivery guarantee, and an extension <span class="bcp14">MUST NOT</span>
 rely on a capability signal or on <code>client_capabilities_supported</code> to supply
@@ -2282,7 +2276,7 @@ fingerprinting. On the front channel it is visible to the user agent. The
 marginal disclosure to an authorization server is smaller, since it already
 receives a <code>client_id</code> that often identifies the software, but a capability set
 can still add information. A set that changes during a staged rollout
-(<a href="#staged-rollout" class="auto internal xref">Appendix A.2</a>) can also identify a release or rollout cohort.<a href="#section-10-1" class="pilcrow">¶</a></p>
+(<a href="#staged-rollout" class="auto internal xref">Appendix A.3</a>) can also identify a release or rollout cohort.<a href="#section-10-1" class="pilcrow">¶</a></p>
 <p id="section-10-2">Clients that consider their capability set sensitive <span class="bcp14">SHOULD</span> use <span>[<a href="#RFC9126" class="cite xref">RFC9126</a>]</span> or
 an encrypted Request Object as defined in <span>[<a href="#RFC9101" class="cite xref">RFC9101</a>]</span>. A signed but unencrypted Request Object
 provides integrity, not confidentiality. Restricting request-level signals to
@@ -2686,7 +2680,7 @@ upon<a href="#section-11.4-2.4.1" class="pilcrow">¶</a></p>
 <p id="appendix-A-1">This specification registers no capability values. The
 <code>accept-deferred-response</code> and <code>txn-challenge</code> values below are illustrative,
 corresponding to behaviors described in <a href="#existing-drafts" class="auto internal xref">Appendix B</a>. Line breaks in
-the form-encoded request bodies are for display only.<a href="#appendix-A-1" class="pilcrow">¶</a></p>
+form-encoded request bodies and in field values are for display only.<a href="#appendix-A-1" class="pilcrow">¶</a></p>
 <div id="worked-adoption">
 <section id="appendix-A.1">
         <h3 id="name-worked-adoption">
@@ -2763,95 +2757,19 @@ error under the grant's rules (Section 5.3 of <span>[<a href="#DTR" class="cite 
 rules out deferral, not failure.<a href="#appendix-A.1-9" class="pilcrow">¶</a></p>
 </section>
 </div>
-<div id="staged-rollout">
+<div id="example-protected-resource">
 <section id="appendix-A.2">
-        <h3 id="name-staged-rollout">
-<a href="#appendix-A.2" class="section-number selfRef">A.2. </a><a href="#name-staged-rollout" class="section-name selfRef">Staged Rollout</a>
+        <h3 id="name-challenge-at-a-protected-re">
+<a href="#appendix-A.2" class="section-number selfRef">A.2. </a><a href="#name-challenge-at-a-protected-re" class="section-name selfRef">Challenge at a Protected Resource</a>
         </h3>
-<p id="appendix-A.2-1">A client identified by a published metadata document <span>[<a href="#CIMD" class="cite xref">CIMD</a>]</span> stages optional
-behavior on the request. Suppose an updated release can accept a deferred token
-response (<a href="#worked-adoption" class="auto internal xref">Appendix A.1</a>). The updated release signals the illustrative
-<code>accept-deferred-response</code> to one authorization server, sends other
-authorization servers nothing new, and leaves older releases unaffected. It
-enables or stops the behavior per request and per authorization server. Had
-the document declared the value, the change would have reached every
-authorization server at once, as each refreshed its cached copy
-(<a href="#open-world" class="auto internal xref">Section 1.2</a>).<a href="#appendix-A.2-1" class="pilcrow">¶</a></p>
-<p id="appendix-A.2-2">This works only for optional behavior. A metadata field that requires a
-behavior applies at every authorization server that supports it: once
-<code>dpop_bound_access_tokens</code> is true, such a server rejects token requests
-without DPoP <span>[<a href="#RFC9449" class="cite xref">RFC9449</a>]</span>. Such a field cannot be a capability (<a href="#invariants" class="auto internal xref">Section 4</a>),
-and staging a change to it remains a problem for client metadata itself.<a href="#appendix-A.2-2" class="pilcrow">¶</a></p>
-</section>
-</div>
-<div id="example-par">
-<section id="appendix-A.3">
-        <h3 id="name-pushed-authorization-reques">
-<a href="#appendix-A.3" class="section-number selfRef">A.3. </a><a href="#name-pushed-authorization-reques" class="section-name selfRef">Pushed Authorization Request</a>
-        </h3>
-<p id="appendix-A.3-1">A pushed authorization request carries the parameter in its body, which keeps
-the value off the authorization URI. The value applies only to the
-authorization request that the resulting <code>request_uri</code> represents
-(<a href="#signal-scope" class="auto internal xref">Section 5.5</a>). This example assumes that <span>[<a href="#DTR" class="cite xref">DTR</a>]</span> also replaced its
-pre-token hint with an advance declaration, which the mapping in
-<a href="#existing-drafts" class="auto internal xref">Appendix B</a> leaves open:<a href="#appendix-A.3-1" class="pilcrow">¶</a></p>
-<span id="name-capability-carried-in-a-pus"></span><figure id="figure-7">
-          <div class="lang-http-message sourcecode" id="appendix-A.3-2.1">
-<pre>
-POST /par HTTP/1.1
-Host: as.example.com
-Content-Type: application/x-www-form-urlencoded
-
-response_type=code&amp;client_id=https%3A%2F%2Fapp.example%2Fclient
-&amp;redirect_uri=https%3A%2F%2Fapp.example%2Fcb
-&amp;code_challenge=W6uP...&amp;code_challenge_method=S256
-&amp;client_capabilities=accept-deferred-response
-</pre>
-</div>
-<figcaption><a href="#figure-7" class="selfRef">Figure 7</a>:
-<a href="#name-capability-carried-in-a-pus" class="selfRef">Capability carried in a pushed authorization request</a>
-          </figcaption></figure>
-<p id="appendix-A.3-3">The authorization server could use the declaration in choosing a path for the
-grant (<a href="#selection" class="auto internal xref">Section 6.1</a>), but would not reject a token request for omitting the
-value (<a href="#signal-scope" class="auto internal xref">Section 5.5</a>).<a href="#appendix-A.3-3" class="pilcrow">¶</a></p>
-</section>
-</div>
-<div id="example-request-object">
-<section id="appendix-A.4">
-        <h3 id="name-request-object">
-<a href="#appendix-A.4" class="section-number selfRef">A.4. </a><a href="#name-request-object" class="section-name selfRef">Request Object</a>
-        </h3>
-<p id="appendix-A.4-1">Under the assumption in <a href="#example-par" class="auto internal xref">Appendix A.3</a>, the value in the claims of a Request
-Object is a JSON string, not an array (<a href="#param" class="auto internal xref">Section 5.1</a>):<a href="#appendix-A.4-1" class="pilcrow">¶</a></p>
-<span id="name-capability-carried-in-reque"></span><figure id="figure-8">
-          <div class="lang-json sourcecode" id="appendix-A.4-2.1">
-<pre>
-{
-  "iss": "https://app.example/client",
-  "aud": "https://as.example.com",
-  "response_type": "code",
-  "client_id": "https://app.example/client",
-  "redirect_uri": "https://app.example/cb",
-  "code_challenge": "W6uP...",
-  "code_challenge_method": "S256",
-  "client_capabilities": "accept-deferred-response"
-}
-</pre>
-</div>
-<figcaption><a href="#figure-8" class="selfRef">Figure 8</a>:
-<a href="#name-capability-carried-in-reque" class="selfRef">Capability carried in Request Object claims</a>
-          </figcaption></figure>
-</section>
-</div>
-<div id="example-pr-metadata">
-<section id="appendix-A.5">
-        <h3 id="name-protected-resource-metadata">
-<a href="#appendix-A.5" class="section-number selfRef">A.5. </a><a href="#name-protected-resource-metadata" class="section-name selfRef">Protected Resource Metadata</a>
-        </h3>
-<p id="appendix-A.5-1">A protected resource advertises the values it recognizes in its metadata
-<span>[<a href="#RFC9728" class="cite xref">RFC9728</a>]</span> (<a href="#discovery" class="auto internal xref">Section 7</a>):<a href="#appendix-A.5-1" class="pilcrow">¶</a></p>
-<span id="name-protected-resource-metadata-"></span><figure id="figure-9">
-          <div class="lang-json sourcecode" id="appendix-A.5-2.1">
+<p id="appendix-A.2-1">This example follows the transaction challenge behavior of <span>[<a href="#TXN-CHALLENGE" class="cite xref">TXN-CHALLENGE</a>]</span>,
+adopted as <a href="#existing-drafts" class="auto internal xref">Appendix B</a> proposes. The challenge, and how the client
+completes it, are those <span>[<a href="#TXN-CHALLENGE" class="cite xref">TXN-CHALLENGE</a>]</span> defines; this specification changes
+only how the client signals that it can process the challenge.<a href="#appendix-A.2-1" class="pilcrow">¶</a></p>
+<p id="appendix-A.2-2">The protected resource advertises the value in its metadata <span>[<a href="#RFC9728" class="cite xref">RFC9728</a>]</span>
+(<a href="#discovery" class="auto internal xref">Section 7</a>):<a href="#appendix-A.2-2" class="pilcrow">¶</a></p>
+<span id="name-protected-resource-metadata"></span><figure id="figure-7">
+          <div class="lang-json sourcecode" id="appendix-A.2-3.1">
 <pre>
 {
   "resource": "https://api.example.com",
@@ -2860,60 +2778,130 @@ Object is a JSON string, not an array (<a href="#param" class="auto internal xre
 }
 </pre>
 </div>
-<figcaption><a href="#figure-9" class="selfRef">Figure 9</a>:
-<a href="#name-protected-resource-metadata-" class="selfRef">Protected resource metadata excerpt</a>
+<figcaption><a href="#figure-7" class="selfRef">Figure 7</a>:
+<a href="#name-protected-resource-metadata" class="selfRef">Protected resource metadata excerpt</a>
           </figcaption></figure>
+<p id="appendix-A.2-4">A payment at this resource requires transaction-specific approval, whatever
+the request carries (<a href="#selection" class="auto internal xref">Section 6.1</a>). A client that can process the challenge,
+itself or by relaying it to a component that completes it (<a href="#field" class="auto internal xref">Section 5.2</a>), signals
+the value on its request:<a href="#appendix-A.2-4" class="pilcrow">¶</a></p>
+<span id="name-signaling-on-a-protected-re"></span><figure id="figure-8">
+          <div class="lang-http-message sourcecode" id="appendix-A.2-5.1">
+<pre>
+POST /payments HTTP/1.1
+Host: api.example.com
+Authorization: DPoP Kz~8mXK1EalYznwH-LC-1fBAo.4Ljp~zsPE_NeO.gxU
+DPoP: eyJ0eXAiOiJkcG9wK2p3dCIsImFsZyI6IkVTMjU2IiwiandrIjp7...
+OAuth-Client-Capabilities: txn-challenge
+Content-Type: application/json
+Content-Length: 61
+
+{"amount": "250.00", "currency": "EUR", "payee": "acct-4471"}
+</pre>
+</div>
+<figcaption><a href="#figure-8" class="selfRef">Figure 8</a>:
+<a href="#name-signaling-on-a-protected-re" class="selfRef">Signaling on a protected resource request</a>
+          </figcaption></figure>
+<p id="appendix-A.2-6">The resource elects to return the challenge defined in Section 4.2 of
+<span>[<a href="#TXN-CHALLENGE" class="cite xref">TXN-CHALLENGE</a>]</span>. The response could have differed without the field, so it
+lists the field in <code>Vary</code> (<a href="#field" class="auto internal xref">Section 5.2</a>):<a href="#appendix-A.2-6" class="pilcrow">¶</a></p>
+<span id="name-challenge-in-response-to-a-"></span><figure id="figure-9">
+          <div class="lang-http-message sourcecode" id="appendix-A.2-7.1">
+<pre>
+HTTP/1.1 401 Unauthorized
+Vary: OAuth-Client-Capabilities
+WWW-Authenticate: DPoP error="transaction_authorization_required",
+  algs="ES256",
+  transaction_challenge="eyJhbGciOiJFUzI1NiIsInR5cCI6InR4bi1h..."
+</pre>
+</div>
+<figcaption><a href="#figure-9" class="selfRef">Figure 9</a>:
+<a href="#name-challenge-in-response-to-a-" class="selfRef">Challenge in response to a request that signals the capability</a>
+          </figcaption></figure>
+<p id="appendix-A.2-8">The resource could return the same challenge to a request without the field
+if it knew out of band that the client supports challenges (Section 4.1 of
+<span>[<a href="#TXN-CHALLENGE" class="cite xref">TXN-CHALLENGE</a>]</span>), since that knowledge also puts the value in the effective
+set (<a href="#precedence" class="auto internal xref">Section 5.3</a>). With neither, it does not return the challenge. The
+payment still requires approval, so the resource refuses the request unless
+another path meets that requirement (<a href="#selection" class="auto internal xref">Section 6.1</a>). A missing value never
+lets the payment proceed without approval (<a href="#cap-1" class="auto internal xref">Section 4.1</a>).<a href="#appendix-A.2-8" class="pilcrow">¶</a></p>
+<p id="appendix-A.2-9">Signaling the value authorizes nothing (<a href="#cap-2" class="auto internal xref">Section 4.2</a>): the resource accepts the
+payment only with an access token bound to the challenged transaction
+(Section 6.2 of <span>[<a href="#TXN-CHALLENGE" class="cite xref">TXN-CHALLENGE</a>]</span>). Nor does the resource rely on the signal
+being true (<a href="#cap-3" class="auto internal xref">Section 4.3</a>): a sender that signals the value without any way to
+complete the challenge only leaves the payment unapproved.<a href="#appendix-A.2-9" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="staged-rollout">
+<section id="appendix-A.3">
+        <h3 id="name-staged-rollout">
+<a href="#appendix-A.3" class="section-number selfRef">A.3. </a><a href="#name-staged-rollout" class="section-name selfRef">Staged Rollout</a>
+        </h3>
+<p id="appendix-A.3-1">A client identified by a published metadata document <span>[<a href="#CIMD" class="cite xref">CIMD</a>]</span> stages optional
+behavior on the request. Suppose an updated release can accept a deferred token
+response (<a href="#worked-adoption" class="auto internal xref">Appendix A.1</a>). The updated release signals the illustrative
+<code>accept-deferred-response</code> to one authorization server, sends other
+authorization servers nothing new, and leaves older releases unaffected. It
+enables or stops the behavior per request and per authorization server. Had
+the document declared the value, the change would have reached every
+authorization server at once, as each refreshed its cached copy
+(<a href="#open-world" class="auto internal xref">Section 1.2</a>).<a href="#appendix-A.3-1" class="pilcrow">¶</a></p>
+<p id="appendix-A.3-2">This works only for optional behavior. A metadata field that requires a
+behavior applies at every authorization server that supports it: once
+<code>dpop_bound_access_tokens</code> is true, such a server rejects token requests
+without DPoP <span>[<a href="#RFC9449" class="cite xref">RFC9449</a>]</span>. Such a field cannot be a capability (<a href="#invariants" class="auto internal xref">Section 4</a>),
+and staging a change to it remains a problem for client metadata itself.<a href="#appendix-A.3-2" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="example-registration">
-<section id="appendix-A.6">
+<section id="appendix-A.4">
         <h3 id="name-illustrative-registry-entry">
-<a href="#appendix-A.6" class="section-number selfRef">A.6. </a><a href="#name-illustrative-registry-entry" class="section-name selfRef">Illustrative Registry Entry</a>
+<a href="#appendix-A.4" class="section-number selfRef">A.4. </a><a href="#name-illustrative-registry-entry" class="section-name selfRef">Illustrative Registry Entry</a>
         </h3>
-<p id="appendix-A.6-1">The following is an illustrative entry for the deferred-response behavior in
+<p id="appendix-A.4-1">The following is an illustrative entry for the deferred-response behavior in
 <a href="#existing-drafts" class="auto internal xref">Appendix B</a>, filled in as <a href="#iana-registry" class="auto internal xref">Section 11.1</a> describes. It is not a
-registration request.<a href="#appendix-A.6-1" class="pilcrow">¶</a></p>
-<span class="break"></span><dl class="dlParallel" id="appendix-A.6-2">
-          <dt id="appendix-A.6-2.1">Capability Value:</dt>
-          <dd style="margin-left: 1.5em" id="appendix-A.6-2.2">
-            <p id="appendix-A.6-2.2.1"><code>accept-deferred-response</code><a href="#appendix-A.6-2.2.1" class="pilcrow">¶</a></p>
+registration request.<a href="#appendix-A.4-1" class="pilcrow">¶</a></p>
+<span class="break"></span><dl class="dlParallel" id="appendix-A.4-2">
+          <dt id="appendix-A.4-2.1">Capability Value:</dt>
+          <dd style="margin-left: 1.5em" id="appendix-A.4-2.2">
+            <p id="appendix-A.4-2.2.1"><code>accept-deferred-response</code><a href="#appendix-A.4-2.2.1" class="pilcrow">¶</a></p>
 </dd>
           <dd class="break"></dd>
-<dt id="appendix-A.6-2.3">Description:</dt>
-          <dd style="margin-left: 1.5em" id="appendix-A.6-2.4">
-            <p id="appendix-A.6-2.4.1">The client can process a deferred token response.<a href="#appendix-A.6-2.4.1" class="pilcrow">¶</a></p>
+<dt id="appendix-A.4-2.3">Description:</dt>
+          <dd style="margin-left: 1.5em" id="appendix-A.4-2.4">
+            <p id="appendix-A.4-2.4.1">The client can process a deferred token response.<a href="#appendix-A.4-2.4.1" class="pilcrow">¶</a></p>
 </dd>
           <dd class="break"></dd>
-<dt id="appendix-A.6-2.5">Status:</dt>
-          <dd style="margin-left: 1.5em" id="appendix-A.6-2.6">
-            <p id="appendix-A.6-2.6.1">current<a href="#appendix-A.6-2.6.1" class="pilcrow">¶</a></p>
+<dt id="appendix-A.4-2.5">Status:</dt>
+          <dd style="margin-left: 1.5em" id="appendix-A.4-2.6">
+            <p id="appendix-A.4-2.6.1">current<a href="#appendix-A.4-2.6.1" class="pilcrow">¶</a></p>
 </dd>
           <dd class="break"></dd>
-<dt id="appendix-A.6-2.7">Absent-Signal Behavior:</dt>
-          <dd style="margin-left: 1.5em" id="appendix-A.6-2.8">
-            <p id="appendix-A.6-2.8.1">The authorization server does not defer. It responds synchronously only if
+<dt id="appendix-A.4-2.7">Absent-Signal Behavior:</dt>
+          <dd style="margin-left: 1.5em" id="appendix-A.4-2.8">
+            <p id="appendix-A.4-2.8.1">The authorization server does not defer. It responds synchronously only if
 it can complete every check it requires without deferral, and otherwise
-returns an error.<a href="#appendix-A.6-2.8.1" class="pilcrow">¶</a></p>
+returns an error.<a href="#appendix-A.4-2.8.1" class="pilcrow">¶</a></p>
 </dd>
           <dd class="break"></dd>
-<dt id="appendix-A.6-2.9">Carriers:</dt>
-          <dd style="margin-left: 1.5em" id="appendix-A.6-2.10">
-            <p id="appendix-A.6-2.10.1">request parameter<a href="#appendix-A.6-2.10.1" class="pilcrow">¶</a></p>
+<dt id="appendix-A.4-2.9">Carriers:</dt>
+          <dd style="margin-left: 1.5em" id="appendix-A.4-2.10">
+            <p id="appendix-A.4-2.10.1">request parameter<a href="#appendix-A.4-2.10.1" class="pilcrow">¶</a></p>
 </dd>
           <dd class="break"></dd>
-<dt id="appendix-A.6-2.11">Endpoints:</dt>
-          <dd style="margin-left: 1.5em" id="appendix-A.6-2.12">
-            <p id="appendix-A.6-2.12.1">token endpoint, on a request that can be deferred but not on polls<a href="#appendix-A.6-2.12.1" class="pilcrow">¶</a></p>
+<dt id="appendix-A.4-2.11">Endpoints:</dt>
+          <dd style="margin-left: 1.5em" id="appendix-A.4-2.12">
+            <p id="appendix-A.4-2.12.1">token endpoint, on a request that can be deferred but not on polls<a href="#appendix-A.4-2.12.1" class="pilcrow">¶</a></p>
 </dd>
           <dd class="break"></dd>
-<dt id="appendix-A.6-2.13">Change Controller:</dt>
-          <dd style="margin-left: 1.5em" id="appendix-A.6-2.14">
-            <p id="appendix-A.6-2.14.1">IETF<a href="#appendix-A.6-2.14.1" class="pilcrow">¶</a></p>
+<dt id="appendix-A.4-2.13">Change Controller:</dt>
+          <dd style="margin-left: 1.5em" id="appendix-A.4-2.14">
+            <p id="appendix-A.4-2.14.1">IETF<a href="#appendix-A.4-2.14.1" class="pilcrow">¶</a></p>
 </dd>
           <dd class="break"></dd>
-<dt id="appendix-A.6-2.15">Specification Document(s):</dt>
-          <dd style="margin-left: 1.5em" id="appendix-A.6-2.16">
-            <p id="appendix-A.6-2.16.1"><span>[<a href="#DTR" class="cite xref">DTR</a>]</span><a href="#appendix-A.6-2.16.1" class="pilcrow">¶</a></p>
+<dt id="appendix-A.4-2.15">Specification Document(s):</dt>
+          <dd style="margin-left: 1.5em" id="appendix-A.4-2.16">
+            <p id="appendix-A.4-2.16.1"><span>[<a href="#DTR" class="cite xref">DTR</a>]</span><a href="#appendix-A.4-2.16.1" class="pilcrow">¶</a></p>
 </dd>
         <dd class="break"></dd>
 </dl>
