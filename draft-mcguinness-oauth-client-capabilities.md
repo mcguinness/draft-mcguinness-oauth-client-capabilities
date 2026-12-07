@@ -666,15 +666,20 @@ Decoding never lengthens a value, so a recipient that measures decoded octets
 admits at least every signal that this floor requires it to admit; it still
 applies a finite limit to the encoded length.
 
-A signal that exceeds a limit MUST be treated as invalid: a request parameter
-then signals the empty set ({{param}}), a field is treated as absent
-({{field}}), and a client metadata field is ignored ({{metadata}}). A server
-MAY instead reject the request that carries the signal, or a registration
-request whose metadata carries it, using an error response appropriate to the
-endpoint or application protocol. In particular, `invalid_request` is available
-at OAuth endpoints and `invalid_client_metadata` at a registration endpoint
-{{RFC7591}}, while a protected resource can use an application-specific
-response. This does not extend to a metadata document published at a Client
+A signal that exceeds a limit MUST be treated as invalid, with the result in
+the second column of the following table. A server MAY instead reject the
+request that carries the signal, or a registration request whose metadata
+carries it, using an error response appropriate to the endpoint or
+application protocol; the third column gives examples.
+
+| Carrier | Result | Example error response |
+|---|---|---|
+| Request parameter | Signals the empty set ({{param}}) | `invalid_request` at an OAuth endpoint |
+| HTTP field | Treated as absent ({{field}}) | An application-specific response from a protected resource |
+| Client metadata | Field ignored ({{metadata}}) | `invalid_client_metadata` at a registration endpoint {{RFC7591}} |
+{: title="Handling a signal that exceeds a limit"}
+
+This option does not extend to a metadata document published at a Client
 Identifier URL {{CIMD}}: an otherwise acceptable document whose
 `client_capabilities` field exceeds a limit is accepted with the field ignored,
 as {{metadata}} requires, because rejecting it would be a terminal discovery
