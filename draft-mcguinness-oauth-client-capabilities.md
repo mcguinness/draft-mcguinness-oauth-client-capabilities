@@ -321,8 +321,7 @@ validation, or other evidence required by the behavior it enables.
 # Carriers {#carriers}
 
 The kind of request decides which carrier conveys its request-level signal and
-what applies when it carries no signal. The following table summarizes the
-kinds that {{precedence}} defines:
+what applies when it carries no signal:
 
 | Request | Request-level signal | Default |
 |---|---|---|
@@ -331,6 +330,18 @@ kinds that {{precedence}} defines:
 | Protected resource request, including one to UserInfo | `OAuth-Client-Capabilities` field ({{field}}) | Out-of-band knowledge, where an extension defines it |
 | Other authorization server request, such as introspection, revocation, registration, or client configuration, even when authorized with an access token | None | None: no effective set |
 {: title="Carrier and default by kind of request"}
+
+A protected resource request is one with which a client accesses protected
+data or invokes a protected operation at a protected resource, including a
+resource that an authorization server hosts, such as UserInfo. A request to
+any other authorization server endpoint at which the server implements no
+extension defining the parameter, such as the introspection {{RFC7662}},
+revocation {{RFC7009}}, device authorization {{RFC8628}}, client registration
+{{RFC7591}}, or client configuration {{RFC7592}} endpoint, is in the last row,
+even when it is authorized with an access token and even if the endpoint's own
+specification calls it a protected resource. At the registration and client
+configuration endpoints, a client declares capabilities in client metadata
+instead ({{metadata}}).
 
 ## Request Parameter {#param}
 
@@ -452,7 +463,7 @@ necessarily identify the OAuth client, client metadata supplies no default for
 it ({{precedence}}).
 
 A client MUST NOT send the field on a request it initiates, except on a
-protected resource request as {{precedence}} defines it, such as a request to
+protected resource request as {{carriers}} defines it, such as a request to
 the OpenID Connect UserInfo endpoint {{OIDC}}. At a parameter endpoint, the
 client uses the request parameter instead ({{param}}), and an authorization
 server MUST ignore the field on any request to such an endpoint.
@@ -565,42 +576,10 @@ permits.
 
 ## Determining the Effective Capability Set {#precedence}
 
-The effective capability set depends on the kind of request:
-
-Request to a parameter endpoint:
-: A request to the authorization, pushed authorization request, or token
-  endpoint, or to another endpoint where the server implements an extension
-  that defines the request parameter. Its request-level signal is the
-  `client_capabilities` parameter
-  ({{param}}), and its default is client metadata ({{metadata}}). A pushed
-  authorization request has no effective set of its own ({{signal-scope}}).
-
-Protected resource request:
-: A request with which a client accesses protected data or invokes a protected
-  operation at a protected resource, including a resource that an authorization
-  server hosts, such as UserInfo.
-  Its request-level signal is the `OAuth-Client-Capabilities` field
-  ({{field}}), and its default is any out-of-band knowledge an extension
-  defines.
-
-Other authorization server requests:
-: Requests to any other authorization server endpoint, at which a client or
-  another party performs an OAuth operation, such as obtaining, inspecting, or
-  revoking a grant or token, or managing a registration. Examples are the
-  introspection {{RFC7662}}, revocation {{RFC7009}}, device authorization
-  {{RFC8628}}, client registration {{RFC7591}}, and client configuration
-  {{RFC7592}} endpoints. A request to such an endpoint is of this kind even
-  when it is authorized with an access token, and even if the endpoint's own
-  specification calls it a protected resource. These requests have no effective
-  set. At the client registration and client configuration endpoints, a client
-  declares capabilities in client metadata instead ({{metadata}}). An extension
-  that needs a capability at another such endpoint defines the request
-  parameter there, where {{param}} permits it, which makes that endpoint a
-  parameter endpoint at a server that implements the extension.
-
 For a protected resource request, or a request to a parameter endpoint other
 than a pushed authorization request ({{signal-scope}}), the effective
-capability set is determined as follows:
+capability set is determined as follows, using the request-level signal and
+default that {{carriers}} assigns:
 
 1. If the request carries its request-level signal, the signal's value is the
    effective set. A request parameter that is invalid ({{param}}) or exceeds a
