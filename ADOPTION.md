@@ -25,12 +25,8 @@ under [Coexistence with the existing signal](#coexistence-with-the-existing-sign
 ### Pre-token hint
 
 The pre-token hint of DTR would map to an advance declaration: the value in
-the preceding request's effective set when that set comes from its
-`client_capabilities` parameter ("Determining the Effective Capability
-Set"). A metadata default is not an advance declaration: the client did not
-send it, and
-counting it could put the grant on a deferral-aware path that a less-capable
-instance redeeming the code cannot complete. Where that request goes to an
+the `client_capabilities` parameter of the preceding request ("Request
+Parameter"). Where that request goes to an
 endpoint other than the authorization or pushed authorization request
 endpoint, such as the device authorization endpoint, DTR would define the
 request parameter there ("Request Parameter"). The authorization server can
