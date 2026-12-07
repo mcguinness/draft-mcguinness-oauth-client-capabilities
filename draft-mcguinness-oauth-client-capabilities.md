@@ -512,19 +512,20 @@ An empty List is treated as an absent field ({{precedence}}). Structured Fields
 serializes an empty List by omitting the field ({{Section 3.1 of RFC9651}}),
 and parses an empty field value as an empty List.
 
-`OAuth-Client-Capabilities` is not a CORS-safelisted request header
-{{FETCH}}, so a browser sends a cross-origin request that carries it only
-after a preflight that allows the field, and a `*` in
-`Access-Control-Allow-Headers` covers it
-only when the request's credentials mode is not `include`. A protected
-resource that advertises `client_capabilities_supported` ({{discovery}}) MUST
-allow the field in any CORS preflight that it would allow if the preflight did
-not name the field, which never requires it to allow an origin, method, or
-other header that it would not otherwise allow.
-A browser-based client SHOULD NOT send the field on a
-cross-origin request unless it knows that the protected resource allows the
-field, for example because the resource advertises
-`client_capabilities_supported`.
+A protected resource that advertises `client_capabilities_supported`
+({{discovery}}) MUST allow the `OAuth-Client-Capabilities` field in any CORS
+preflight that it would allow if the preflight did not name the field. This
+never requires it to
+allow an origin, method, or other header that it would not otherwise allow.
+A browser-based client SHOULD NOT send the field on a cross-origin request
+unless it knows that the protected resource allows the field, for example
+because the resource advertises `client_capabilities_supported`.
+
+These rules exist because `OAuth-Client-Capabilities` is not a
+CORS-safelisted request header {{FETCH}}: a browser sends a cross-origin
+request that carries it only after a preflight that allows the field, and a
+`*` in `Access-Control-Allow-Headers` covers it only when the request's
+credentials mode is not `include`.
 
 ## Client Metadata Declaration {#metadata}
 
