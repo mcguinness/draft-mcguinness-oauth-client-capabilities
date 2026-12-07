@@ -410,18 +410,20 @@ of {{precedence}}. An authorization request that uses a `request_uri` from a
 pushed authorization request is built as defined in {{RFC9101}}
 ({{Section 4 of RFC9126}}), so the same holds for the parameters that were
 pushed: a `client_capabilities` value sent alongside the `request_uri` is not
-used. An authorization server that assembles an OpenID Connect request from a
+used.
+
+An authorization server that assembles an OpenID Connect request from a
 Request Object and the outside parameters, as Section 6.3.3 of {{OIDC}}
 describes, instead uses an outside value when the Request Object has no
 `client_capabilities` member. For that assembly, a member whose value is the
-empty string is present: it is selected over an outside value and then
-treated as omitted, so the default applies. The assembly rule does not
-reach a `request_uri`
-from a pushed authorization request. A client that needs its signal
-protected therefore puts the value, or
-`none`, inside the Request Object or pushed request. Inside a Request Object,
-the value is a JSON string containing a `capability-list`. An empty string is
-treated as omitted, as for the
+empty string is present: it is selected over an outside value and then treated
+as omitted, so the default applies. The assembly rule does not reach a
+`request_uri` from a pushed authorization request. A client that needs its
+signal protected therefore puts the value, or `none`, inside the Request
+Object or pushed request.
+
+Inside a Request Object, the value is a JSON string containing a
+`capability-list`. An empty string is treated as omitted, as for the
 form-encoded parameter, and a value of any other JSON type, including `null`,
 is invalid.
 
