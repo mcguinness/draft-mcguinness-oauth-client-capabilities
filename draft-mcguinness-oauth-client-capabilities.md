@@ -462,8 +462,8 @@ those apply. The field plays no part in any other request to an authorization
 server either, even one authorized with an access token.
 
 The field's value is a Structured Fields List ({{Section 3.1 of RFC9651}}). Each
-member MUST be an Item whose bare item is a Token containing a capability value
-as defined in {{values}}:
+member MUST be an Item, without parameters, whose bare item is a Token
+containing a capability value as defined in {{values}}:
 
 ~~~ http-message
 GET /transfers/42 HTTP/1.1
@@ -473,8 +473,7 @@ OAuth-Client-Capabilities: txn-challenge
 ~~~
 {: title="Signaling a capability on a protected resource request"}
 
-Senders MUST NOT generate Inner List members, members of another bare-item
-type, or parameters. A recipient MUST parse the field as a Structured Fields
+A recipient MUST parse the field as a Structured Fields
 List. The field is invalid if parsing fails, if any member is not a Token Item,
 or if any member's Token does not conform to the `capability` production in
 {{values}}. A Structured Fields Token can be well formed and still violate that
@@ -1023,10 +1022,10 @@ can still add information. A set that changes during a staged rollout
 ({{staged-rollout}}) can also identify a release or rollout cohort.
 
 Clients that consider their capability set sensitive SHOULD use {{RFC9126}} or
-an encrypted Request Object as defined in {{RFC9101}}, SHOULD, when they have
-the server's `client_capabilities_supported`, restrict request-level signals to
-values it lists, and SHOULD NOT publish the set in public client metadata. A
-signed but unencrypted Request Object provides integrity, not confidentiality.
+an encrypted Request Object as defined in {{RFC9101}}, and SHOULD NOT publish
+the set in public client metadata. A signed but unencrypted Request Object
+provides integrity, not confidentiality. Restricting request-level signals to
+the values a server lists ({{discovery}}) also limits what a client discloses.
 
 A client that follows a redirect can send the field to another origin. On a
 cross-origin redirect, Fetch removes `Authorization` but leaves a field such as
