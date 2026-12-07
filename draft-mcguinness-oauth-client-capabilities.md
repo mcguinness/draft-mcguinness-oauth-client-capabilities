@@ -506,18 +506,15 @@ An empty List is treated as an absent field ({{precedence}}). Structured Fields
 serializes an empty List by omitting the field ({{Section 3.1 of RFC9651}}),
 and parses an empty field value as an empty List.
 
-A browser-based client that sends the field on a cross-origin request causes a
-CORS preflight, because `OAuth-Client-Capabilities` is not a CORS-safelisted
-request header {{FETCH}}. A protected resource that serves such clients has to
-allow the field in its preflight response, most simply by listing the field
-name in `Access-Control-Allow-Headers`; a `*` value there covers the field only
-when the request's credentials mode is not `include`. Otherwise the browser
-does not send the request, and ignoring unrecognized values cannot help. A
-protected resource that advertises `client_capabilities_supported`
-({{discovery}}) MUST allow the field in any CORS preflight that it would allow
-if the preflight did not name the field. Advertising values never requires a
-resource to allow an origin, method, or other header that it would not
-otherwise allow. A browser-based client SHOULD NOT send the field on a
+`OAuth-Client-Capabilities` is not a CORS-safelisted request header
+{{FETCH}}, so a browser sends it on a cross-origin request only after a
+preflight that allows it, and a `*` in `Access-Control-Allow-Headers` covers it
+only when the request's credentials mode is not `include`. A protected
+resource that advertises `client_capabilities_supported` ({{discovery}}) MUST
+allow the field in any CORS preflight that it would allow if the preflight did
+not name the field, which never requires it to allow an origin, method, or
+other header that it would not otherwise allow.
+A browser-based client SHOULD NOT send the field on a
 cross-origin request unless it knows that the protected resource allows the
 field, for example because the resource advertises
 `client_capabilities_supported`.
@@ -675,13 +672,11 @@ at OAuth endpoints and `invalid_client_metadata` at a registration endpoint
 response. This does not extend to a metadata document published at a Client
 Identifier URL {{CIMD}}: an otherwise acceptable document whose
 `client_capabilities` field exceeds a limit is accepted with the field ignored,
-as {{metadata}} requires. Rejecting such a document would be a terminal
-discovery failure ({{Section 6.1 of CIMD}}), failing the client's requests
-until the document changes, and may leave the client without an actionable
-diagnostic, particularly at the authorization endpoint. Limits on the whole
-document, such as the maximum response size in {{Section 10.11 of CIMD}}, still
-apply, even when the field accounts for most of its size; a client publishing
-its metadata this way keeps the field well within them.
+as {{metadata}} requires, because rejecting it would be a terminal discovery
+failure ({{Section 6.1 of CIMD}}) that fails the client's requests until the
+document changes. Limits on the whole document, such as the maximum response
+size in {{Section 10.11 of CIMD}}, still apply, even when the field accounts
+for most of its size.
 
 ## Scope of a Signal {#signal-scope}
 
