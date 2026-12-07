@@ -133,7 +133,7 @@ Unless a row says otherwise, each request carries
 `OAuth-Client-Capabilities: b` and no `client_capabilities` parameter; the
 client's metadata declares the default `["a"]`, and no out-of-band knowledge
 applies. The kind of request decides which carrier counts and what the default
-is (the kinds of request in "Determining the Effective Capability Set").
+is (the kinds of request in "Carriers").
 Authorization with an access token does not change the kind.
 
 | Request | Kind | Effective set |
