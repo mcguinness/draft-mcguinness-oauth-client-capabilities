@@ -1044,10 +1044,13 @@ this one in place ({{FETCH}}), so a destination that allows the field in its
 preflight receives the list the client chose for the original resource. A
 client that considers its list sensitive, or chooses it per resource,
 SHOULD NOT let such a redirect carry the field without re-evaluating it for
-the destination. A browser-based client of that kind cannot see where a
-redirect points, because Fetch gives it only an opaque response for a redirect
-it does not follow; it can instead use the "error" redirect mode, which fails
-the request on any redirect, same-origin or not ({{FETCH}}).
+the destination.
+
+A browser-based client that considers its list sensitive, or chooses it per
+resource, cannot see where a redirect points, because Fetch gives it only an
+opaque response for a redirect it does not follow; it can instead use the
+"error" redirect mode, which fails the request on any redirect, same-origin
+or not ({{FETCH}}).
 
 Capability values MUST NOT encode information about an end user or a specific
 device. Extensions assess the fingerprinting effect of capabilities whose
