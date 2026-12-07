@@ -375,7 +375,10 @@ pushed: a `client_capabilities` value sent alongside the `request_uri` is not
 used. An authorization server that assembles an OpenID Connect request from a
 Request Object and the outside parameters, as Section 6.3.3 of {{OIDC}}
 describes, instead uses an outside value when the Request Object has no
-`client_capabilities` member. That rule does not reach a `request_uri`
+`client_capabilities` member. For that assembly, a member whose value is the
+empty string is present: it is selected over an outside value and then
+treated as omitted, so the default applies. The assembly rule does not
+reach a `request_uri`
 from a pushed authorization request. A client that needs its signal
 protected therefore puts the value, or
 `none`, inside the Request Object or pushed request. Inside a Request Object,
