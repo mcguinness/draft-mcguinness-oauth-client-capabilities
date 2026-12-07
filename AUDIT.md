@@ -176,10 +176,11 @@ leaves the selection question open. Step-up is where that matters; see
   non-delivery. That is withdrawn. It rested on clients that violate RFC 6749
   Section 4.1.2, and on a delivery guarantee the mechanism does not provide,
   since a server retains discretion over whether to exercise optional behavior.
-  What survives is a design lesson for extension authors, now in the draft's
-  Requirements for Extension Specifications: coupling a client-affecting
-  behavior to a per-issuer metadata flag that clients must key on forecloses
-  incremental rollout.
+  What survives is a trade-off note in the draft's Eligibility section:
+  coupling a client-affecting behavior to a per-issuer metadata flag that
+  clients must key on forecloses incremental rollout. The draft no longer
+  tells extension authors to gate such a behavior on a capability, since the
+  need for staged rollout does not by itself make a behavior eligible.
 - **Endpoint selection is already the signal.** Device authorization
   (RFC 8628), pushed authorization requests (RFC 9126), the authorization
   challenge endpoint, token exchange (RFC 8693). Calling the endpoint is proof
