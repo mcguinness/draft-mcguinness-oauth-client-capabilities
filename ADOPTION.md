@@ -39,7 +39,7 @@ The rule in Section 5.2 of DTR that a token request omitting `deferred` after
 a hint is rejected with `invalid_request` would not carry over to the
 declaration. Omitting a value declared earlier is not, by itself, grounds
 for rejecting the token request ("Scope of a Signal"): a token request whose
-effective set lacks the value, including one that sends `none`, is handled under
+effective set lacks the value is handled under
 that set and the absent-signal behavior, whether or not the server acted on
 the declaration. The server can still return an error when no path can
 complete, such as while a verification it started is still pending; a stored
@@ -98,9 +98,8 @@ A legacy-only server implements DTR as published. It advertises
 `deferred`, and ignores `client_capabilities` as an unrecognized parameter. A
 dual-support server also lists `accept-deferred-response` in
 `client_capabilities_supported`. Under the illustrative precedence rule, it may
-defer when the token request's effective set contains the value, or when the
-request carries no request-level signal ("Determining the Effective Capability
-Set") and its `completion_mode` includes `deferred`. In the second case the
+defer when the token request's effective set contains the value or its
+`completion_mode` includes `deferred`. In the second case the
 deferral comes from the extension's own parameter, not from an effective set.
 That is why this server, unlike the one in the draft's "Worked Adoption" and
 "Illustrative Registry Entry", can defer a request whose effective set lacks
@@ -119,24 +118,17 @@ An old client sends `completion_mode=deferred`. A new client sends
 `client_capabilities=accept-deferred-response` to a server that lists the
 value, `completion_mode=deferred` to a server that advertises only the
 Boolean, and both to a server whose metadata it does not have. Each request in
-the following table comes from a client that can process a deferred response,
-except the last:
+the following table comes from a client that can process a deferred response:
 
 | Token request carries | Legacy-only server | Dual-support server |
 |---|---|---|
 | `completion_mode=deferred` | May defer | May defer |
 | `client_capabilities=accept-deferred-response` | Does not defer | May defer |
 | Both of the above | May defer | May defer |
-| `completion_mode=deferred` and `client_capabilities=none` | May defer | Does not defer |
 
-The last request is the conflict: a client sends `none` to withdraw the
-capability, while a library it uses still adds `completion_mode=deferred`. The
-dual-support server does not defer it. The request carries a request-level
-signal, so `completion_mode` is not consulted, and the effective set is empty;
-the server completes the request synchronously or returns an error under the
-grant's rules. The legacy-only server ignores `none` and may defer anyway,
-which this client cannot process. A client therefore withdraws the capability
-from a legacy-only server by omitting `completion_mode` as well.
+A client withdraws the capability by omitting both signals. Sending
+`client_capabilities` without the value does not withdraw a
+`completion_mode=deferred` that a library the client uses still adds.
 
 ## Transaction Authorization Challenge
 
@@ -145,8 +137,8 @@ References are to [TXN-CHALLENGE] -01.
 `Accept-Txn-Challenge: ?1` would become
 `OAuth-Client-Capabilities: txn-challenge`, and the Boolean would become
 membership of `txn-challenge` in the request's effective set ("Determining the
-Effective Capability Set"). Out-of-band knowledge of support applies only when
-the request carries no valid field with at least one member.
+Effective Capability Set"). As in TXN-CHALLENGE, out-of-band knowledge of
+support also puts the value in the effective set, whatever the field carries.
 
 ---
 

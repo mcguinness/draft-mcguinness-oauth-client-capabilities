@@ -8,8 +8,6 @@ that the server recognizes; `x` and `B` are values it does not recognize. `t`
 is a value the server recognizes but whose registration lists only the
 endpoint or carrier its row names, so the server does not act on it in that
 row.
-`none` is never recognized and is removed from an effective set once presence
-is decided, so a set containing only `none` is shown as (empty).
 Signals are within the size limits in "Limits" unless a row says
 otherwise.
 
@@ -19,14 +17,12 @@ Values are shown after form decoding.
 
 | Parameter value | Effective set | Rule |
 |---|---|---|
-| (omitted) | (empty) | No default applies at a parameter endpoint |
+| (omitted) | (empty) | Nothing else contributes values at a parameter endpoint |
 | (empty value) | (empty) | An empty value is treated as omitted |
 | `b c` | b, c | |
 | `c b b` | b, c | Order and duplicates are ignored |
 | `B` | B, not recognized | Values are case-sensitive |
 | `t` on a token request, where `t` is registered only for the authorization endpoint | t, not acted on | Its registration does not make `t` meaningful at the token endpoint |
-| `none` | (empty) | `none` is not recognized |
-| `none b` | b | `none` is not recognized; a sender must not mix it with other values |
 | `b,c` | (empty) | Invalid: a comma is not allowed |
 | `b` and `c` two spaces apart | (empty) | Invalid: repeated spaces |
 | `b` preceded by a space | (empty) | Invalid: leading space |
@@ -59,7 +55,6 @@ With a Request Object:
 | `"client_capabilities": ["b", "c"]` | (absent) | (empty): invalid, not a string |
 | `"client_capabilities": null` | (absent) | (empty): invalid, not a string |
 | `"client_capabilities": ""` | (absent) | (empty): an empty string is treated as omitted |
-| `"client_capabilities": "none"` | (absent) | (empty): `none` is not recognized |
 | `"client_capabilities": "\u0062 \u0063"` | (absent) | b, c: escapes are decoded before the value is parsed |
 | 500 `a` characters, a space, and 500 `b` characters, unescaped: 1,003 octets | (absent) | Both values, not recognized |
 | The same two values with each letter written as a `\u` escape: 6,003 octets | (absent) | (empty), or the request is rejected, at a server whose limit on the serialized value is 4,096 octets ("Limits"). A server that admits the value, such as one that measures decoded octets, still enforces a finite limit on the encoded length |
@@ -90,10 +85,9 @@ refuse if it disregarded the earlier signal and any record of it?
 
 | Authorization request | Grant state at the token request | Token request | Result |
 |---|---|---|---|
-| `client_capabilities=b` | Nothing pending | No `client_capabilities` | Effective set (empty): the authorization request's value does not carry over |
-| `client_capabilities=b` | Nothing pending | `client_capabilities=none` | Effective set (empty): lacking `b` is not grounds for rejecting the token request |
-| `client_capabilities=b` | A verification the server started, possibly because of `b`, is still pending, and the request cannot complete without the behavior `b` enables | `client_capabilities=none` | Effective set (empty); the server can refuse, because it would refuse even if it disregarded `b` |
-| `client_capabilities=b` | Nothing pending; the server stored a record that the authorization request carried `b` | `client_capabilities=none` | Effective set (empty); the server must not refuse on that record, which exists only because of `b` |
+| `client_capabilities=b` | Nothing pending | No `client_capabilities` | Effective set (empty): the authorization request's value does not carry over, and lacking `b` is not grounds for rejecting the token request |
+| `client_capabilities=b` | A verification the server started, possibly because of `b`, is still pending, and the request cannot complete without the behavior `b` enables | No `client_capabilities` | Effective set (empty); the server can refuse, because it would refuse even if it disregarded `b` |
+| `client_capabilities=b` | Nothing pending; the server stored a record that the authorization request carried `b` | No `client_capabilities` | Effective set (empty); the server must not refuse on that record, which exists only because of `b` |
 *Cross-request test vectors*
 
 ## HTTP Field
@@ -109,8 +103,6 @@ Without out-of-band knowledge:
 | `b` on one field line and `c` on another | b, c | Field lines are combined |
 | `B` | B, not recognized | Values are case-sensitive |
 | `b;x=1` | b | Parameters are ignored |
-| `b, none` | b | `none` is not recognized; a sender must not mix it with other members |
-| `none;x=1` | (empty) | Parameters are ignored, leaving `none` |
 | `b,` | (empty) | Invalid: trailing comma |
 | `b c` | (empty) | Invalid: not a Structured Fields List |
 | `"b"` | (empty) | Invalid: a String member |
@@ -127,13 +119,10 @@ When the server knows out of band that the client supports `a`:
 |---|---|---|
 | (absent) | a | Out-of-band knowledge applies |
 | (empty field value) | a | Treated as absent |
-| `b` | b | A valid field replaces out-of-band knowledge |
-| `x` | x, not recognized | A valid field replaces out-of-band knowledge |
-| `t`, where `t` is registered only for the request parameter | t, not acted on | A valid field replaces out-of-band knowledge before applicability is checked |
-| `none` | (empty) | A valid field replaces out-of-band knowledge |
-| `none, b` | b | A valid field replaces out-of-band knowledge; `none` is not recognized |
-| `none, "b"` | a | Invalid, so treated as absent |
-| `none` repeated until the value exceeds the server's limit | a, or the request is rejected | Over the limit, so invalid |
+| `b` | a, b | Out-of-band knowledge adds to the field's values |
+| `x` | a, and x, not recognized | Out-of-band knowledge adds to the field's values |
+| `t`, where `t` is registered only for the request parameter | a, and t, not acted on | Out-of-band knowledge adds to the field's values |
+| `b, "c"` | a | Invalid, so treated as absent; out-of-band knowledge still applies |
 | A list over the server's limit | a, or the request is rejected | Treated as invalid ("Limits") |
 *HTTP field test vectors with out-of-band knowledge*
 
@@ -160,14 +149,12 @@ Authorization with an access token does not change the kind.
 ## Discovery
 
 An invalid `client_capabilities_supported` member is ignored in its entirety
-("Discovery"). A client that has a valid list should signal only values in it,
-sending `none` where it needs to override out-of-band knowledge.
+("Discovery"). A client that has a valid list should signal only values in it.
 
 | `client_capabilities_supported` | Values a client signals |
 |---|---|
-| `["a", "b"]` | Only a and b, or `none` where it must override |
-| `[]` | Nothing, or `none` where it must override |
-| `["a", "none"]` | Only a, or `none` where it must override; the server must not list `none` |
+| `["a", "b"]` | Only a and b |
+| `[]` | Nothing |
 | `"a"` | List ignored: not an array |
 | `["a", "*b"]` | List ignored: an element violates the `capability` production |
 *Discovery test vectors*
