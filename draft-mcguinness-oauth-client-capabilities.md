@@ -827,7 +827,10 @@ Prefer server-side discovery where it works. If the client-side behavior can be
 specified as a requirement conditioned on something the server advertises in
 its own metadata ({{RFC8414}} or {{RFC9728}}), specify it that way and register
 no capability. A capability is for behavior that cannot be made mandatory
-because the server cannot learn whether the client implements it.
+because the server cannot learn whether the client implements it. A new
+response parameter rarely needs one: Sections 4.1.2 and 5.1 of {{RFC6749}}
+already require clients to ignore unrecognized authorization response
+parameters and token response members.
 
 Issuer-wide behavior is often the intended design, and coupling it to a
 per-issuer metadata flag is a legitimate choice. Where per-client or fractional
@@ -1532,38 +1535,6 @@ request carried it ({{Section 2 of RFC7240}}), so caches would key on every
 preference a client sends rather than only on its capabilities. The list would
 also be a quoted string parsed by the `capability-list` rule in {{values}}, not
 a Structured Fields List ({{field}}).
-
-## Applying the Admission Criterion {#admission}
-
-The behaviors in {{existing-drafts}} qualify if their registrations state the
-safe fallback: a synchronous response or error for deferred response, and,
-without the optional transaction challenge, another path that meets the
-requirement or refusal. Signal removal suppresses optional behavior without
-weakening a security check.
-
-Similar-looking behaviors do not necessarily qualify. A signal cannot gate DPoP
-nonce enforcement {{RFC9449}}, because removing it would weaken replay
-protection. Offering the `use_dpop_nonce` challenge is a different question:
-where server policy already requires a nonce and the absent-signal behavior is
-refusal, the choice between challenging and refusing is a selection
-({{selection}}) and could qualify. Whether it warrants a value is a separate
-matter, since {{Section 8.2 of RFC9449}} already requires a client to use a
-nonce supplied in a successful token response.
-
-Adding a parameter to a response is almost never a capability. Sections 4.1.2
-and 5.1 of {{RFC6749}} already require clients to ignore unrecognized
-authorization response parameters and unrecognized token response members, so
-delivery is safe for any conforming client and needs no gate. If clients need
-to discover support in advance, the extension can define server metadata.
-
-On gating grounds the criterion also rejects client authentication methods,
-endpoint selection, client-initiated parameters, and behavior a specification
-makes mandatory to implement.
-
-Path selection is the one exception. A behavior safe to issue unconditionally
-needs no gating signal, yet can still qualify where a server must choose among
-paths and the signal prevents it selecting one the client cannot complete;
-{{selection}} governs that case and {{eligibility}} bounds it.
 
 ## Absence of Mandatory-to-Understand Semantics {#no-require}
 
