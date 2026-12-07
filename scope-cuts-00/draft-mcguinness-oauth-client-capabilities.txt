@@ -944,11 +944,9 @@ Table of Contents
    extension defines a safe absent-signal fallback (Section 8.2), so
    removal costs client functionality, never a server security property.
 
-   A signal that is removed, or corrupted so that it is invalid,
-   contributes no values (Section 5.3), so neither change widens the
-   effective set; at a protected resource, out-of-band values still
-   apply.  A corruption that leaves a different valid signal is an
-   injection.
+   After request assembly (Section 5.1), an absent or invalid signal
+   contributes no values (Section 5.3).  At a protected resource,
+   independently established out-of-band values still apply.
 
    Injection and removal remain possible on the front channel
    (Section 9.1).  A signed Request Object or a pushed authorization
