@@ -30,6 +30,8 @@ form decoding.
 | `none b` | b | `none` is not recognized; a sender must not mix it with other values |
 | `b,c` | (empty) | Invalid: a comma is not allowed |
 | `b` and `c` two spaces apart | (empty) | Invalid: repeated spaces |
+| `b` preceded by a space | (empty) | Invalid: leading space |
+| `b` followed by a space | (empty) | Invalid: trailing space |
 | `*b` | (empty) | Invalid: does not start with a letter |
 | One value of 512 characters | That value, not recognized | The longest value the `capability` production allows |
 | One value of 513 characters | (empty) | Invalid: longer than the `capability` production allows |
@@ -61,7 +63,7 @@ With a Request Object, and the same metadata default:
 | `"client_capabilities": "none"` | (absent) | (empty): overrides the default for this request |
 | `"client_capabilities": "\u0062 \u0063"` | (absent) | b, c: escapes are decoded before the value is parsed |
 | 500 `a` characters, a space, and 500 `b` characters, unescaped: 1,003 octets | (absent) | Both values, not recognized |
-| The same two values with each letter written as a `\u` escape: 6,003 octets | (absent) | (empty), or the request is rejected, where the server's limit is 4096 octets: the serialized escapes are counted ("Limits") |
+| The same two values with each letter written as a `\u` escape: 6,003 octets | (absent) | (empty), or the request is rejected, at a server whose limit on the serialized value is 4,096 octets ("Limits"). A server that admits the value, such as one that measures decoded octets, still enforces a finite limit on the encoded length |
 | (absent) | `client_capabilities=b` | a: the outside value is not used; b at a server that assembles an OpenID Connect request from both sources (OpenID Connect Core 1.0, Section 6.3.3) |
 | `"client_capabilities": ""` | `client_capabilities=b` | a: the empty string is treated as omitted and the outside value is not used; also a at a server that assembles an OpenID Connect request from both sources, which selects the Request Object's member before treating its empty value as omitted |
 | `"client_capabilities": "b"` | `client_capabilities=c&client_capabilities=d` | b: the Request Object's value is used, so the outside copies are not counted |
