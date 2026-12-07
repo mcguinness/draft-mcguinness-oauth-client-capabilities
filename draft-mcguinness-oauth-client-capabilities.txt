@@ -4,8 +4,8 @@
 
 Web Authorization Protocol                                 K. McGuinness
 Internet-Draft                                               Independent
-Intended status: Standards Track                         4 December 2026
-Expires: 7 June 2027
+Intended status: Standards Track                         7 December 2026
+Expires: 10 June 2027
 
 
                      OAuth 2.0 Client Capabilities
@@ -39,7 +39,7 @@ Status of This Memo
    time.  It is inappropriate to use Internet-Drafts as reference
    material or to cite them other than as "work in progress."
 
-   This Internet-Draft will expire on 7 June 2027.
+   This Internet-Draft will expire on 10 June 2027.
 
 Copyright Notice
 
@@ -102,11 +102,12 @@ Table of Contents
      12.2.  Informative References
    Appendix A.  Examples
      A.1.  Worked Adoption
-     A.2.  Staged Rollout
-     A.3.  Pushed Authorization Request
-     A.4.  Request Object
-     A.5.  Protected Resource Metadata
-     A.6.  Illustrative Registry Entry
+     A.2.  Coexistence with an Existing Signal
+     A.3.  Staged Rollout
+     A.4.  Pushed Authorization Request
+     A.5.  Request Object
+     A.6.  Protected Resource Metadata
+     A.7.  Illustrative Registry Entry
    Appendix B.  Applying This Specification to Existing Drafts
      B.1.  Deferred Token Response
        B.1.1.  Token Request Signal
@@ -176,10 +177,10 @@ Table of Contents
    is still the carrier: OAuth endpoints are extended through registered
    request parameters, as [DTR] does, and one carrier at each endpoint
    lets a request override a client metadata default without combining
-   two signals.  The extensions in Appendix B use the parameter at the
-   authorization endpoint only for the optional pre-token hint of [DTR]
-   (Appendix B.1); the parameter's use there anticipates extensions that
-   change the authorization response.
+   two signals.  The mappings proposed in Appendix B would use the
+   parameter at the authorization endpoint only for the optional pre-
+   token hint of [DTR] (Appendix B.1); the parameter's use there
+   anticipates extensions that change the authorization response.
 
 1.2.  Clients Without Prior Registration
 
@@ -192,21 +193,21 @@ Table of Contents
    each authorization server only as that server refreshes its cached
    copy.  A change therefore cannot be staged one release or one
    authorization server at a time, and rolling it back waits out the
-   same caches; a signal on the request avoids both (Appendix A.2).
+   same caches; a signal on the request avoids both (Appendix A.3).
 
 1.3.  Scope
 
    This specification defines carriers and a vocabulary, and reserves
    the none sentinel (Section 3.2).  It defines no capability values,
    changes no existing parameter, and does not require existing
-   extensions to migrate; Appendix B describes how the intended first
-   adopters would use it.
+   extensions to migrate.  Appendix B proposes how the two extensions
+   that motivated it could adopt it.
 
    Two uses are out of scope.  Capability values do not carry
    deployment-local feature flags or rollout cohort membership, whoever
    assigns it, because neither describes what a client can process; a
    client may still use its own cohorts to decide which values to signal
-   (Appendix A.2).  Nor do capability values signal conformance to a
+   (Appendix A.3).  Nor do capability values signal conformance to a
    requirement.  A claim of conformance cannot be verified and can be
    omitted by anyone who would violate the requirement, so enforcement
    keys on the client's identity rather than the claim; a claim of non-
@@ -223,6 +224,9 @@ Table of Contents
 
    Capability:  A named behavior that a client asserts it can process
       and that a server may choose to exercise.
+
+   Server:  The authorization server or protected resource that receives
+      a request.
 
    Signal:  To convey capability values to a server through one of the
       carriers defined in Section 5; as a noun, the values so conveyed.
@@ -259,7 +263,8 @@ Table of Contents
    A capability value is a bare token.  The syntax uses ABNF [RFC5234],
    including its ALPHA, DIGIT, and SP core rules:
 
-   capability        = ALPHA *( ALPHA / DIGIT / "-" / "_" / "." / ":" )
+   capability        = ALPHA 0*511capability-char
+   capability-char   = ALPHA / DIGIT / "-" / "_" / "." / ":"
    capability-list   = capability *( SP capability )
 
                      Figure 1: Capability value syntax
@@ -270,7 +275,10 @@ Table of Contents
    sf-token in a structured field (Section 3.3.4 of [RFC9651]).  That
    section also encourages new fields to use Strings rather than Tokens;
    this specification uses Tokens so that a value has the same form in
-   both carriers, without quoting.
+   both carriers, without quoting.  A value is at most 512 characters
+   long, the Token length that every Structured Fields parser has to
+   support (Section 3.3.4 of [RFC9651]), so no conforming parser fails
+   on a valid value.
 
    Capability values are case-sensitive.  Four rules apply wherever a
    capability value appears, in every carrier in Section 5 and in
@@ -282,15 +290,24 @@ Table of Contents
 
    *  Duplicates MUST be ignored.
 
-   *  A recipient MUST ignore a value it does not recognize.
+   *  A recipient MUST NOT act on a value it does not recognize, which
+      includes rejecting a request because of it.  The value still
+      counts when deciding whether a signal is present (Section 5.4).
 
    What a non-conforming value causes differs by carrier, and is stated
    with each.
 
+   Signaling several values asserts that the client can process each
+   behavior as its own extension defines it, and nothing about how they
+   combine.  Where one value depends on another, two behaviors combine
+   in one response, or two behaviors exclude each other, the extensions
+   concerned define the result (Section 8.2).
+
    Capability values MUST NOT carry parameters.  An extension that needs
    structured detail alongside a capability defines a companion request
    parameter, or uses authorization_details [RFC9396].  The registry is
-   a flat vocabulary.
+   a flat vocabulary, and a value is opaque: the period and colon that
+   the syntax allows carry no structure.
 
 3.2.  Signaling No Capability
 
@@ -304,9 +321,9 @@ Table of Contents
 
    none MUST NOT appear together with any capability value.  It is
    registered only to reserve the token (Section 11.1) and enables no
-   behavior, so a recipient acts on it as on a value it does not
-   recognize (Section 3.1).  Its presence never makes a request
-   parameter, field, client metadata, or discovery value invalid.
+   behavior, so a recipient treats it as a value it does not recognize
+   (Section 3.1).  Its presence never makes a request parameter, field,
+   client metadata, or discovery value invalid.
 
 4.  Capability Invariants
 
@@ -315,8 +332,8 @@ Table of Contents
    (Section 9.1).  The following three constraints keep that from
    weakening security.  They are normative and apply to every registered
    capability value and to every use of the carriers in Section 5.
-   These invariants also serve as the admission criterion for the
-   registry; see Section 8.1.
+   Meeting them is part of the admission criterion for the registry
+   (Section 8.1).
 
 4.1.  CAP-1: Security Requirements Are Independent of Capability Signals
 
@@ -332,10 +349,17 @@ Table of Contents
    Among paths that meet that assurance, a value can affect which one
    the server takes (Section 6.1).
 
-   A capability MUST NOT enable a security check that the server would
-   otherwise skip, including stricter validation of the client's own
-   requests, because removing the value would remove the check.  Absence
-   MUST be safe.
+   A capability MUST NOT enable a security check on behavior that occurs
+   whether or not the value is present, including stricter validation of
+   the client's own requests, because removing the value would remove
+   the check.  A behavior that a capability enables can carry checks of
+   its own, such as sender-constraining an artifact that only that
+   behavior issues.  A server MUST apply those checks whenever it
+   exercises the behavior.  The value can decide whether the server
+   exercises the behavior, but it cannot waive those checks.  The first
+   sentence does not bar an error that Section 6 permits for a request
+   that is inconsistent with an earlier signal.  Absence of a value
+   never weakens security.
 
 4.2.  CAP-2: Capability Signals Do Not Authorize
 
@@ -399,11 +423,13 @@ Table of Contents
    token endpoint.  A pushed authorization request can carry this
    parameter as specified by [RFC9126].  The parameter MAY appear inside
    a Request Object [RFC9101].  An extension MAY define its use at
-   another endpoint that accepts OAuth request parameters.
+   another endpoint that accepts OAuth request parameters, subject to
+   the condition below on unrecognized parameters.
 
    POST /token HTTP/1.1
    Host: as.example.com
    Content-Type: application/x-www-form-urlencoded
+   DPoP: eyJ0eXAiOiJkcG9wK2p3dCIsImFsZyI6IkVTMjU2IiwiandrIjp7...
 
    grant_type=refresh_token&refresh_token=tGzv3JOkF0XG5Qx2TlKWIA
    &client_id=https%3A%2F%2Fapp.example%2Fclient
@@ -413,12 +439,13 @@ Table of Contents
 
    The capability-list production (Section 3.1) is applied to the
    parameter's value after application/x-www-form-urlencoded decoding.
-   An empty value is treated as omitted, as required by [RFC6749].  A
-   non-empty value that does not match this production, including a
-   value with leading, trailing, or repeated spaces, is invalid.  A
-   recipient MUST treat an invalid value as signaling the empty set and
-   MUST NOT reject the request solely because the value is invalid,
-   except as permitted by Section 5.5.
+   An empty value is treated as omitted, as required by [RFC6749],
+   except that it still counts as an occurrence when checking for
+   repetition.  A non-empty value that does not match this production,
+   including a value with leading, trailing, or repeated spaces, is
+   invalid.  A recipient MUST treat an invalid value as signaling the
+   empty set and MUST NOT reject the request solely because the value is
+   invalid, except as permitted by Section 5.5.
 
    When an authorization request uses a Request Object, the
    authorization server uses only the parameters inside it (Section 6.3
@@ -429,10 +456,16 @@ Table of Contents
    authorization request is built as defined in [RFC9101] (Section 4 of
    [RFC9126]), so the same holds for the parameters that were pushed: a
    client_capabilities value sent alongside the request_uri is not used.
-   Inside a Request Object, the value is a JSON string containing a
-   capability-list.  An empty string is treated as omitted, as for the
-   form-encoded parameter, and a value of any other JSON type, including
-   null, is invalid.
+   An authorization server that assembles an OpenID Connect request from
+   a Request Object and the outside parameters, as Section 6.3.3 of
+   [OIDC] describes, instead uses an outside value when the Request
+   Object contains none.  That rule does not reach a request_uri from a
+   pushed authorization request.  A client that needs its signal
+   protected therefore puts the value, or none, inside the Request
+   Object or pushed request.  Inside a Request Object, the value is a
+   JSON string containing a capability-list.  An empty string is treated
+   as omitted, as for the form-encoded parameter, and a value of any
+   other JSON type, including null, is invalid.
 
    The parameter is not defined for the client registration endpoint.  A
    client declares capabilities there using the client_capabilities
@@ -442,10 +475,11 @@ Table of Contents
    without prior knowledge of whether the server implements this
    specification at the authorization or token endpoint.  Sections 3.1
    and 3.2 of [RFC6749] require an authorization server to ignore
-   unrecognized request parameters at those endpoints.  Specifications
-   that define its use at another endpoint MUST ensure that unrecognized
-   request parameters are ignored there.  No negotiation handshake is
-   defined.
+   unrecognized request parameters at those endpoints.  An extension
+   MUST NOT define the parameter at another endpoint unless that
+   endpoint's specification also requires unrecognized request
+   parameters to be ignored, as Section 3.1 of [RFC8628] does at the
+   device authorization endpoint.  No negotiation handshake is defined.
 
    The parameter MUST NOT be sent with an empty value.  A client that
    wants an empty effective set omits the parameter when no metadata
@@ -453,12 +487,29 @@ Table of Contents
    default.
 
    The parameter is not repeatable: a client sends its list as one
-   space-delimited value.  A request that includes client_capabilities
-   more than once is malformed, as Sections 3.1 and 3.2 of [RFC6749]
-   provide for that specification's own parameters, and an authorization
-   server MUST reject it with the invalid_request error code (Sections
-   4.1.2.1 and 5.2 of [RFC6749]).  This differs from an invalid value,
-   which is not rejected.
+   space-delimited value.  A request's parameters are those in the
+   location its endpoint uses for the request method: the query
+   component of a GET request to the authorization endpoint, and the
+   form-encoded content of a POST request to the authorization endpoint
+   (Section 3.1.2.1 of [OIDC]), the pushed authorization request
+   endpoint (Section 2.1 of [RFC9126]), or the token endpoint (for
+   example, Section 4.1.3 of [RFC6749]).  An extension that defines the
+   parameter at another endpoint states the location there.  A copy
+   anywhere else, such as in the query component of a POST request, is
+   not a parameter of the request: it is neither used nor counted.  An
+   authorization server counts occurrences among the parameters it
+   processes, after the Request Object, pushed request, and assembly
+   rules above select them, and before discarding empty values.  If
+   client_capabilities occurs more than once among them, the request is
+   malformed, as Sections 3.1 and 3.2 of [RFC6749] provide for that
+   specification's own parameters, and the authorization server MUST
+   reject it with the invalid_request error code (Sections 4.1.2.1 and
+   5.2 of [RFC6749]).  A copy inside a Request Object and another
+   outside it are not a repetition, because the selection rules decide
+   which is used.  Rejecting a repetition keeps a server that would use
+   the first copy and one that would use the last from deriving opposite
+   sets from one request.  This differs from an invalid value, which is
+   not rejected.
 
    Where the parameter would otherwise be carried in the query component
    of an authorization request URI, a pushed authorization request
@@ -481,19 +532,18 @@ Table of Contents
    the field does not necessarily identify the OAuth client, client
    metadata supplies no default for it (Section 5.4).
 
-   A client MUST NOT use the field on a request to an endpoint where the
-   client_capabilities request parameter is defined: the authorization,
-   pushed authorization request, and token endpoints, and any endpoint
-   where an extension defines the parameter.  It uses the request
-   parameter there (Section 5.1), and an authorization server MUST
-   ignore the field on any request to such an endpoint.  Using only the
-   parameter at these endpoints gives each request one unambiguous
-   effective set, and allows Request Object or pushed-request
-   protections where those apply.  The field plays no part in any other
-   request to an authorization server either, even one authorized with
-   an access token, unless it is a protected resource request as
-   Section 5.4 defines it, such as a request to the OpenID Connect
-   UserInfo endpoint [OIDC].
+   A client MUST NOT send the field on a request it initiates, except on
+   a protected resource request as Section 5.4 defines it, such as a
+   request to the OpenID Connect UserInfo endpoint [OIDC].  At the
+   authorization, pushed authorization request, and token endpoints, and
+   any endpoint where an extension defines the request parameter, the
+   client uses the request parameter instead (Section 5.1), and an
+   authorization server MUST ignore the field on any request to such an
+   endpoint.  Using only the parameter at these endpoints gives each
+   request one unambiguous effective set, and allows Request Object or
+   pushed-request protections where those apply.  The field plays no
+   part in any other request to an authorization server either, even one
+   authorized with an access token.
 
    The field's value is a Structured Fields List (Section 3.1 of
    [RFC9651]).  Each member MUST be an Item whose bare item is a Token
@@ -538,12 +588,14 @@ Table of Contents
    Headers; a * value there covers the field only when the request's
    credentials mode is not include.  Otherwise the browser does not send
    the request, and ignoring unrecognized values cannot help.  A
-   resource that advertises client_capabilities_supported (Section 7)
-   and serves browser-based clients therefore allows the field.  A
-   browser-based client SHOULD NOT send the field on a cross-origin
-   request unless it knows that the protected resource allows the field,
-   for example because the resource advertises
-   client_capabilities_supported.
+   protected resource that advertises client_capabilities_supported
+   (Section 7) MUST allow the field in any CORS preflight that it would
+   allow if the preflight did not name the field.  Advertising values
+   never requires a resource to allow an origin, method, or other header
+   that it would not otherwise allow.  A browser-based client SHOULD NOT
+   send the field on a cross-origin request unless it knows that the
+   protected resource allows the field, for example because the resource
+   advertises client_capabilities_supported.
 
 5.3.  Client Metadata Declaration
 
@@ -568,13 +620,30 @@ Table of Contents
    change how the containing protocol handles invalid JSON, a failed
    signature, or its other required validation.
 
+   A registration response returns the client_capabilities value the
+   authorization server registered, as it does for all registered
+   metadata (Section 3.2.1 of [RFC7591]).  Because that section lets the
+   server replace a requested value, the response shows whether the
+   server kept values it does not recognize, which take effect if it
+   later recognizes them.  Keeping or dropping such a value at
+   registration is not acting on it (Section 3.1).
+
+   A default suits a registered client whose instances can all process a
+   behavior but whose requests cannot all carry the parameter, such as a
+   client whose refresh requests come from a shared OAuth library that
+   cannot add extension parameters.  Registration lets that client
+   declare support once.  Any request that omits the parameter receives
+   the default (Section 5.4), including one from an older instance that
+   predates the parameter.
+
    A party publishing or registering this metadata MUST NOT declare a
    capability unless every client instance covered by that metadata can
    process the enabled behavior, or every less-capable instance will
-   override the default on its requests.  A client whose instances
-   differ can instead omit the field and signal capabilities on each
-   request, which does not depend on every less-capable instance
-   overriding the default.
+   override the default on its requests.  An instance that cannot send
+   the parameter cannot override, so it has to be able to process the
+   behavior.  A client whose instances differ can instead omit the field
+   and signal capabilities on each request, which does not depend on
+   every less-capable instance overriding the default.
 
    A client metadata document published at a Client Identifier URL
    [CIMD] is publicly retrievable, applies uniformly to every deployment
@@ -592,10 +661,11 @@ Table of Contents
       (Section 5.1), and its default is client metadata (Section 5.3).
 
    Protected resource request:  A request with which a client accesses
-      data that a protected resource serves, including a resource that
-      an authorization server hosts, such as UserInfo.  Its request-
-      level signal is the OAuth-Client-Capabilities field (Section 5.2),
-      and its default is any out-of-band knowledge an extension defines.
+      protected data or invokes a protected operation at a protected
+      resource, including a resource that an authorization server hosts,
+      such as UserInfo.  Its request-level signal is the OAuth-Client-
+      Capabilities field (Section 5.2), and its default is any out-of-
+      band knowledge an extension defines.
 
    Other authorization server requests:  Requests to any other
       authorization server endpoint, at which a client or another party
@@ -610,8 +680,8 @@ Table of Contents
       registration and client configuration endpoints, a client declares
       capabilities in client metadata instead (Section 5.3).  An
       extension that needs a capability at another such endpoint defines
-      the request parameter there, which makes that endpoint a parameter
-      endpoint.
+      the request parameter there, where Section 5.1 permits it, which
+      makes that endpoint a parameter endpoint.
 
    For a request to a parameter endpoint or a protected resource
    request, the effective capability set is determined as follows:
@@ -738,21 +808,25 @@ Table of Contents
 
    A capability in a pushed authorization request applies to the
    authorization request represented by the resulting request_uri, and
-   nothing else.  A capability governing token endpoint behavior MUST be
-   in the effective set for the token request that elicits the behavior;
+   nothing else.  If the pushed request carries no value, the default
+   applies when the authorization server processes that authorization
+   request.  A capability governing token endpoint behavior MUST be in
+   the effective set for the token request that elicits the behavior;
    the authorization server MUST NOT infer it from an earlier request in
-   the grant.  Each request in a sequence that an extension defines,
-   such as a poll after a deferred response or a retry after a
+   the grant.  An error that an extension defines for a request
+   inconsistent with an earlier signal (Section 6) infers nothing: it
+   refuses the request.  Each request in a sequence that an extension
+   defines, such as a poll after a deferred response or a retry after a
    challenge, has its own effective set.  The extension states whether a
    follow-on request has to carry the value or continues the behavior
    that the originating request elicited (Section 8.2).
 
 6.  Server Behavior
 
-   A server MUST NOT reject a request solely because a capability value
-   is unrecognized.  This does not prevent an extension from refusing a
-   request when the effective capability set provides no usable
-   processing path (Section 6.1), or a server from rejecting an
+   An unrecognized capability value never causes a server to reject a
+   request (Section 3.1).  This does not prevent an extension from
+   refusing a request when the effective capability set provides no
+   usable processing path (Section 6.1), or a server from rejecting an
    oversized signal (Section 5.5) or a repeated request parameter
    (Section 5.1).
 
@@ -764,8 +838,14 @@ Table of Contents
    and does not give any capability mandatory-to-understand semantics;
    see Appendix C.4.  An extension MAY define an error for a case in
    which the server cannot proceed without a particular client-side
-   behavior.  Such an error reports the extension's condition; it does
-   not turn the signal into an authorization input.
+   behavior.  It MAY also define an error for a request whose effective
+   set lacks a value that the request-level signal of an earlier request
+   in the same grant carried, such as a token request after a hint on
+   the authorization request, provided the error is a final refusal that
+   issues nothing and no security property depends on it: removing the
+   earlier signal removes the error, and the request is then handled
+   under its own effective set.  Either error reports the extension's
+   condition; it does not turn the signal into an authorization input.
 
 6.1.  Selecting Among Alternatives
 
@@ -790,7 +870,11 @@ Table of Contents
       may act upon.
 
    This metadata member is defined for authorization server metadata
-   [RFC8414] and for protected resource metadata [RFC9728].
+   [RFC8414] and for protected resource metadata [RFC9728].  In
+   authorization server metadata, the list covers requests to the
+   authorization server's parameter endpoints.  A protected resource
+   that an authorization server hosts, such as UserInfo, is covered only
+   by protected resource metadata of its own.
 
    The array MUST NOT contain none.  If the value is not an array, or
    any element is not a string or does not conform to the capability
@@ -823,18 +907,18 @@ Table of Contents
 
 8.1.  Eligibility
 
-   The invariants in Section 4 are the admission criterion.  A value may
-   be justified on either of two grounds: that a server cannot safely
-   exercise the behavior without it, or that a server choosing among
-   several paths would otherwise select one the client cannot complete
-   (Section 6.1).  The second requires that the signal can change
-   whether the operation completes, not merely make an already-workable
-   path more convenient.
+   The admission criterion for the registry has two parts.  A value
+   meets the invariants in Section 4, and it is justified on one of two
+   grounds: that a server cannot safely exercise the behavior without
+   it, or that a server choosing among several paths would otherwise
+   select one the client cannot complete (Section 6.1).  The second
+   ground requires that the signal can change whether the operation
+   completes, not merely make an already-workable path more convenient.
 
-   A property whose usefulness depends on its truth being established is
-   an assurance, not a capability, and belongs in client attestation
-   [ABCA], a software statement [RFC7591], or an equivalent signed
-   structure.  A capability is an assertion; an extension that needs to
+   A property whose usefulness depends on its truth being established
+   needs proof, and belongs in client attestation [ABCA], a software
+   statement [RFC7591], or an equivalent signed structure, not in a
+   capability.  A capability is an assertion; an extension that needs to
    bind it to a key or trust it in a policy decision has misclassified
    it.
 
@@ -871,13 +955,31 @@ Table of Contents
    defines out-of-band knowledge, it states how a client learns that it
    applies, so that the client knows when to send none.
 
+   An extension also states how its value relates to other values:
+   whether it takes effect only with another value in the same effective
+   set, and what a server does when the set contains values whose
+   behaviors combine in one response or exclude each other.
+
+   An extension that already defines its own signal for a behavior, and
+   registers a value alongside or in place of it, specifies how the two
+   coexist: which advertisement shows that a server recognizes which
+   signal, and what a server that recognizes both does with a request
+   whose signals disagree.  This specification does not decide that
+   precedence (Appendix A.2).
+
    Because capability signals may be removed by an adversary, an
    extension MUST define a safe absent-signal fallback.  If the enabled
    behavior is how a server obtains something it requires, the fallback
-   is refusal, not proceeding without it.  An extension that cannot
-   describe a fallback at least as conservative as the pre-extension
-   behavior has not satisfied CAP-1, whatever the value is named.  The
-   registration records the fallback (Section 11.1).
+   is another path that meets the requirement (Section 6.1), or refusal
+   when none is available, and never proceeding without it.  An
+   extension can specify refusal as its own fallback.  A server can
+   still take another path that meets the requirement, unless the
+   extension requires refusal for that request, as the error for a
+   request inconsistent with an earlier signal does (Section 6).  An
+   extension that cannot describe a fallback at least as conservative as
+   the pre-extension behavior has not satisfied CAP-1, whatever the
+   value is named.  The registration records the fallback
+   (Section 11.1).
 
    Acting on a falsely asserted capability can consume server,
    downstream, and human resources, such as pending state, approval
@@ -894,11 +996,11 @@ Table of Contents
 
 8.3.  Naming Guidance
 
-   A capability value names a specific client behavior that a server may
-   exercise after receiving the value, not a document. accept-deferred-
-   response is a capability; draft-ietf-oauth-deferred-token-response is
-   not.  A specification MAY register more than one value where a client
-   can usefully implement part of it.
+   A capability value names a specific behavior that a client can
+   process and a server may exercise after receiving the value, not a
+   document. accept-deferred-response is a capability; draft-ietf-oauth-
+   deferred-token-response is not.  A specification MAY register more
+   than one value where a client can usefully implement part of it.
 
    A new revision of an extension whose client-side processing differs
    registers a new value rather than reusing the old one.  Registering
@@ -963,8 +1065,10 @@ Table of Contents
 
    On the front channel, the user agent or another intermediary can
    modify a bare request parameter.  Injection can produce a response
-   the client cannot process; removal can deny optional functionality.
-   Under CAP-1 through CAP-3, neither may weaken security, grant
+   the client cannot process, or, where an extension defines an error
+   for a request inconsistent with an earlier signal (Section 6), make a
+   later request fail; removal can deny optional functionality.  Under
+   CAP-1 through CAP-3, neither may weaken security, grant
    authorization, or skip evidence required by the enabled behavior.
 
    A signal is not an access control.  Any party that can send a
@@ -1040,7 +1144,7 @@ Table of Contents
    server is smaller, since it already receives a client_id that often
    identifies the software, but a capability set can still add
    information.  A set that changes during a staged rollout
-   (Appendix A.2) can also identify a release or rollout cohort.
+   (Appendix A.3) can also identify a release or rollout cohort.
 
    Clients that consider their capability set sensitive SHOULD use
    [RFC9126] or an encrypted Request Object as defined in [RFC9101],
@@ -1048,6 +1152,18 @@ Table of Contents
    restrict request-level signals to values it lists, and SHOULD NOT
    publish the set in public client metadata.  A signed but unencrypted
    Request Object provides integrity, not confidentiality.
+
+   A client that follows a redirect can send the field to another
+   origin.  On a cross-origin redirect, Fetch removes Authorization but
+   leaves a field such as this one in place ([FETCH]), so a destination
+   that allows the field in its preflight receives the list the client
+   chose for the original resource.  A client that considers its list
+   sensitive, or chooses it per resource, SHOULD NOT let such a redirect
+   carry the field without re-evaluating it for the destination.  A
+   browser-based client of that kind cannot see where a redirect points,
+   because Fetch gives it only an opaque response for a redirect it does
+   not follow; it can instead use the "error" redirect mode, which fails
+   the request on any redirect, same-origin or not ([FETCH]).
 
    Capability values MUST NOT encode information about an end user or a
    specific device.  Extensions assess the fingerprinting effect of
@@ -1095,11 +1211,12 @@ Table of Contents
    Designated experts evaluating a registration request should:
 
    *  confirm that the value satisfies CAP-1 through CAP-3 in Section 4
-      and the criterion in Section 8.1, that the specification meets the
-      requirements this document places on extensions, including those
-      in Section 5.1, Section 6.1, and Section 8.2, and that its
-      registered absent-signal behavior is at least as conservative as
-      what the server would apply had the value never been defined;
+      and is justified on one of the grounds in Section 8.1, that the
+      specification meets the requirements this document places on
+      extensions, including those in Section 5.1, Section 6,
+      Section 6.1, and Section 8.2, and that its registered absent-
+      signal behavior is at least as conservative as what the server
+      would apply had the value never been defined;
 
    *  confirm that the specification defines the optional behavior
       enabled and identifies every applicable carrier and endpoint;
@@ -1446,39 +1563,22 @@ A.1.  Worked Adoption
 
     Figure 6: Deferred response to a request that signals the capability
 
-   The client then polls as [DTR] describes.  Each poll carries a DPoP
-   proof signed by the key that signed the token request's proof, and
-   the access token eventually issued is bound to that key.  The polls
-   continue the deferral that the original request elicited; a
-   registration of the value states whether they also carry it
-   (Section 5.6).
+   The client then polls as [DTR] describes.  The polls continue the
+   deferral that the original request elicited; a registration of the
+   value states whether they also carry it (Section 5.6).
 
    A token request whose effective set does not contain the value never
    elicits a deferral: the authorization server completes it
    synchronously, or returns an error under the grant's rules
    (Section 5.3 of [DTR]), which is invalid_request after a pre-token
    hint (Appendix B).  Omitting the value rules out deferral, not
-   failure.  The following response to the same token request without
-   the value assumes that the authorization server can complete every
-   check it requires without deferral:
+   failure.
 
-   HTTP/1.1 200 OK
-   Content-Type: application/json
-   Cache-Control: no-store
-   Pragma: no-cache
-
-   {
-     "access_token": "2YotnFZFEjr1zCsicMWpAA",
-     "token_type": "DPoP",
-     "expires_in": 3600
-   }
-
-          Figure 7: Synchronous response when the value is absent
-
-   A registered client can instead declare the value as a default in its
-   client metadata.  Every instance covered by the registration can
-   process the behavior or overrides the default on its requests
-   (Section 5.3):
+   A registered client can instead declare the value once, as a default
+   in its client metadata (Section 5.3).  This suits a client whose
+   instances can all process a deferred response but whose refresh
+   requests come from a shared OAuth library that cannot add extension
+   parameters:
 
    POST /register HTTP/1.1
    Host: as.example.com
@@ -1486,17 +1586,19 @@ A.1.  Worked Adoption
 
    {
      "redirect_uris": ["https://app.example/cb"],
+     "grant_types": ["authorization_code", "refresh_token"],
      "token_endpoint_auth_method": "none",
      "client_capabilities": ["accept-deferred-response"]
    }
 
-         Figure 8: Default capability set in a registration request
+         Figure 7: Default capability set in a registration request
 
-   The registered client's token requests then carry no
-   client_capabilities parameter and receive the default (Section 5.4),
-   so the authorization server may defer them, and they carry DPoP
-   proofs for the same reason.  An instance that cannot process a
-   deferred response overrides the default with none on its requests:
+   Token requests that carry no client_capabilities parameter, including
+   those refresh requests and any from an older instance, receive the
+   default (Section 5.4), so the authorization server may defer them,
+   and they carry DPoP proofs for the same reason.  A request the client
+   builds itself can still override the default, for example with none
+   when it needs an immediate answer:
 
    POST /token HTTP/1.1
    Host: as.example.com
@@ -1508,12 +1610,68 @@ A.1.  Worked Adoption
    &code_verifier=dBjftJeZ...
    &client_capabilities=none
 
-          Figure 9: A less-capable instance overriding the default
+                 Figure 8: A request overriding the default
 
-   Its token requests are then never deferred: each receives a token
-   response or an error.
+   That request is never deferred: it receives a token response or an
+   error.
 
-A.2.  Staged Rollout
+A.2.  Coexistence with an Existing Signal
+
+   An extension that adopts a capability value in place of its own
+   signal meets servers and clients built to its earlier form.  This
+   example uses the deferred-response mapping in Appendix B, with one
+   precedence choice that [DTR] would have to make for itself
+   (Section 8.2).
+
+   A legacy-only server implements [DTR] as published.  It advertises
+   deferred_token_response_supported, may defer when completion_mode
+   includes deferred, and ignores client_capabilities as an unrecognized
+   parameter.  A dual-support server also lists accept-deferred-response
+   in client_capabilities_supported.  Under the illustrative precedence
+   rule, it may defer when the token request's effective set contains
+   the value, or when the request carries no request-level signal
+   (Section 5.4) and its completion_mode includes deferred.  In the
+   second case the deferral comes from the extension's own parameter,
+   not from an effective set.  That is why this server, unlike the one
+   in Appendix A.1 and Appendix A.7, can defer a request whose effective
+   set lacks the value: there completion_mode is retired.
+
+   An old client sends completion_mode=deferred.  A new client sends
+   client_capabilities=accept-deferred-response to a server that lists
+   the value, completion_mode=deferred to a server that advertises only
+   the Boolean, and both to a server whose metadata it does not have.
+   Each request in the following table comes from a client that can
+   process a deferred response, except the last:
+
+   +==============================+====================+==============+
+   | Token request carries        | Legacy-only server | Dual-support |
+   |                              |                    | server       |
+   +==============================+====================+==============+
+   | completion_mode=deferred     | May defer          | May defer    |
+   +------------------------------+--------------------+--------------+
+   | client_capabilities=accept-  | Does not defer     | May defer    |
+   | deferred-response            |                    |              |
+   +------------------------------+--------------------+--------------+
+   | Both of the above            | May defer          | May defer    |
+   +------------------------------+--------------------+--------------+
+   | completion_mode=deferred and | May defer          | Does not     |
+   | client_capabilities=none     |                    | defer        |
+   +------------------------------+--------------------+--------------+
+
+         Table 4: Deferral by server and token request under the
+                          illustrative adoption
+
+   The last request is the conflict: a client sends none to withdraw the
+   capability, while a library it uses still adds
+   completion_mode=deferred.  The dual-support server does not defer it.
+   The request carries a request-level signal, so completion_mode is not
+   consulted, and the effective set is empty; the server completes the
+   request synchronously or returns an error under the grant's rules.
+   The legacy-only server ignores none and may defer anyway, which this
+   client cannot process.  A client therefore withdraws the capability
+   from a legacy-only server by omitting completion_mode as well.
+
+A.3.  Staged Rollout
 
    A client identified by a published metadata document [CIMD] can stage
    optional behavior without changing the document.  Suppose an updated
@@ -1536,7 +1694,7 @@ A.2.  Staged Rollout
    be a capability (Section 4), and staging a change to it remains a
    problem for client metadata itself.
 
-A.3.  Pushed Authorization Request
+A.4.  Pushed Authorization Request
 
    A pushed authorization request carries the parameter in its body,
    which keeps the value off the authorization URI.  The value applies
@@ -1553,9 +1711,9 @@ A.3.  Pushed Authorization Request
    &code_challenge=W6uP...&code_challenge_method=S256
    &client_capabilities=accept-deferred-response
 
-      Figure 10: Capability carried in a pushed authorization request
+       Figure 9: Capability carried in a pushed authorization request
 
-A.4.  Request Object
+A.5.  Request Object
 
    In the claims of a Request Object, the value is a JSON string, not an
    array (Section 5.1):
@@ -1571,9 +1729,9 @@ A.4.  Request Object
      "client_capabilities": "accept-deferred-response"
    }
 
-           Figure 11: Capability carried in Request Object claims
+           Figure 10: Capability carried in Request Object claims
 
-A.5.  Protected Resource Metadata
+A.6.  Protected Resource Metadata
 
    A protected resource advertises the values it recognizes in its
    metadata [RFC9728] (Section 7):
@@ -1584,9 +1742,9 @@ A.5.  Protected Resource Metadata
      "client_capabilities_supported": ["txn-challenge"]
    }
 
-               Figure 12: Protected resource metadata excerpt
+               Figure 11: Protected resource metadata excerpt
 
-A.6.  Illustrative Registry Entry
+A.7.  Illustrative Registry Entry
 
    The following is an illustrative entry for the deferred-response
    behavior in Appendix B, filled in as Section 11.1 describes.  It is
@@ -1613,28 +1771,33 @@ A.6.  Illustrative Registry Entry
       in the grant, such as the authorization or pushed authorization
       request endpoint (Appendix B)
 
-   Change Controller:  The party responsible for the registration
+   Change Controller:  IETF
 
    Specification Document(s):  [DTR]
 
 Appendix B.  Applying This Specification to Existing Drafts
 
-   This appendix is informative and describes how the two extensions
-   that motivated this work would use the mechanism.
+   This appendix is informative.  It proposes how the two extensions
+   that motivated this work could use the mechanism; adopting a mapping
+   is for each extension's authors.
 
 B.1.  Deferred Token Response
 
 B.1.1.  Token Request Signal
 
-   completion_mode=deferred becomes client_capabilities containing
+   completion_mode=deferred would become client_capabilities containing
    accept-deferred-response, and deferred_interactive would become a
-   second value that a client sends together with it.  The authorization
-   server still defers only when accept-deferred-response is in the
-   token request's effective set (Section 5.6).
+   second value that takes effect only together with it.  The second
+   value signals that the client can also surface an interaction, and
+   alone it enables nothing, since the authorization server still defers
+   only when accept-deferred-response is in the token request's
+   effective set (Section 5.6).  The adoption would state that
+   dependency (Section 8.2).  A server that keeps completion_mode
+   alongside the value is shown in Appendix A.2.
 
 B.1.2.  Pre-Token Hint
 
-   The pre-token hint of [DTR] becomes the value in the preceding
+   The pre-token hint of [DTR] would become the value in the preceding
    request's effective set when that set comes from its
    client_capabilities parameter (Section 5.4).  A metadata default is
    not a hint: the client did not send it, and counting it would subject
@@ -1652,32 +1815,34 @@ B.1.2.  Pre-Token Hint
    deferred after a hint is rejected with invalid_request carries over,
    whether or not the server acted on the hint: a token request whose
    effective set lacks the value after a hint, including one that sends
-   none, is rejected.  That is an error the extension defines
-   (Section 6), and a consequence of the earlier request rather than a
-   capability carried forward: the token request is deferred only if its
-   own effective set contains the value (Section 5.6).  Nor is it a
-   security check, which CAP-1 bars.  If the hint is stripped, the check
-   goes with it, but the token request is still handled under its own
-   effective set and the absent-signal behavior, so no protection is
-   lost.  Leaving the value out of the token request's effective
-   capability set rules out deferral but does not guarantee success.
+   none, is rejected.  That is the consistency error Section 6 permits,
+   not a capability carried forward: the token request is deferred only
+   if its own effective set contains the value (Section 5.6), and if the
+   hint is stripped, the error goes with it and the token request is
+   handled under its own effective set and the absent-signal behavior.
+   Leaving the value out of the token request's effective capability set
+   rules out deferral but does not guarantee success.
 
 B.1.3.  Discovery and Registry
 
    The proposed single-purpose registry is subsumed by Section 11.1, and
    the deferred_token_response_supported authorization server metadata
-   Boolean by client_capabilities_supported containing the value.
-   Either suffices to show that a server recognizes the capability, and
-   a disagreement between them affects only which values a client
-   chooses to send (Section 7).
+   Boolean would be subsumed by client_capabilities_supported containing
+   the value.  The two do not show the same thing.  Section 5.1 of [DTR]
+   requires a server that publishes metadata to advertise the Boolean,
+   so a server built to [DTR] advertises it while ignoring
+   client_capabilities.  Only client_capabilities_supported containing
+   the value shows that a server recognizes the capability value
+   (Section 7).  How the two signals coexist is for [DTR] to specify
+   (Section 8.2); Appendix A.2 shows one choice.
 
 B.2.  Transaction Authorization Challenge
 
-   Accept-Txn-Challenge: ?1 becomes OAuth-Client-Capabilities: txn-
-   challenge.  The Boolean becomes membership of txn-challenge in the
-   request's effective set (Section 5.4).  Out-of-band knowledge of
-   support applies only when the request carries no valid field with at
-   least one member.
+   Accept-Txn-Challenge: ?1 would become OAuth-Client-Capabilities: txn-
+   challenge, and the Boolean would become membership of txn-challenge
+   in the request's effective set (Section 5.4).  Out-of-band knowledge
+   of support applies only when the request carries no valid field with
+   at least one member.
 
 Appendix C.  Design Rationale
 
@@ -1738,9 +1903,9 @@ C.3.  Applying the Admission Criterion
 
    The behaviors in Appendix B qualify if their registrations state the
    safe fallback: a synchronous response or error for deferred response,
-   and refusal without the optional transaction challenge.  Signal
-   removal suppresses optional behavior without weakening a security
-   check.
+   and, without the optional transaction challenge, another path that
+   meets the requirement or refusal.  Signal removal suppresses optional
+   behavior without weakening a security check.
 
    Similar-looking behaviors do not necessarily qualify.  A signal
    cannot gate DPoP nonce enforcement [RFC9449], because removing it
@@ -1835,11 +2000,6 @@ C.7.  Open Issues
 
    *  Whether the HTTP carrier should be a single registered Prefer
       preference rather than a dedicated field (Appendix C.2).
-
-   *  Whether the . and : characters the syntax allows should carry any
-      structure.  No structure is needed today: a revision with
-      different client-side processing registers a new value
-      (Section 8.3).
 
    *  Whether client software capabilities and running instance
       capabilities are adequately separated by the replacement rule in
