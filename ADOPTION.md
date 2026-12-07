@@ -95,6 +95,12 @@ That is why this server, unlike the one in the draft's "Worked Adoption" and
 "Illustrative Registry Entry", can defer a request whose effective set lacks
 the value: there `completion_mode` is retired.
 
+The client instructions and the table below assume that the client sent no
+native hint on the preceding request. A client that sent
+`completion_mode=deferred` there repeats it on the token request whatever the
+server advertises, because Section 5.2 of DTR rejects a token request that
+omits it ([Clients that send DTR's own hint](#clients-that-send-dtrs-own-hint)).
+
 An old client sends `completion_mode=deferred`. A new client sends
 `client_capabilities=accept-deferred-response` to a server that lists the
 value, `completion_mode=deferred` to a server that advertises only the
