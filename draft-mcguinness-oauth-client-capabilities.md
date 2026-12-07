@@ -383,11 +383,13 @@ prior knowledge of whether the server implements this specification or
 recognizes the values. Sections 3.1 and 3.2 of {{RFC6749}} require an
 authorization server to ignore unrecognized request parameters at the
 authorization and token endpoints, and {{Section 2.1 of RFC9126}} has it
-validate a pushed request as it would an authorization request.
-An extension MUST NOT define the parameter at another endpoint
-unless that endpoint's specification also requires unrecognized request
-parameters to be ignored, as {{Section 3.1 of RFC8628}} does at the device
-authorization endpoint. No negotiation handshake is defined.
+validate a pushed request as it would an authorization request. No
+negotiation handshake is defined.
+
+An extension MUST NOT define the parameter at another endpoint unless that
+endpoint's specification also requires unrecognized request parameters to be
+ignored, as {{Section 3.1 of RFC8628}} does at the device authorization
+endpoint.
 
 The `capability-list` production ({{syntax}}) is applied to the parameter's
 value after `application/x-www-form-urlencoded` decoding. An empty value is
