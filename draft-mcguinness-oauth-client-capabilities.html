@@ -2280,7 +2280,12 @@ because the server cannot learn whether the client implements it. A new
 response parameter rarely needs one: Sections 4.1.2 and 5.1 of <span>[<a href="#RFC6749" class="cite xref">RFC6749</a>]</span>
 already require clients to ignore unrecognized authorization response
 parameters and token response members.<a href="#section-8.1-3" class="pilcrow">¶</a></p>
-<p id="section-8.1-4">Issuer-wide behavior is often the intended design, and coupling it to a
+<p id="section-8.1-4">When a client requests one specific option from a list the server advertises,
+prefer a parameter that names the requested option directly. For example, a
+signing-algorithm parameter can use JWS <code>alg</code> identifiers from their existing
+registry. A capability set leaves the choice among advertised client behaviors
+to the server.<a href="#section-8.1-4" class="pilcrow">¶</a></p>
+<p id="section-8.1-5">Issuer-wide behavior is often the intended design, and coupling it to a
 per-issuer metadata flag is a legitimate choice. Where per-client or fractional
 rollout of a behavior that meets <a href="#invariants" class="auto internal xref">Section 4</a> is a requirement, however, an
 extension <span class="bcp14">SHOULD NOT</span> couple the behavior to such a flag, because it then
@@ -2288,12 +2293,12 @@ becomes all-or-nothing for every client of the issuer; gate it on a capability
 instead. <span>[<a href="#RFC9207" class="cite xref">RFC9207</a>]</span> illustrates the trade-off: coupling the advertisement to a
 server-wide delivery commitment allows a client to enforce that <code>iss</code> is
 present, but the feature cannot be rolled out per client. A capability could
-not carry that commitment; see the next paragraph.<a href="#section-8.1-4" class="pilcrow">¶</a></p>
-<p id="section-8.1-5">This specification provides no delivery guarantee, and an extension <span class="bcp14">MUST NOT</span>
+not carry that commitment; see the next paragraph.<a href="#section-8.1-5" class="pilcrow">¶</a></p>
+<p id="section-8.1-6">This specification provides no delivery guarantee, and an extension <span class="bcp14">MUST NOT</span>
 rely on a capability signal or on <code>client_capabilities_supported</code> to supply
 one; <a href="#server-behavior" class="auto internal xref">Section 6</a> leaves delivery to the server. An extension that needs
 a delivery commitment defines it itself, along with how a client learns the
-server will honor it.<a href="#section-8.1-5" class="pilcrow">¶</a></p>
+server will honor it.<a href="#section-8.1-6" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="extension-contents">
@@ -2922,6 +2927,10 @@ upon<a href="#section-11.5-2.4.1" class="pilcrow">¶</a></p>
         <dd>
 <span class="refAuthor">Denniss, W.</span>, <span class="refAuthor">Bradley, J.</span>, <span class="refAuthor">Jones, M.</span>, and <span class="refAuthor">H. Tschofenig</span>, <span class="refTitle">"OAuth 2.0 Device Authorization Grant"</span>, <span class="seriesInfo">RFC 8628</span>, <span class="seriesInfo">DOI 10.17487/RFC8628</span>, <time datetime="2019-08" class="refDate">August 2019</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc8628">https://www.rfc-editor.org/rfc/rfc8628</a>&gt;</span>. </dd>
 <dd class="break"></dd>
+<dt id="RFC8701">[RFC8701]</dt>
+        <dd>
+<span class="refAuthor">Benjamin, D.</span>, <span class="refTitle">"Applying Generate Random Extensions And Sustain Extensibility (GREASE) to TLS Extensibility"</span>, <span class="seriesInfo">RFC 8701</span>, <span class="seriesInfo">DOI 10.17487/RFC8701</span>, <time datetime="2020-01" class="refDate">January 2020</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc8701">https://www.rfc-editor.org/rfc/rfc8701</a>&gt;</span>. </dd>
+<dd class="break"></dd>
 <dt id="RFC8942">[RFC8942]</dt>
         <dd>
 <span class="refAuthor">Grigorik, I.</span> and <span class="refAuthor">Y. Weiss</span>, <span class="refTitle">"HTTP Client Hints"</span>, <span class="seriesInfo">RFC 8942</span>, <span class="seriesInfo">DOI 10.17487/RFC8942</span>, <time datetime="2021-02" class="refDate">February 2021</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc8942">https://www.rfc-editor.org/rfc/rfc8942</a>&gt;</span>. </dd>
@@ -3409,6 +3418,11 @@ and agreement on CAP-1 through CAP-3, which a dedicated parameter does not.
 Because a request-level signal replaces the default (<a href="#precedence" class="auto internal xref">Section 5.4</a>), a client
 that adds one value on a request repeats every default it still wants, but no
 per-value removal syntax is needed.<a href="#appendix-C.5-1" class="pilcrow">¶</a></p>
+<p id="appendix-C.5-2">A capability set carries no client preference order. A client can signal
+several behaviors it can process, leaving the server to choose among them
+under current policy. A protocol in which the client requests one advertised
+option also needs to define what happens if that option is no longer
+available.<a href="#appendix-C.5-2" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="open-issues">
@@ -3438,6 +3452,31 @@ rather than a dedicated field (<a href="#why-not-prefer" class="auto internal xr
 adequately separated by the replacement rule in <a href="#precedence" class="auto internal xref">Section 5.4</a>, or whether
 instance-level identity mechanisms should carry a capability set of their
 own.<a href="#appendix-C.6-2.4.1" class="pilcrow">¶</a></p>
+</li>
+          <li class="normal" id="appendix-C.6-2.5">
+            <p id="appendix-C.6-2.5.1">What guidance should this document give an extension choosing between a
+per-request signal and registered configuration for behavior at the
+authorization endpoint? For example, an extension could bind a
+response-signing algorithm to a registered redirect URI. Registration
+fixes the algorithm bound to each URI, but the front-channel request still
+selects which URI is used, so substituting a URI with an older binding
+selects the older algorithm. The downgrade
+considerations in <a href="#downgrade" class="auto internal xref">Section 9.2</a> apply to a per-request signal: a signed or
+pushed request protects its own signal, but only server policy that
+requires one prevents substitution of an unprotected request.<a href="#appendix-C.6-2.5.1" class="pilcrow">¶</a></p>
+</li>
+          <li class="normal" id="appendix-C.6-2.6">
+            <p id="appendix-C.6-2.6.1">Whether to reserve capability values that always remain unrecognized, which
+clients add to signals they already send, as GREASE <span>[<a href="#RFC8701" class="cite xref">RFC8701</a>]</span> does for
+TLS, so that servers that reject unrecognized values are found before a new
+value is deployed. Adding such a value has to preserve the signal's meaning:
+added to an otherwise absent signal, it suppresses the default even though
+the server recognizes nothing. It cannot join a signal containing only
+<code>none</code>, which is sent alone (<a href="#none-value" class="auto internal xref">Section 3.2</a>), and appended to a signal at
+the limits in <a href="#limits" class="auto internal xref">Section 5.5</a>, such as one with 64 members, it can make a
+conforming server reject the request. Still to resolve are how such values
+relate to the filter in <a href="#discovery" class="auto internal xref">Section 7</a>, to fingerprinting, and to <code>Vary</code>,
+and how many values to reserve.<a href="#appendix-C.6-2.6.1" class="pilcrow">¶</a></p>
 </li>
         </ul>
 </section>

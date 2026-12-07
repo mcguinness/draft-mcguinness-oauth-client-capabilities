@@ -959,6 +959,12 @@ Table of Contents
    clients to ignore unrecognized authorization response parameters and
    token response members.
 
+   When a client requests one specific option from a list the server
+   advertises, prefer a parameter that names the requested option
+   directly.  For example, a signing-algorithm parameter can use JWS alg
+   identifiers from their existing registry.  A capability set leaves
+   the choice among advertised client behaviors to the server.
+
    Issuer-wide behavior is often the intended design, and coupling it to
    a per-issuer metadata flag is a legitimate choice.  Where per-client
    or fractional rollout of a behavior that meets Section 4 is a
@@ -1461,6 +1467,11 @@ Table of Contents
               DOI 10.17487/RFC8628, August 2019,
               <https://www.rfc-editor.org/rfc/rfc8628>.
 
+   [RFC8701]  Benjamin, D., "Applying Generate Random Extensions And
+              Sustain Extensibility (GREASE) to TLS Extensibility",
+              RFC 8701, DOI 10.17487/RFC8701, January 2020,
+              <https://www.rfc-editor.org/rfc/rfc8701>.
+
    [RFC8942]  Grigorik, I. and Y. Weiss, "HTTP Client Hints", RFC 8942,
               DOI 10.17487/RFC8942, February 2021,
               <https://www.rfc-editor.org/rfc/rfc8942>.
@@ -1848,6 +1859,12 @@ C.5.  Trade-offs
    request repeats every default it still wants, but no per-value
    removal syntax is needed.
 
+   A capability set carries no client preference order.  A client can
+   signal several behaviors it can process, leaving the server to choose
+   among them under current policy.  A protocol in which the client
+   requests one advertised option also needs to define what happens if
+   that option is no longer available.
+
 C.6.  Open Issues
 
    This section is to be removed before publishing as an RFC.
@@ -1870,6 +1887,31 @@ C.6.  Open Issues
       capabilities are adequately separated by the replacement rule in
       Section 5.4, or whether instance-level identity mechanisms should
       carry a capability set of their own.
+
+   *  What guidance should this document give an extension choosing
+      between a per-request signal and registered configuration for
+      behavior at the authorization endpoint?  For example, an extension
+      could bind a response-signing algorithm to a registered redirect
+      URI.  Registration fixes the algorithm bound to each URI, but the
+      front-channel request still selects which URI is used, so
+      substituting a URI with an older binding selects the older
+      algorithm.  The downgrade considerations in Section 9.2 apply to a
+      per-request signal: a signed or pushed request protects its own
+      signal, but only server policy that requires one prevents
+      substitution of an unprotected request.
+
+   *  Whether to reserve capability values that always remain
+      unrecognized, which clients add to signals they already send, as
+      GREASE [RFC8701] does for TLS, so that servers that reject
+      unrecognized values are found before a new value is deployed.
+      Adding such a value has to preserve the signal's meaning: added to
+      an otherwise absent signal, it suppresses the default even though
+      the server recognizes nothing.  It cannot join a signal containing
+      only none, which is sent alone (Section 3.2), and appended to a
+      signal at the limits in Section 5.5, such as one with 64 members,
+      it can make a conforming server reject the request.  Still to
+      resolve are how such values relate to the filter in Section 7, to
+      fingerprinting, and to Vary, and how many values to reserve.
 
 Acknowledgments
 
