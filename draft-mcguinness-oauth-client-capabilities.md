@@ -633,6 +633,12 @@ apply.
 | `none` alone | Empty set | Empty set |
 {: title="Effective capability set by request-level signal"}
 
+An invalid parameter is still an explicit request-level signal, so it
+overrides the default, while an invalid field is treated as absent: of the two
+responses to a parse failure that {{Section 4.2 of RFC9651}} allows, ignoring
+the field or treating the message as malformed, this specification takes the
+first, and applies it to invalid members as well.
+
 The table omits three rules: a client does not send an empty parameter, a
 request that repeats the parameter is rejected ({{param}}), and a server can
 reject a request whose signal exceeds a limit ({{limits}}).
