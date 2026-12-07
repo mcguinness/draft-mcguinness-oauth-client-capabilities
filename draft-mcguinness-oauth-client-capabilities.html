@@ -1759,15 +1759,33 @@ grant_type=refresh_token&amp;refresh_token=tGzv3JOkF0XG5Qx2TlKWIA
 <figcaption><a href="#figure-2" class="selfRef">Figure 2</a>:
 <a href="#name-a-capability-signaled-on-a-" class="selfRef">A capability signaled on a token request</a>
           </figcaption></figure>
-<p id="section-5.1-4">The <code>capability-list</code> production (<a href="#syntax" class="auto internal xref">Section 3.1</a>) is applied to the parameter's
+<p id="section-5.1-4">The parameter is not defined for the client registration endpoint. A client
+declares capabilities there using the <code>client_capabilities</code> metadata field in
+<a href="#metadata" class="auto internal xref">Section 5.3</a>.<a href="#section-5.1-4" class="pilcrow">¶</a></p>
+<p id="section-5.1-5">A client <span class="bcp14">MAY</span> send <code>client_capabilities</code> at the authorization, pushed
+authorization request, or token endpoint of any authorization server, without
+prior knowledge of whether the server implements this specification or
+recognizes the values. Sections 3.1 and 3.2 of <span>[<a href="#RFC6749" class="cite xref">RFC6749</a>]</span> require an
+authorization server to ignore unrecognized request parameters at the
+authorization and token endpoints, and <span><a href="https://rfc-editor.org/rfc/rfc9126#section-2.1" class="relref">Section 2.1</a> of [<a href="#RFC9126" class="cite xref">RFC9126</a>]</span> has it
+validate a pushed request as it would an authorization request. No
+negotiation handshake is defined.<a href="#section-5.1-5" class="pilcrow">¶</a></p>
+<p id="section-5.1-6">An extension <span class="bcp14">MUST NOT</span> define the parameter at another endpoint unless that
+endpoint's specification also requires unrecognized request parameters to be
+ignored, as <span><a href="https://rfc-editor.org/rfc/rfc8628#section-3.1" class="relref">Section 3.1</a> of [<a href="#RFC8628" class="cite xref">RFC8628</a>]</span> does at the device authorization
+endpoint.<a href="#section-5.1-6" class="pilcrow">¶</a></p>
+<p id="section-5.1-7">The <code>capability-list</code> production (<a href="#syntax" class="auto internal xref">Section 3.1</a>) is applied to the parameter's
 value after <code>application/x-www-form-urlencoded</code> decoding. An empty value is
 treated as omitted, as required by <span>[<a href="#RFC6749" class="cite xref">RFC6749</a>]</span>, except that it still counts as
 an occurrence when checking for repetition. A non-empty value that does not
 match this production, including a value with leading, trailing, or repeated
 spaces, is invalid. A recipient <span class="bcp14">MUST</span> treat an invalid value as signaling the
 empty set and <span class="bcp14">MUST NOT</span> reject the request solely because the value is invalid,
-except as permitted by <a href="#limits" class="auto internal xref">Section 5.5</a>.<a href="#section-5.1-4" class="pilcrow">¶</a></p>
-<p id="section-5.1-5">When an authorization request uses a Request Object, the authorization server
+except as permitted by <a href="#limits" class="auto internal xref">Section 5.5</a>.<a href="#section-5.1-7" class="pilcrow">¶</a></p>
+<p id="section-5.1-8">The parameter <span class="bcp14">MUST NOT</span> be sent with an empty value. A client that wants an
+empty effective set omits the parameter when no metadata default applies and
+sends <code>none</code> when it needs to override such a default.<a href="#section-5.1-8" class="pilcrow">¶</a></p>
+<p id="section-5.1-9">When an authorization request uses a Request Object, the authorization server
 uses only the parameters inside it (<span><a href="https://rfc-editor.org/rfc/rfc9101#section-6.3" class="relref">Section 6.3</a> of [<a href="#RFC9101" class="cite xref">RFC9101</a>]</span>). A
 <code>client_capabilities</code> value outside the Request Object is not used, and if the
 Request Object contains no such value, the parameter is absent for the purposes
@@ -1775,64 +1793,55 @@ of <a href="#precedence" class="auto internal xref">Section 5.4</a>. An authoriz
 pushed authorization request is built as defined in <span>[<a href="#RFC9101" class="cite xref">RFC9101</a>]</span>
 (<span><a href="https://rfc-editor.org/rfc/rfc9126#section-4" class="relref">Section 4</a> of [<a href="#RFC9126" class="cite xref">RFC9126</a>]</span>), so the same holds for the parameters that were
 pushed: a <code>client_capabilities</code> value sent alongside the <code>request_uri</code> is not
-used. An authorization server that assembles an OpenID Connect request from a
+used.<a href="#section-5.1-9" class="pilcrow">¶</a></p>
+<p id="section-5.1-10">An authorization server that assembles an OpenID Connect request from a
 Request Object and the outside parameters, as Section 6.3.3 of <span>[<a href="#OIDC" class="cite xref">OIDC</a>]</span>
 describes, instead uses an outside value when the Request Object has no
 <code>client_capabilities</code> member. For that assembly, a member whose value is the
-empty string is present: it is selected over an outside value and then
-treated as omitted, so the default applies. The assembly rule does not
-reach a <code>request_uri</code>
-from a pushed authorization request. A client that needs its signal
-protected therefore puts the value, or
-<code>none</code>, inside the Request Object or pushed request. Inside a Request Object,
-the value is a JSON string containing a <code>capability-list</code>. An empty string is
-treated as omitted, as for the
+empty string is present: it is selected over an outside value and then treated
+as omitted, so the default applies. The assembly rule does not reach a
+<code>request_uri</code> from a pushed authorization request. A client that needs its
+signal protected therefore puts the value, or <code>none</code>, inside the Request
+Object or pushed request.<a href="#section-5.1-10" class="pilcrow">¶</a></p>
+<p id="section-5.1-11">Inside a Request Object, the value is a JSON string containing a
+<code>capability-list</code>. An empty string is treated as omitted, as for the
 form-encoded parameter, and a value of any other JSON type, including <code>null</code>,
-is invalid.<a href="#section-5.1-5" class="pilcrow">¶</a></p>
-<p id="section-5.1-6">The parameter is not defined for the client registration endpoint. A client
-declares capabilities there using the <code>client_capabilities</code> metadata field in
-<a href="#metadata" class="auto internal xref">Section 5.3</a>.<a href="#section-5.1-6" class="pilcrow">¶</a></p>
-<p id="section-5.1-7">A client <span class="bcp14">MAY</span> send <code>client_capabilities</code> at the authorization, pushed
-authorization request, or token endpoint of any authorization server, without
-prior knowledge of whether the server implements this specification or
-recognizes the values. Sections 3.1 and 3.2 of <span>[<a href="#RFC6749" class="cite xref">RFC6749</a>]</span> require an
-authorization server to ignore unrecognized request parameters at the
-authorization and token endpoints, and <span><a href="https://rfc-editor.org/rfc/rfc9126#section-2.1" class="relref">Section 2.1</a> of [<a href="#RFC9126" class="cite xref">RFC9126</a>]</span> has it
-validate a pushed request as it would an authorization request.
-An extension <span class="bcp14">MUST NOT</span> define the parameter at another endpoint
-unless that endpoint's specification also requires unrecognized request
-parameters to be ignored, as <span><a href="https://rfc-editor.org/rfc/rfc8628#section-3.1" class="relref">Section 3.1</a> of [<a href="#RFC8628" class="cite xref">RFC8628</a>]</span> does at the device
-authorization endpoint. No negotiation handshake is defined.<a href="#section-5.1-7" class="pilcrow">¶</a></p>
-<p id="section-5.1-8">The parameter <span class="bcp14">MUST NOT</span> be sent with an empty value. A client that wants an
-empty effective set omits the parameter when no metadata default applies and
-sends <code>none</code> when it needs to override such a default.<a href="#section-5.1-8" class="pilcrow">¶</a></p>
-<p id="section-5.1-9">The parameter is not repeatable: a client sends its list as one space-delimited
+is invalid.<a href="#section-5.1-11" class="pilcrow">¶</a></p>
+<p id="section-5.1-12">The parameter is not repeatable: a client sends its list as one space-delimited
 value. A request's parameters are those in the location its endpoint uses for
-the request method: the query component of a GET request to the authorization
-endpoint, and the form-encoded content of a POST request to the authorization
-endpoint (Section 3.1.2.1 of <span>[<a href="#OIDC" class="cite xref">OIDC</a>]</span>), the pushed authorization request
-endpoint (<span><a href="https://rfc-editor.org/rfc/rfc9126#section-2.1" class="relref">Section 2.1</a> of [<a href="#RFC9126" class="cite xref">RFC9126</a>]</span>), or the token endpoint (for example,
-<span><a href="https://rfc-editor.org/rfc/rfc6749#section-4.1.3" class="relref">Section 4.1.3</a> of [<a href="#RFC6749" class="cite xref">RFC6749</a>]</span>). An extension that defines the parameter at
-another endpoint states the location there. A copy anywhere else, such as in
+the request method:<a href="#section-5.1-12" class="pilcrow">¶</a></p>
+<ul class="normal">
+<li class="normal" id="section-5.1-13.1">
+            <p id="section-5.1-13.1.1">the query component of a GET request to the authorization endpoint; and<a href="#section-5.1-13.1.1" class="pilcrow">¶</a></p>
+</li>
+          <li class="normal" id="section-5.1-13.2">
+            <p id="section-5.1-13.2.1">the form-encoded content of a POST request to the authorization endpoint
+(Section 3.1.2.1 of <span>[<a href="#OIDC" class="cite xref">OIDC</a>]</span>), the pushed authorization request endpoint
+(<span><a href="https://rfc-editor.org/rfc/rfc9126#section-2.1" class="relref">Section 2.1</a> of [<a href="#RFC9126" class="cite xref">RFC9126</a>]</span>), or the token endpoint (for example,
+<span><a href="https://rfc-editor.org/rfc/rfc6749#section-4.1.3" class="relref">Section 4.1.3</a> of [<a href="#RFC6749" class="cite xref">RFC6749</a>]</span>).<a href="#section-5.1-13.2.1" class="pilcrow">¶</a></p>
+</li>
+        </ul>
+<p id="section-5.1-14">An extension that defines the parameter at another endpoint states the
+location there. A copy outside the location its endpoint uses, such as in
 the query component of a POST request, is not a parameter of the request: it
-is neither used nor counted. An authorization server counts occurrences among
-the parameters it
-processes, after the Request Object, pushed request, and assembly rules above
-select them, and before discarding empty values. If
-<code>client_capabilities</code> occurs more than once among them, the request is
-malformed, as Sections 3.1 and 3.2 of <span>[<a href="#RFC6749" class="cite xref">RFC6749</a>]</span> provide for that
-specification's own parameters, and the authorization server <span class="bcp14">MUST</span> reject it
-with the <code>invalid_request</code> error code (Sections 4.1.2.1 and 5.2 of
-<span>[<a href="#RFC6749" class="cite xref">RFC6749</a>]</span>). A copy inside a Request Object and another outside it are not a
-repetition, because the selection rules decide which is used. Rejecting a
-repetition keeps a server that would use the first copy and one that would use
-the last from deriving opposite sets from one request. This differs from an
-invalid value, which is not rejected.<a href="#section-5.1-9" class="pilcrow">¶</a></p>
-<p id="section-5.1-10">Where the parameter would otherwise be carried in the query component of an
+is neither used nor counted.<a href="#section-5.1-14" class="pilcrow">¶</a></p>
+<p id="section-5.1-15">An authorization server counts occurrences among the parameters it processes,
+after the Request Object, pushed request, and assembly rules above select
+them, and before discarding empty values. If <code>client_capabilities</code> occurs more
+than once among them, the request is malformed, as Sections 3.1 and 3.2 of
+<span>[<a href="#RFC6749" class="cite xref">RFC6749</a>]</span> provide for that specification's own parameters, and the
+authorization server <span class="bcp14">MUST</span> reject it with the <code>invalid_request</code> error code
+(Sections 4.1.2.1 and 5.2 of <span>[<a href="#RFC6749" class="cite xref">RFC6749</a>]</span>). A copy inside a Request Object and
+another outside it are not a repetition, because the selection rules decide
+which is used.<a href="#section-5.1-15" class="pilcrow">¶</a></p>
+<p id="section-5.1-16">Rejecting a repetition keeps a server that would use the first copy and one
+that would use the last from deriving opposite sets from one request. This
+differs from an invalid value, which is not rejected.<a href="#section-5.1-16" class="pilcrow">¶</a></p>
+<p id="section-5.1-17">Where the parameter would otherwise be carried in the query component of an
 authorization request URI, a pushed authorization request <span>[<a href="#RFC9126" class="cite xref">RFC9126</a>]</span> bounds
 URI growth and keeps the list off the user agent; passing a Request Object
 <span>[<a href="#RFC9101" class="cite xref">RFC9101</a>]</span> by value does not reduce URI size. <a href="#privacy-considerations" class="auto internal xref">Section 10</a>
-covers a client that considers its capability set sensitive.<a href="#section-5.1-10" class="pilcrow">¶</a></p>
+covers a client that considers its capability set sensitive.<a href="#section-5.1-17" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="field">
@@ -1854,16 +1863,17 @@ it (<a href="#precedence" class="auto internal xref">Section 5.4</a>).<a href="#
 protected resource request as <a href="#carriers" class="auto internal xref">Section 5</a> defines it, such as a request to
 the OpenID Connect UserInfo endpoint <span>[<a href="#OIDC" class="cite xref">OIDC</a>]</span>. At a parameter endpoint, the
 client uses the request parameter instead (<a href="#param" class="auto internal xref">Section 5.1</a>), and an authorization
-server <span class="bcp14">MUST</span> ignore the field on any request to such an endpoint.
-Using only the parameter at these endpoints gives each request one unambiguous
-effective set, and allows Request Object or pushed-request protections where
-those apply. The field plays no part in any other request to an authorization
-server either, even one authorized with an access token.<a href="#section-5.2-3" class="pilcrow">¶</a></p>
-<p id="section-5.2-4">The field's value is a Structured Fields List (<span><a href="https://rfc-editor.org/rfc/rfc9651#section-3.1" class="relref">Section 3.1</a> of [<a href="#RFC9651" class="cite xref">RFC9651</a>]</span>). Each
+server <span class="bcp14">MUST</span> ignore the field on any request to such an endpoint. The field
+plays no part in any other request to an authorization server either, even
+one authorized with an access token.<a href="#section-5.2-3" class="pilcrow">¶</a></p>
+<p id="section-5.2-4">Using only the request parameter at a parameter endpoint gives each request
+one unambiguous effective set, and allows Request Object or pushed-request
+protections where those apply.<a href="#section-5.2-4" class="pilcrow">¶</a></p>
+<p id="section-5.2-5">The field's value is a Structured Fields List (<span><a href="https://rfc-editor.org/rfc/rfc9651#section-3.1" class="relref">Section 3.1</a> of [<a href="#RFC9651" class="cite xref">RFC9651</a>]</span>). Each
 member <span class="bcp14">MUST</span> be an Item, without parameters, whose bare item is a Token
-containing a capability value as defined in <a href="#values" class="auto internal xref">Section 3</a>:<a href="#section-5.2-4" class="pilcrow">¶</a></p>
+containing a capability value as defined in <a href="#values" class="auto internal xref">Section 3</a>:<a href="#section-5.2-5" class="pilcrow">¶</a></p>
 <span id="name-signaling-a-capability-on-a"></span><figure id="figure-3">
-          <div class="lang-http-message sourcecode" id="section-5.2-5.1">
+          <div class="lang-http-message sourcecode" id="section-5.2-6.1">
 <pre>
 GET /transfers/42 HTTP/1.1
 Host: api.example.com
@@ -1874,36 +1884,36 @@ OAuth-Client-Capabilities: txn-challenge
 <figcaption><a href="#figure-3" class="selfRef">Figure 3</a>:
 <a href="#name-signaling-a-capability-on-a" class="selfRef">Signaling a capability on a protected resource request</a>
           </figcaption></figure>
-<p id="section-5.2-6">A recipient <span class="bcp14">MUST</span> parse the field as a Structured Fields
+<p id="section-5.2-7">A recipient <span class="bcp14">MUST</span> parse the field as a Structured Fields
 List. The field is invalid if parsing fails, if any member is not a Token Item,
 or if any member's Token does not conform to the <code>capability</code> production in
 <a href="#values" class="auto internal xref">Section 3</a>. A Structured Fields Token can be well formed and still violate that
 production, as <code>*bad</code> does. A recipient <span class="bcp14">MUST</span> treat an invalid field as absent.
 It contributes no capabilities, and the rule in <a href="#precedence" class="auto internal xref">Section 5.4</a> for a protected
 resource request without a valid field then applies, including any out-of-band
-knowledge an extension defines.<a href="#section-5.2-6" class="pilcrow">¶</a></p>
-<p id="section-5.2-7">A recipient <span class="bcp14">MUST</span> ignore parameters.<a href="#section-5.2-7" class="pilcrow">¶</a></p>
-<p id="section-5.2-8">A server <span class="bcp14">MUST</span> list <code>OAuth-Client-Capabilities</code> in the <code>Vary</code> field, or send
+knowledge an extension defines.<a href="#section-5.2-7" class="pilcrow">¶</a></p>
+<p id="section-5.2-8">A recipient <span class="bcp14">MUST</span> ignore parameters.<a href="#section-5.2-8" class="pilcrow">¶</a></p>
+<p id="section-5.2-9">A server <span class="bcp14">MUST</span> list <code>OAuth-Client-Capabilities</code> in the <code>Vary</code> field, or send
 <code>Vary: *</code> (<span><a href="https://rfc-editor.org/rfc/rfc9110#section-12.5.5" class="relref">Section 12.5.5</a> of [<a href="#RFC9110" class="cite xref">RFC9110</a>]</span>), on every response whose status code,
 header fields, or content could have differed had the request carried, omitted,
 or changed the <code>OAuth-Client-Capabilities</code> field. This includes a response to a
-request that omits the field.<a href="#section-5.2-8" class="pilcrow">¶</a></p>
-<p id="section-5.2-9">An empty List is treated as an absent field (<a href="#precedence" class="auto internal xref">Section 5.4</a>). Structured Fields
+request that omits the field.<a href="#section-5.2-9" class="pilcrow">¶</a></p>
+<p id="section-5.2-10">An empty List is treated as an absent field (<a href="#precedence" class="auto internal xref">Section 5.4</a>). Structured Fields
 serializes an empty List by omitting the field (<span><a href="https://rfc-editor.org/rfc/rfc9651#section-3.1" class="relref">Section 3.1</a> of [<a href="#RFC9651" class="cite xref">RFC9651</a>]</span>),
-and parses an empty field value as an empty List.<a href="#section-5.2-9" class="pilcrow">¶</a></p>
-<p id="section-5.2-10">A protected resource that advertises <code>client_capabilities_supported</code>
+and parses an empty field value as an empty List.<a href="#section-5.2-10" class="pilcrow">¶</a></p>
+<p id="section-5.2-11">A protected resource that advertises <code>client_capabilities_supported</code>
 (<a href="#discovery" class="auto internal xref">Section 7</a>) <span class="bcp14">MUST</span> allow the <code>OAuth-Client-Capabilities</code> field in any CORS
 preflight that it would allow if the preflight did not name the field. This
 never requires it to
 allow an origin, method, or other header that it would not otherwise allow.
 A browser-based client <span class="bcp14">SHOULD NOT</span> send the field on a cross-origin request
 unless it knows that the protected resource allows the field, for example
-because the resource advertises <code>client_capabilities_supported</code>.<a href="#section-5.2-10" class="pilcrow">¶</a></p>
-<p id="section-5.2-11">These rules exist because <code>OAuth-Client-Capabilities</code> is not a
+because the resource advertises <code>client_capabilities_supported</code>.<a href="#section-5.2-11" class="pilcrow">¶</a></p>
+<p id="section-5.2-12">These rules exist because <code>OAuth-Client-Capabilities</code> is not a
 CORS-safelisted request header <span>[<a href="#FETCH" class="cite xref">FETCH</a>]</span>: a browser sends a cross-origin
 request that carries it only after a preflight that allows the field, and a
 <code>*</code> in <code>Access-Control-Allow-Headers</code> covers it only when the request's
-credentials mode is not <code>include</code>.<a href="#section-5.2-11" class="pilcrow">¶</a></p>
+credentials mode is not <code>include</code>.<a href="#section-5.2-12" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="metadata">
@@ -2361,26 +2371,27 @@ advertisement shows that a server recognizes which signal, and what a server
 that recognizes both does with a request whose signals disagree. This
 specification does not decide that precedence.<a href="#section-8.2-3" class="pilcrow">¶</a></p>
 <p id="section-8.2-4">Because capability signals may be removed by an adversary, an extension <span class="bcp14">MUST</span>
-define a safe absent-signal fallback. If the enabled behavior is how a server
-obtains something it requires, the fallback is another path that meets the
-requirement (<a href="#selection" class="auto internal xref">Section 6.1</a>), or refusal when none is available, and never
-proceeding without it. An extension can specify refusal as its own fallback. A
-server can still take another path that meets the requirement, unless the
-extension requires refusal for that request, as Section 5.2 of <span>[<a href="#DTR" class="cite xref">DTR</a>]</span> does
-for a token request that omits <code>deferred</code> after its own hint. An extension
-that cannot describe a fallback at least as conservative as the pre-extension
-behavior has not satisfied CAP-1, whatever the value is named. The
-registration records the fallback (<a href="#iana-registry" class="auto internal xref">Section 11.1</a>).<a href="#section-8.2-4" class="pilcrow">¶</a></p>
-<p id="section-8.2-5">Acting on a falsely asserted capability can consume server, downstream, and
+define a safe absent-signal fallback. An extension that cannot describe a
+fallback at least as conservative as the pre-extension behavior has not
+satisfied CAP-1, whatever the value is named. The registration records the
+fallback (<a href="#iana-registry" class="auto internal xref">Section 11.1</a>).<a href="#section-8.2-4" class="pilcrow">¶</a></p>
+<p id="section-8.2-5">If the enabled behavior is how a server obtains something it requires, the
+fallback is another path that meets the requirement (<a href="#selection" class="auto internal xref">Section 6.1</a>), or
+refusal when none is available, and never proceeding without it. An
+extension can specify refusal as its own fallback. A server can still take
+another path that meets the requirement, unless the extension requires
+refusal for that request, as Section 5.2 of <span>[<a href="#DTR" class="cite xref">DTR</a>]</span> does for a token request
+that omits <code>deferred</code> after its own hint.<a href="#section-8.2-5" class="pilcrow">¶</a></p>
+<p id="section-8.2-6">Acting on a falsely asserted capability can consume server, downstream, and
 human resources, such as pending state, approval prompts, and notifications to
 users (<a href="#dos" class="auto internal xref">Section 9.3</a>). An extension specification <span class="bcp14">MUST</span> analyze this cost and define
 any necessary rate-limiting, state-allocation, or replay protections, such as
-limits on outstanding state per client and per grant.<a href="#section-8.2-5" class="pilcrow">¶</a></p>
-<p id="section-8.2-6">A capability set contributes to fingerprinting (<a href="#privacy-considerations" class="auto internal xref">Section 10</a>).
+limits on outstanding state per client and per grant.<a href="#section-8.2-6" class="pilcrow">¶</a></p>
+<p id="section-8.2-7">A capability set contributes to fingerprinting (<a href="#privacy-considerations" class="auto internal xref">Section 10</a>).
 Specifications defining capabilities whose availability depends on the
 deployment environment <span class="bcp14">MUST</span> assess whether signaling them creates a useful
 fingerprint and <span class="bcp14">SHOULD</span> choose names that describe behavior without exposing
-implementation details.<a href="#section-8.2-6" class="pilcrow">¶</a></p>
+implementation details.<a href="#section-8.2-7" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="naming">
@@ -2541,13 +2552,15 @@ this one in place (<span>[<a href="#FETCH" class="cite xref">FETCH</a>]</span>),
 preflight receives the list the client chose for the original resource. A
 client that considers its list sensitive, or chooses it per resource,
 <span class="bcp14">SHOULD NOT</span> let such a redirect carry the field without re-evaluating it for
-the destination. A browser-based client of that kind cannot see where a
-redirect points, because Fetch gives it only an opaque response for a redirect
-it does not follow; it can instead use the "error" redirect mode, which fails
-the request on any redirect, same-origin or not (<span>[<a href="#FETCH" class="cite xref">FETCH</a>]</span>).<a href="#section-10-3" class="pilcrow">¶</a></p>
-<p id="section-10-4">Capability values <span class="bcp14">MUST NOT</span> encode information about an end user or a specific
+the destination.<a href="#section-10-3" class="pilcrow">¶</a></p>
+<p id="section-10-4">A browser-based client that considers its list sensitive, or chooses it per
+resource, cannot see where a redirect points, because Fetch gives it only an
+opaque response for a redirect it does not follow; it can instead use the
+"error" redirect mode, which fails the request on any redirect, same-origin
+or not (<span>[<a href="#FETCH" class="cite xref">FETCH</a>]</span>).<a href="#section-10-4" class="pilcrow">¶</a></p>
+<p id="section-10-5">Capability values <span class="bcp14">MUST NOT</span> encode information about an end user or a specific
 device. Extensions assess the fingerprinting effect of capabilities whose
-availability depends on the deployment environment (<a href="#extension-contents" class="auto internal xref">Section 8.2</a>).<a href="#section-10-4" class="pilcrow">¶</a></p>
+availability depends on the deployment environment (<a href="#extension-contents" class="auto internal xref">Section 8.2</a>).<a href="#section-10-5" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="iana">
