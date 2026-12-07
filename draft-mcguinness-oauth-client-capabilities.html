@@ -1381,11 +1381,9 @@ parameter would have to share. Two request carriers over one vocabulary is
 therefore the minimum that covers OAuth's topology.<a href="#section-1.1-1" class="pilcrow">¶</a></p>
 <p id="section-1.1-2">At the token endpoint, which the client calls directly, the parameter is still
 the carrier: OAuth endpoints are extended through registered request
-parameters, as <span>[<a href="#DTR" class="cite xref">DTR</a>]</span> does. The mappings in
-<a href="#existing-drafts" class="auto internal xref">Appendix B</a> would use the parameter at the authorization
-endpoint only in place of the optional pre-token hint of <span>[<a href="#DTR" class="cite xref">DTR</a>]</span>; the
-parameter's use there anticipates extensions that change the authorization
-response.<a href="#section-1.1-2" class="pilcrow">¶</a></p>
+parameters, as <span>[<a href="#DTR" class="cite xref">DTR</a>]</span> does. The mappings in <a href="#existing-drafts" class="auto internal xref">Appendix B</a> use the
+parameter only at the token endpoint. Its use at the authorization endpoint
+anticipates extensions that change the authorization response.<a href="#section-1.1-2" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="open-world">
@@ -2098,14 +2096,12 @@ signing-algorithm parameter can use JWS <code>alg</code> identifiers from their 
 registry. A capability set leaves the choice among advertised client behaviors
 to the server.<a href="#section-8.1-4" class="pilcrow">¶</a></p>
 <p id="section-8.1-5">Issuer-wide behavior is often the intended design, and coupling it to a
-per-issuer metadata flag is a legitimate choice. Where per-client or fractional
-rollout of a behavior that meets <a href="#invariants" class="auto internal xref">Section 4</a> is a requirement, however, an
-extension <span class="bcp14">SHOULD NOT</span> couple the behavior to such a flag, because it then
-becomes all-or-nothing for every client of the issuer; gate it on a capability
-instead. <span>[<a href="#RFC9207" class="cite xref">RFC9207</a>]</span> illustrates the trade-off: coupling the advertisement to a
-server-wide delivery commitment allows a client to enforce that <code>iss</code> is
-present, but the feature cannot be rolled out per client. A capability could
-not carry that commitment; see the next paragraph.<a href="#section-8.1-5" class="pilcrow">¶</a></p>
+per-issuer metadata flag is a legitimate choice. <span>[<a href="#RFC9207" class="cite xref">RFC9207</a>]</span> couples the
+advertisement to a server-wide delivery commitment, so a client can enforce
+that <code>iss</code> is present; a capability could not carry that commitment (see the
+next paragraph). An eligible capability can support staged rollout
+(<a href="#staged-rollout" class="auto internal xref">Appendix A.2</a>). A need for staged rollout does not by itself make a
+behavior eligible.<a href="#section-8.1-5" class="pilcrow">¶</a></p>
 <p id="section-8.1-6">This specification provides no delivery guarantee, and an extension <span class="bcp14">MUST NOT</span>
 rely on a capability signal or on <code>client_capabilities_supported</code> to supply
 one; <a href="#server-behavior" class="auto internal xref">Section 6</a> leaves delivery to the server. An extension that needs
@@ -2796,8 +2792,9 @@ and staging a change to it remains a problem for client metadata itself.<a href=
 <p id="appendix-A.3-1">A pushed authorization request carries the parameter in its body, which keeps
 the value off the authorization URI. The value applies only to the
 authorization request that the resulting <code>request_uri</code> represents
-(<a href="#signal-scope" class="auto internal xref">Section 5.5</a>), where, under the adoption in <a href="#existing-drafts" class="auto internal xref">Appendix B</a>, it would
-be an advance declaration in place of the pre-token hint of <span>[<a href="#DTR" class="cite xref">DTR</a>]</span>:<a href="#appendix-A.3-1" class="pilcrow">¶</a></p>
+(<a href="#signal-scope" class="auto internal xref">Section 5.5</a>). This example assumes that <span>[<a href="#DTR" class="cite xref">DTR</a>]</span> also replaced its
+pre-token hint with an advance declaration, which the mapping in
+<a href="#existing-drafts" class="auto internal xref">Appendix B</a> leaves open:<a href="#appendix-A.3-1" class="pilcrow">¶</a></p>
 <span id="name-capability-carried-in-a-pus"></span><figure id="figure-7">
           <div class="lang-http-message sourcecode" id="appendix-A.3-2.1">
 <pre>
@@ -2814,12 +2811,9 @@ response_type=code&amp;client_id=https%3A%2F%2Fapp.example%2Fclient
 <figcaption><a href="#figure-7" class="selfRef">Figure 7</a>:
 <a href="#name-capability-carried-in-a-pus" class="selfRef">Capability carried in a pushed authorization request</a>
           </figcaption></figure>
-<p id="appendix-A.3-3">The authorization server can use the declaration in choosing a path for the
-grant (<a href="#selection" class="auto internal xref">Section 6.1</a>), but it does not reject a token request for omitting
-the value (<a href="#signal-scope" class="auto internal xref">Section 5.5</a>). The pre-token hint differs: after
-<code>completion_mode=deferred</code> on the pushed request, a token request whose
-<code>completion_mode</code> lacks <code>deferred</code> is rejected with <code>invalid_request</code>, even if
-it carries the value (Section 5.2 of <span>[<a href="#DTR" class="cite xref">DTR</a>]</span>).<a href="#appendix-A.3-3" class="pilcrow">¶</a></p>
+<p id="appendix-A.3-3">The authorization server could use the declaration in choosing a path for the
+grant (<a href="#selection" class="auto internal xref">Section 6.1</a>), but would not reject a token request for omitting the
+value (<a href="#signal-scope" class="auto internal xref">Section 5.5</a>).<a href="#appendix-A.3-3" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="example-request-object">
@@ -2827,8 +2821,8 @@ it carries the value (Section 5.2 of <span>[<a href="#DTR" class="cite xref">DTR
         <h3 id="name-request-object">
 <a href="#appendix-A.4" class="section-number selfRef">A.4. </a><a href="#name-request-object" class="section-name selfRef">Request Object</a>
         </h3>
-<p id="appendix-A.4-1">In the claims of a Request Object, the value is a JSON string, not an array
-(<a href="#param" class="auto internal xref">Section 5.1</a>):<a href="#appendix-A.4-1" class="pilcrow">¶</a></p>
+<p id="appendix-A.4-1">Under the assumption in <a href="#example-par" class="auto internal xref">Appendix A.3</a>, the value in the claims of a Request
+Object is a JSON string, not an array (<a href="#param" class="auto internal xref">Section 5.1</a>):<a href="#appendix-A.4-1" class="pilcrow">¶</a></p>
 <span id="name-capability-carried-in-reque"></span><figure id="figure-8">
           <div class="lang-json sourcecode" id="appendix-A.4-2.1">
 <pre>
@@ -2899,8 +2893,7 @@ registration request.<a href="#appendix-A.6-1" class="pilcrow">¶</a></p>
           <dd style="margin-left: 1.5em" id="appendix-A.6-2.8">
             <p id="appendix-A.6-2.8.1">The authorization server does not defer. It responds synchronously only if
 it can complete every check it requires without deferral, and otherwise
-returns an error. Unlike the pre-token hint in Section 5.2 of <span>[<a href="#DTR" class="cite xref">DTR</a>]</span>, an
-advance declaration of the value does not change this (<a href="#signal-scope" class="auto internal xref">Section 5.5</a>).<a href="#appendix-A.6-2.8.1" class="pilcrow">¶</a></p>
+returns an error.<a href="#appendix-A.6-2.8.1" class="pilcrow">¶</a></p>
 </dd>
           <dd class="break"></dd>
 <dt id="appendix-A.6-2.9">Carriers:</dt>
@@ -2910,10 +2903,7 @@ advance declaration of the value does not change this (<a href="#signal-scope" c
           <dd class="break"></dd>
 <dt id="appendix-A.6-2.11">Endpoints:</dt>
           <dd style="margin-left: 1.5em" id="appendix-A.6-2.12">
-            <p id="appendix-A.6-2.12.1">token endpoint, on a request that can be deferred but not on polls; and, as
-an advance declaration, any endpoint whose request precedes the token request in the grant, such as the
-authorization or pushed authorization request endpoint
-(<a href="#existing-drafts" class="auto internal xref">Appendix B</a>)<a href="#appendix-A.6-2.12.1" class="pilcrow">¶</a></p>
+            <p id="appendix-A.6-2.12.1">token endpoint, on a request that can be deferred but not on polls<a href="#appendix-A.6-2.12.1" class="pilcrow">¶</a></p>
 </dd>
           <dd class="break"></dd>
 <dt id="appendix-A.6-2.13">Change Controller:</dt>
@@ -2970,25 +2960,18 @@ existing and new signals coexist (<a href="#extension-contents" class="auto inte
 </td>
             <td class="text-left" rowspan="1" colspan="1">Request parameter</td>
           </tr>
-          <tr>
-            <td class="text-left" rowspan="1" colspan="1">
-              <code>deferred</code> in <code>completion_mode</code> on a request that precedes the token request (the pre-token hint)</td>
-            <td class="text-left" rowspan="1" colspan="1">
-              <code>accept-deferred-response</code> in that request's <code>client_capabilities</code> parameter, as an advance declaration</td>
-            <td class="text-left" rowspan="1" colspan="1">Request parameter</td>
-          </tr>
         </tbody>
       </table>
 <p id="appendix-B-4">The <code>deferred_token_response_supported</code> metadata of <span>[<a href="#DTR" class="cite xref">DTR</a>]</span> would be subsumed
 by <code>client_capabilities_supported</code> containing <code>accept-deferred-response</code>,
 although that Boolean alone does not show that a server recognizes the value
-(<a href="#discovery" class="auto internal xref">Section 7</a>). An advance declaration is the value in the request-level
-signal of a request that precedes the token request: the authorization
-server can use it in choosing the grant's path, but it does not bind the
-token request (<a href="#signal-scope" class="auto internal xref">Section 5.5</a>). The rule in Section 5.2 of <span>[<a href="#DTR" class="cite xref">DTR</a>]</span> that
-rejects a token request omitting <code>deferred</code> after a hint would still bind a
-client that sends that hint, but not one that sends only an advance
-declaration.<a href="#appendix-B-4" class="pilcrow">¶</a></p>
+(<a href="#discovery" class="auto internal xref">Section 7</a>). This mapping illustrates a client that opts in at the token
+endpoint without sending the pre-token hint of Section 5.2 of <span>[<a href="#DTR" class="cite xref">DTR</a>]</span>. How an
+adopting extension handles clients that send that hint is a separate
+coexistence decision (<a href="#extension-contents" class="auto internal xref">Section 8.2</a>). The hint could also be replaced
+by an advance declaration, the value carried on a request that precedes the
+token request, which unlike the hint would not bind the token request
+(<a href="#signal-scope" class="auto internal xref">Section 5.5</a>).<a href="#appendix-B-4" class="pilcrow">¶</a></p>
 <p id="appendix-B-5">For <span>[<a href="#TXN-CHALLENGE" class="cite xref">TXN-CHALLENGE</a>]</span>, <code>Accept-Txn-Challenge: ?1</code> would become
 <code>OAuth-Client-Capabilities: txn-challenge</code> in the HTTP field.<a href="#appendix-B-5" class="pilcrow">¶</a></p>
 </section>
@@ -3103,16 +3086,13 @@ set empty, and a way to separate the capabilities of client software from
 those of a running instance.<a href="#appendix-C.5-2.4.1" class="pilcrow">¶</a></p>
 </li>
           <li class="normal" id="appendix-C.5-2.5">
-            <p id="appendix-C.5-2.5.1">What guidance should this document give an extension choosing between a
-per-request signal and registered configuration for behavior at the
-authorization endpoint? For example, an extension could bind a
-response-signing algorithm to a registered redirect URI. Registration
-fixes the algorithm bound to each URI, but the front-channel request still
-selects which URI is used, so substituting a URI with an older binding
-selects the older algorithm. The downgrade
-considerations in <a href="#downgrade" class="auto internal xref">Section 9.2</a> apply to a per-request signal: a signed or
-pushed request protects its own signal, but only server policy that
-requires one prevents substitution of an unprotected request.<a href="#appendix-C.5-2.5.1" class="pilcrow">¶</a></p>
+            <p id="appendix-C.5-2.5.1">Which extension needs a per-request signal at the authorization endpoint,
+and what in the authorization response changes as a result? The motivating
+exchanges, a token request and a protected resource request, are direct
+requests, where a registered <code>Prefer</code> preference could also carry the
+signal (<a href="#why-not-prefer" class="auto internal xref">Appendix C.2</a>). An answer would decide whether a later
+revision keeps the parameter at the authorization and pushed authorization
+request endpoints.<a href="#appendix-C.5-2.5.1" class="pilcrow">¶</a></p>
 </li>
         </ul>
 </section>

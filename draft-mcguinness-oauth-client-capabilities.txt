@@ -157,10 +157,10 @@ Table of Contents
 
    At the token endpoint, which the client calls directly, the parameter
    is still the carrier: OAuth endpoints are extended through registered
-   request parameters, as [DTR] does.  The mappings in Appendix B would
-   use the parameter at the authorization endpoint only in place of the
-   optional pre-token hint of [DTR]; the parameter's use there
-   anticipates extensions that change the authorization response.
+   request parameters, as [DTR] does.  The mappings in Appendix B use
+   the parameter only at the token endpoint.  Its use at the
+   authorization endpoint anticipates extensions that change the
+   authorization response.
 
 1.2.  Clients Without Prior Registration
 
@@ -810,15 +810,12 @@ Table of Contents
    the choice among advertised client behaviors to the server.
 
    Issuer-wide behavior is often the intended design, and coupling it to
-   a per-issuer metadata flag is a legitimate choice.  Where per-client
-   or fractional rollout of a behavior that meets Section 4 is a
-   requirement, however, an extension SHOULD NOT couple the behavior to
-   such a flag, because it then becomes all-or-nothing for every client
-   of the issuer; gate it on a capability instead.  [RFC9207]
-   illustrates the trade-off: coupling the advertisement to a server-
-   wide delivery commitment allows a client to enforce that iss is
-   present, but the feature cannot be rolled out per client.  A
-   capability could not carry that commitment; see the next paragraph.
+   a per-issuer metadata flag is a legitimate choice.  [RFC9207] couples
+   the advertisement to a server-wide delivery commitment, so a client
+   can enforce that iss is present; a capability could not carry that
+   commitment (see the next paragraph).  An eligible capability can
+   support staged rollout (Appendix A.2).  A need for staged rollout
+   does not by itself make a behavior eligible.
 
    This specification provides no delivery guarantee, and an extension
    MUST NOT rely on a capability signal or on
@@ -1394,9 +1391,9 @@ A.3.  Pushed Authorization Request
    A pushed authorization request carries the parameter in its body,
    which keeps the value off the authorization URI.  The value applies
    only to the authorization request that the resulting request_uri
-   represents (Section 5.5), where, under the adoption in Appendix B, it
-   would be an advance declaration in place of the pre-token hint of
-   [DTR]:
+   represents (Section 5.5).  This example assumes that [DTR] also
+   replaced its pre-token hint with an advance declaration, which the
+   mapping in Appendix B leaves open:
 
    POST /par HTTP/1.1
    Host: as.example.com
@@ -1409,17 +1406,14 @@ A.3.  Pushed Authorization Request
 
        Figure 7: Capability carried in a pushed authorization request
 
-   The authorization server can use the declaration in choosing a path
-   for the grant (Section 6.1), but it does not reject a token request
-   for omitting the value (Section 5.5).  The pre-token hint differs:
-   after completion_mode=deferred on the pushed request, a token request
-   whose completion_mode lacks deferred is rejected with
-   invalid_request, even if it carries the value (Section 5.2 of [DTR]).
+   The authorization server could use the declaration in choosing a path
+   for the grant (Section 6.1), but would not reject a token request for
+   omitting the value (Section 5.5).
 
 A.4.  Request Object
 
-   In the claims of a Request Object, the value is a JSON string, not an
-   array (Section 5.1):
+   Under the assumption in Appendix A.3, the value in the claims of a
+   Request Object is a JSON string, not an array (Section 5.1):
 
    {
      "iss": "https://app.example/client",
@@ -1461,17 +1455,12 @@ A.6.  Illustrative Registry Entry
 
    Absent-Signal Behavior:  The authorization server does not defer.  It
       responds synchronously only if it can complete every check it
-      requires without deferral, and otherwise returns an error.  Unlike
-      the pre-token hint in Section 5.2 of [DTR], an advance declaration
-      of the value does not change this (Section 5.5).
+      requires without deferral, and otherwise returns an error.
 
    Carriers:  request parameter
 
    Endpoints:  token endpoint, on a request that can be deferred but not
-      on polls; and, as an advance declaration, any endpoint whose
-      request precedes the token request in the grant, such as the
-      authorization or pushed authorization request endpoint
-      (Appendix B)
+      on polls
 
    Change Controller:  IETF
 
@@ -1486,36 +1475,30 @@ Appendix B.  Applying This Specification to Existing Drafts
 
    For [DTR]:
 
-     +=======================+==========================+===========+
-     | Existing signal       | Proposed value           | Carrier   |
-     +=======================+==========================+===========+
-     | deferred in           | accept-deferred-response | Request   |
-     | completion_mode on    |                          | parameter |
-     | the token request     |                          |           |
-     +-----------------------+--------------------------+-----------+
-     | deferred_interactive  | A second value, which    | Request   |
-     | in completion_mode    | takes effect only with   | parameter |
-     |                       | accept-deferred-response |           |
-     +-----------------------+--------------------------+-----------+
-     | deferred in           | accept-deferred-response | Request   |
-     | completion_mode on a  | in that request's        | parameter |
-     | request that precedes | client_capabilities      |           |
-     | the token request     | parameter, as an advance |           |
-     | (the pre-token hint)  | declaration              |           |
-     +-----------------------+--------------------------+-----------+
+      +======================+==========================+===========+
+      | Existing signal      | Proposed value           | Carrier   |
+      +======================+==========================+===========+
+      | deferred in          | accept-deferred-response | Request   |
+      | completion_mode on   |                          | parameter |
+      | the token request    |                          |           |
+      +----------------------+--------------------------+-----------+
+      | deferred_interactive | A second value, which    | Request   |
+      | in completion_mode   | takes effect only with   | parameter |
+      |                      | accept-deferred-response |           |
+      +----------------------+--------------------------+-----------+
 
-          Table 3: Proposed mapping for Deferred Token Response
+           Table 3: Proposed mapping for Deferred Token Response
 
    The deferred_token_response_supported metadata of [DTR] would be
    subsumed by client_capabilities_supported containing accept-deferred-
    response, although that Boolean alone does not show that a server
-   recognizes the value (Section 7).  An advance declaration is the
-   value in the request-level signal of a request that precedes the
-   token request: the authorization server can use it in choosing the
-   grant's path, but it does not bind the token request (Section 5.5).
-   The rule in Section 5.2 of [DTR] that rejects a token request
-   omitting deferred after a hint would still bind a client that sends
-   that hint, but not one that sends only an advance declaration.
+   recognizes the value (Section 7).  This mapping illustrates a client
+   that opts in at the token endpoint without sending the pre-token hint
+   of Section 5.2 of [DTR].  How an adopting extension handles clients
+   that send that hint is a separate coexistence decision (Section 8.2).
+   The hint could also be replaced by an advance declaration, the value
+   carried on a request that precedes the token request, which unlike
+   the hint would not bind the token request (Section 5.5).
 
    For [TXN-CHALLENGE], Accept-Txn-Challenge: ?1 would become OAuth-
    Client-Capabilities: txn-challenge in the HTTP field.
@@ -1615,17 +1598,13 @@ C.5.  Open Issues
       way to separate the capabilities of client software from those of
       a running instance.
 
-   *  What guidance should this document give an extension choosing
-      between a per-request signal and registered configuration for
-      behavior at the authorization endpoint?  For example, an extension
-      could bind a response-signing algorithm to a registered redirect
-      URI.  Registration fixes the algorithm bound to each URI, but the
-      front-channel request still selects which URI is used, so
-      substituting a URI with an older binding selects the older
-      algorithm.  The downgrade considerations in Section 9.2 apply to a
-      per-request signal: a signed or pushed request protects its own
-      signal, but only server policy that requires one prevents
-      substitution of an unprotected request.
+   *  Which extension needs a per-request signal at the authorization
+      endpoint, and what in the authorization response changes as a
+      result?  The motivating exchanges, a token request and a protected
+      resource request, are direct requests, where a registered Prefer
+      preference could also carry the signal (Appendix C.2).  An answer
+      would decide whether a later revision keeps the parameter at the
+      authorization and pushed authorization request endpoints.
 
 Acknowledgments
 
