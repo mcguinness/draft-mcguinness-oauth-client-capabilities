@@ -1569,7 +1569,10 @@ available.
 - What guidance should this document give an extension choosing between a
   per-request signal and registered configuration for behavior at the
   authorization endpoint? For example, an extension could bind a
-  response-signing algorithm to a registered redirect URI. The downgrade
+  response-signing algorithm to a registered redirect URI. Registration
+  fixes the algorithm bound to each URI, but the front-channel request still
+  selects which URI is used, so substituting a URI with an older binding
+  selects the older algorithm. The downgrade
   considerations in {{downgrade}} apply to a per-request signal: a signed or
   pushed request protects its own signal, but only server policy that
   requires one prevents substitution of an unprotected request.
