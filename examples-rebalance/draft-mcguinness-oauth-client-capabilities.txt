@@ -1395,15 +1395,18 @@ A.2.  Challenge at a Protected Resource
    DPoP: eyJ0eXAiOiJkcG9wK2p3dCIsImFsZyI6IkVTMjU2IiwiandrIjp7...
    OAuth-Client-Capabilities: txn-challenge
    Content-Type: application/json
+   Content-Length: 61
 
    {"amount": "250.00", "currency": "EUR", "payee": "acct-4471"}
 
             Figure 8: Signaling on a protected resource request
 
    The resource elects to return the challenge defined in Section 4.2 of
-   [TXN-CHALLENGE]:
+   [TXN-CHALLENGE].  The response could have differed without the field,
+   so it lists the field in Vary (Section 5.2):
 
    HTTP/1.1 401 Unauthorized
+   Vary: OAuth-Client-Capabilities
    WWW-Authenticate: DPoP error="transaction_authorization_required",
      algs="ES256",
      transaction_challenge="eyJhbGciOiJFUzI1NiIsInR5cCI6InR4bi1h..."

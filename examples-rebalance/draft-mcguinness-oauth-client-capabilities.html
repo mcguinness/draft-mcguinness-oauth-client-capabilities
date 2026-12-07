@@ -2794,6 +2794,7 @@ Authorization: DPoP Kz~8mXK1EalYznwH-LC-1fBAo.4Ljp~zsPE_NeO.gxU
 DPoP: eyJ0eXAiOiJkcG9wK2p3dCIsImFsZyI6IkVTMjU2IiwiandrIjp7...
 OAuth-Client-Capabilities: txn-challenge
 Content-Type: application/json
+Content-Length: 61
 
 {"amount": "250.00", "currency": "EUR", "payee": "acct-4471"}
 </pre>
@@ -2802,11 +2803,13 @@ Content-Type: application/json
 <a href="#name-signaling-on-a-protected-re" class="selfRef">Signaling on a protected resource request</a>
           </figcaption></figure>
 <p id="appendix-A.2-6">The resource elects to return the challenge defined in Section 4.2 of
-<span>[<a href="#TXN-CHALLENGE" class="cite xref">TXN-CHALLENGE</a>]</span>:<a href="#appendix-A.2-6" class="pilcrow">¶</a></p>
+<span>[<a href="#TXN-CHALLENGE" class="cite xref">TXN-CHALLENGE</a>]</span>. The response could have differed without the field, so it
+lists the field in <code>Vary</code> (<a href="#field" class="auto internal xref">Section 5.2</a>):<a href="#appendix-A.2-6" class="pilcrow">¶</a></p>
 <span id="name-challenge-in-response-to-a-"></span><figure id="figure-9">
           <div class="lang-http-message sourcecode" id="appendix-A.2-7.1">
 <pre>
 HTTP/1.1 401 Unauthorized
+Vary: OAuth-Client-Capabilities
 WWW-Authenticate: DPoP error="transaction_authorization_required",
   algs="ES256",
   transaction_challenge="eyJhbGciOiJFUzI1NiIsInR5cCI6InR4bi1h..."
