@@ -1036,7 +1036,7 @@ Reference:
 This specification registers no capability values. The
 `accept-deferred-response` and `txn-challenge` values below are illustrative,
 corresponding to behaviors described in {{existing-drafts}}. Line breaks in
-the form-encoded request bodies are for display only.
+form-encoded request bodies and in field values are for display only.
 
 ## Worked Adoption {#worked-adoption}
 
@@ -1103,6 +1103,70 @@ deferral: the authorization server completes it synchronously, or returns an
 error under the grant's rules (Section 5.3 of {{DTR}}). Omitting the value
 rules out deferral, not failure.
 
+## Challenge at a Protected Resource {#example-protected-resource}
+
+This example follows the transaction challenge behavior of {{TXN-CHALLENGE}},
+adopted as {{existing-drafts}} proposes. The challenge, and how the client
+completes it, are those {{TXN-CHALLENGE}} defines; this specification changes
+only how the client signals that it can process the challenge.
+
+The protected resource advertises the value in its metadata {{RFC9728}}
+({{discovery}}):
+
+~~~ json
+{
+  "resource": "https://api.example.com",
+  "authorization_servers": ["https://as.example.com"],
+  "client_capabilities_supported": ["txn-challenge"]
+}
+~~~
+{: title="Protected resource metadata excerpt"}
+
+A payment at this resource requires transaction-specific approval, whatever
+the request carries ({{selection}}). A client that can process the challenge,
+itself or by relaying it to a component that completes it ({{field}}), signals
+the value on its request:
+
+~~~ http-message
+POST /payments HTTP/1.1
+Host: api.example.com
+Authorization: DPoP Kz~8mXK1EalYznwH-LC-1fBAo.4Ljp~zsPE_NeO.gxU
+DPoP: eyJ0eXAiOiJkcG9wK2p3dCIsImFsZyI6IkVTMjU2IiwiandrIjp7...
+OAuth-Client-Capabilities: txn-challenge
+Content-Type: application/json
+Content-Length: 61
+
+{"amount": "250.00", "currency": "EUR", "payee": "acct-4471"}
+~~~
+{: title="Signaling on a protected resource request"}
+
+The resource elects to return the challenge defined in Section 4.2 of
+{{TXN-CHALLENGE}}. The response could have differed without the field, so it
+lists the field in `Vary` ({{field}}):
+
+~~~ http-message
+HTTP/1.1 401 Unauthorized
+Vary: OAuth-Client-Capabilities
+WWW-Authenticate: DPoP error="transaction_authorization_required",
+  algs="ES256",
+  transaction_challenge="eyJhbGciOiJFUzI1NiIsInR5cCI6InR4bi1h..."
+~~~
+{: title="Challenge in response to a request that signals the capability"}
+
+The resource could return the same challenge to a request without the field
+if it knew out of band that the client supports challenges (Section 4.1 of
+{{TXN-CHALLENGE}}), since that knowledge also puts the value in the effective
+set ({{precedence}}). With neither, it does not return the challenge. The
+payment still requires approval, so the resource refuses the request unless
+another path meets that requirement ({{selection}}). A missing value never
+lets the payment proceed without approval ({{cap-1}}).
+
+Signaling the value authorizes nothing ({{cap-2}}): the resource accepts the
+payment only with an access token bound to the challenged transaction
+(Section 6.2 of {{TXN-CHALLENGE}}). Nor does the resource rely on the signal
+being true ({{cap-3}}): a sender that signals the value without any way to
+complete the challenge only leaves the payment unapproved.
+
 ## Staged Rollout {#staged-rollout}
 
 A client identified by a published metadata document {{CIMD}} stages optional
@@ -1164,20 +1228,6 @@ Object is a JSON string, not an array ({{param}}):
 }
 ~~~
 {: title="Capability carried in Request Object claims"}
-
-## Protected Resource Metadata {#example-pr-metadata}
-
-A protected resource advertises the values it recognizes in its metadata
-{{RFC9728}} ({{discovery}}):
-
-~~~ json
-{
-  "resource": "https://api.example.com",
-  "authorization_servers": ["https://as.example.com"],
-  "client_capabilities_supported": ["txn-challenge"]
-}
-~~~
-{: title="Protected resource metadata excerpt"}
 
 ## Illustrative Registry Entry {#example-registration}
 
