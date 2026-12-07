@@ -105,8 +105,8 @@ signals capability values, short tokens drawn from a single registry
 - a `client_capabilities` client metadata field, which supplies a default when
   a request that can carry the parameter does not ({{metadata}}).
 
-The values a server may act on for a request form the request's effective
-capability set ({{precedence}}); a signal on the request replaces any default
+The values that apply to a request form its effective capability set
+({{precedence}}); a signal on the request replaces any default
 rather than adding to it. A server can advertise the values it recognizes
 ({{discovery}}) and is never obliged to act on one. Under the invariants in
 {{invariants}}, which every registered value has to meet, a signal that is
@@ -619,6 +619,14 @@ A request-level signal replaces the default rather than augmenting it, so that
 a less-capable instance can override a default for its own requests. To
 override it without signaling any capability, a client sends `none`
 ({{none-value}}).
+
+A server acts on a value from a carrier only where the specification defining
+the value makes it meaningful in that carrier and at that endpoint, as its
+registration records ({{iana-registry}}). Elsewhere, the server treats the
+value as one it does not recognize ({{syntax}}). Out-of-band knowledge applies
+as the extension that defines it states. This check follows the steps above,
+so a valid request-level signal that contains only such values still replaces
+the default.
 
 The following table summarizes the result of these steps for each form a
 request-level signal can take. {{param}}, {{field}}, and {{limits}} govern.

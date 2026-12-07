@@ -4,7 +4,10 @@ Parsing test vectors for draft-mcguinness-oauth-client-capabilities, kept here
 rather than in the draft for the -00 submission. Section names refer to the
 draft. Each row applies the rules of the specification to one input, and names
 the rule where it is not obvious. The values `a`, `b` and `c` are placeholders
-that the server recognizes; `x` and `B` are values it does not recognize.
+that the server recognizes; `x` and `B` are values it does not recognize. `t`
+is a value the server recognizes but whose registration lists only the
+endpoint or carrier its row names, so the server does not act on it in that
+row.
 `none` is never recognized and is removed from an effective set once presence
 is decided, so a set containing only `none` is shown as (empty).
 Signals are within the size limits in "Limits" unless a row says
@@ -22,6 +25,7 @@ form decoding.
 | `b c` | b, c | |
 | `c b b` | b, c | Order and duplicates are ignored |
 | `B` | B, not recognized | Values are case-sensitive |
+| `t` on a token request, where `t` is registered only for the authorization endpoint | t, not acted on | A valid signal replaces the default before applicability is checked, so a does not apply |
 | `none` | (empty) | Overrides the default for this request |
 | `none b` | b | `none` is not recognized; a sender must not mix it with other values |
 | `b,c` | (empty) | Invalid: a comma is not allowed |
@@ -112,6 +116,7 @@ When the server knows out of band that the client supports `a`:
 | (empty field value) | a | Treated as absent |
 | `b` | b | A valid field replaces out-of-band knowledge |
 | `x` | x, not recognized | A valid field replaces out-of-band knowledge |
+| `t`, where `t` is registered only for the request parameter | t, not acted on | A valid field replaces out-of-band knowledge before applicability is checked |
 | `none` | (empty) | A valid field replaces out-of-band knowledge |
 | `none, b` | b | A valid field replaces out-of-band knowledge; `none` is not recognized |
 | `none, "b"` | a | Invalid, so treated as absent |
