@@ -240,9 +240,17 @@ does not, and the existing static field is the right answer.
 
 - **Response encryption.** `id_token_encrypted_response_alg` and `_enc`, and
   `userinfo_encrypted_response_alg` and `_enc`; all registered client metadata
-  in the IANA OAuth Dynamic Client Registration Metadata registry. These are
-  algorithm and key properties of the client software, uniform across
-  instances. Static is correct.
+  in the IANA OAuth Dynamic Client Registration Metadata registry. Instances of
+  one client can differ here: they add support for an algorithm at different
+  times, as [OSKAN] shows for signatures, and can hold different decryption
+  keys. The registered values are still requirements: [OIDC-REG] Section 2
+  defines `id_token_encrypted_response_alg` as the algorithm "REQUIRED for
+  encrypting the ID Token issued to this Client", and a `client_capabilities`
+  signal does not override it. Static metadata stays correct until an
+  extension defines a per-instance encryption selector, which would have to
+  define algorithm selection, recipient-key selection, and precedence over
+  registration. A client requesting one advertised algorithm suits a
+  parameter that names it directly (the draft's Eligibility section).
 - **Logout.** `frontchannel_logout_uri`, `backchannel_logout_uri`,
   `frontchannel_logout_session_required`,
   `backchannel_logout_session_required`; also registered client metadata. These
@@ -256,13 +264,15 @@ does not, and the existing static field is the right answer.
   endpoint, so per-registration is correct here too.
 
 **The boundary case.** Variation matters when a single registered client has
-heterogeneous instances, which is precisely why a request-level signal
-overrides the default in the draft's section on determining the effective
-capability set. If a deployment must override a capability its published
-metadata declares, the request parameter exists for that. Whether any given
-tier 3 field crosses into tier 1 is a deployment question, not a specification
-question, and the draft's replacement semantics answer it without moving the
-field.
+heterogeneous instances, which is why a request-level signal overrides the
+default in the draft's section on determining the effective capability set.
+That replacement applies to capability values, including a default declared in
+`client_capabilities` metadata. It does not override other registered
+metadata, such as the encryption algorithms above. Moving a tier 3 field to
+per-instance selection takes an extension that defines the selector and its
+precedence over the registered value, as [OSKAN] does for ID Token signing,
+where `id_token_signing_alg` overrides the registered
+`id_token_signed_response_alg`. OSKAN's scope excludes encryption.
 
 ## CIMD: no capability values, but a carrier that needs care
 
@@ -570,3 +580,5 @@ wording, and the latter is an observation about another document.
 [TXN-CHALLENGE]: https://datatracker.ietf.org/doc/draft-rosomakho-oauth-txn-challenge
 [FIRST-PARTY-APPS]: https://datatracker.ietf.org/doc/draft-ietf-oauth-first-party-apps
 [RESOURCE-TOKEN-RESP]: https://datatracker.ietf.org/doc/draft-mcguinness-oauth-resource-token-resp
+[OSKAN]: https://dickhardt.github.io/oskan/main.html
+[OIDC-REG]: https://openid.net/specs/openid-connect-registration-1_0.html#ClientMetadata
