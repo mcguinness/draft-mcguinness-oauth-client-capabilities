@@ -19,7 +19,6 @@ capability is absent.
 <meta content="xml2rfc 3.35.0" name="generator">
 <meta content="OAuth" name="keyword">
 <meta content="Client Capabilities" name="keyword">
-<meta content="Extension Negotiation" name="keyword">
 <meta content="Capability Signaling" name="keyword">
 <meta content="draft-mcguinness-oauth-client-capabilities-latest" name="ietf.draft">
 <!-- Generator version information:
@@ -1334,8 +1333,8 @@ the client then polls for, and a protected resource implementing
 a transaction authorization challenge. Each extension changes what a client
 receives in response to an otherwise ordinary OAuth 2.0 <span>[<a href="#RFC6749" class="cite xref">RFC6749</a>]</span> request,
 and a client that cannot process the new response fails. Each therefore has its
-server use the new behavior only when it receives an indication that the client
-can process it, and defines its own signal for that (<a href="#existing-drafts" class="auto internal xref">Appendix B</a>).<a href="#section-1-1" class="pilcrow">¶</a></p>
+server use the new behavior only on receiving an indication that the client can
+process it, and defines its own signal for that (<a href="#existing-drafts" class="auto internal xref">Appendix B</a>).<a href="#section-1-1" class="pilcrow">¶</a></p>
 <p id="section-1-2">This document defines one vocabulary that such extensions can share, instead of
 each defining its own parameter or field, registrations, and metadata. A client
 signals capability values, short tokens drawn from a single registry
@@ -1364,13 +1363,13 @@ protocol no less secure.<a href="#section-1-4" class="pilcrow">¶</a></p>
         </h3>
 <p id="section-1.1-1">A user agent, not the client, sends an authorization request: the client
 constructs a URI, and the user agent sends the HTTP request with its own
-fields, so a field the client sets cannot cross that redirect. A protected
-resource request is made directly over HTTP, but its query and content belong
-to the resource's own application protocol, which a request parameter would
-have to share.<a href="#section-1.1-1" class="pilcrow">¶</a></p>
+fields, so the client cannot add a field to that request. A protected resource
+request is made directly over HTTP, but its query and content belong to the
+resource's own application protocol, which a request parameter would have to
+share.<a href="#section-1.1-1" class="pilcrow">¶</a></p>
 <p id="section-1.1-2">At the token endpoint, which the client calls directly, the parameter is still
 the carrier: OAuth endpoints are extended through registered request
-parameters, as <span>[<a href="#DTR" class="cite xref">DTR</a>]</span> does. The mappings in <a href="#existing-drafts" class="auto internal xref">Appendix B</a> use the
+parameters, as in <span>[<a href="#DTR" class="cite xref">DTR</a>]</span>. The mappings in <a href="#existing-drafts" class="auto internal xref">Appendix B</a> use the
 parameter only at the token endpoint. Whether any extension needs it at the
 authorization endpoint, to change the authorization response, is an open
 question.<a href="#section-1.1-2" class="pilcrow">¶</a></p>
@@ -1450,10 +1449,9 @@ to a parameter endpoint, or the HTTP field on a protected resource request
         <dd class="break"></dd>
 <dt id="section-2-2.15">Out-of-band knowledge:</dt>
         <dd style="margin-left: 1.5em" id="section-2-2.16">
-          <p id="section-2-2.16.1">Knowledge that a protected resource obtains, independently of the
-request-level signal and by means an extension defines, that whatever
-handles its response to a request can process a behavior. It need not
-identify the OAuth client.<a href="#section-2-2.16.1" class="pilcrow">¶</a></p>
+          <p id="section-2-2.16.1">A protected resource's knowledge, obtained independently of the request-level
+signal and by means an extension defines, that whatever handles its response
+to a request can process a behavior. It need not identify the OAuth client.<a href="#section-2-2.16.1" class="pilcrow">¶</a></p>
 </dd>
       <dd class="break"></dd>
 </dl>
@@ -1594,7 +1592,7 @@ validation, or other evidence required by the behavior it enables.<a href="#sect
           <tr>
             <td class="text-left" rowspan="1" colspan="1">Pushed authorization request</td>
             <td class="text-left" rowspan="1" colspan="1">
-              <code>client_capabilities</code> request parameter, validated when pushed (<a href="#signal-scope" class="auto internal xref">Section 5.5</a>)</td>
+              <code>client_capabilities</code> request parameter, validated when pushed and used for the authorization request that the <code>request_uri</code> represents (<a href="#signal-scope" class="auto internal xref">Section 5.5</a>)</td>
           </tr>
           <tr>
             <td class="text-left" rowspan="1" colspan="1">Protected resource request, including one to UserInfo</td>
@@ -1611,10 +1609,10 @@ validation, or other evidence required by the behavior it enables.<a href="#sect
 operation at a protected resource, including one that an authorization server
 hosts, such as UserInfo. A request to an authorization server endpoint at which
 a client or another party performs an OAuth operation, such as obtaining,
-inspecting, or revoking a grant or token, or managing a registration, is in
-the last row unless that endpoint is a parameter endpoint, even if its own
-specification calls it a protected resource, as <span><a href="https://rfc-editor.org/rfc/rfc7592#section-2" class="relref">Section 2</a> of [<a href="#RFC7592" class="cite xref">RFC7592</a>]</span> does
-for client configuration.<a href="#section-5-3" class="pilcrow">¶</a></p>
+inspecting, or revoking a grant or token, or managing a registration, is in the
+last row unless that endpoint is a parameter endpoint. This holds even if the
+endpoint's specification calls it a protected resource, as
+<span><a href="https://rfc-editor.org/rfc/rfc7592#section-2" class="relref">Section 2</a> of [<a href="#RFC7592" class="cite xref">RFC7592</a>]</span> does for client configuration.<a href="#section-5-3" class="pilcrow">¶</a></p>
 <div id="param">
 <section id="section-5.1">
         <h3 id="name-request-parameter">
@@ -1650,9 +1648,9 @@ authorization and token endpoints, and <span><a href="https://rfc-editor.org/rfc
 validate a pushed request as it would an authorization request. No
 negotiation handshake is defined.<a href="#section-5.1.1-2" class="pilcrow">¶</a></p>
 <p id="section-5.1.1-3">The parameter <span class="bcp14">MUST NOT</span> be sent with an empty value. A client that wants an
-empty effective set omits the parameter. A pushed authorization request keeps
-a long list out of the authorization request URI and off the user agent
-(<a href="#privacy-considerations" class="auto internal xref">Section 10</a>).<a href="#section-5.1.1-3" class="pilcrow">¶</a></p>
+empty effective set omits the parameter.<a href="#section-5.1.1-3" class="pilcrow">¶</a></p>
+<p id="section-5.1.1-4">A pushed authorization request keeps a long list out of the authorization
+request URI and off the user agent (<a href="#privacy-considerations" class="auto internal xref">Section 10</a>).<a href="#section-5.1.1-4" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="param-source">
@@ -1740,8 +1738,8 @@ copy inside a Request Object and another outside it are not, because
           </h4>
 <p id="section-5.1.4-1">The <code>capability-list</code> production (<a href="#values" class="auto internal xref">Section 3</a>) is applied to the value after
 <code>application/x-www-form-urlencoded</code> decoding; inside a Request Object, the
-value is a JSON string containing a <code>capability-list</code>. The value then has one
-of three outcomes:<a href="#section-5.1.4-1" class="pilcrow">¶</a></p>
+value is a JSON string containing a <code>capability-list</code>. The value then falls
+into one of three cases:<a href="#section-5.1.4-1" class="pilcrow">¶</a></p>
 <ul class="normal">
 <li class="normal" id="section-5.1.4-2.1">
               <p id="section-5.1.4-2.1.1">Empty: the value is treated as omitted, as <span>[<a href="#RFC6749" class="cite xref">RFC6749</a>]</span> requires, once
@@ -1805,15 +1803,15 @@ request that omits the field.<a href="#section-5.2-6" class="pilcrow">¶</a></p>
 <p id="section-5.2-7">A protected resource that advertises <code>client_capabilities_supported</code>
 (<a href="#discovery" class="auto internal xref">Section 7</a>) <span class="bcp14">MUST</span> allow the <code>OAuth-Client-Capabilities</code> field in any CORS
 preflight that it would allow if the preflight did not name the field. This
-never requires it to allow an origin, method, or other header that it would
-not otherwise allow.
-A browser-based client <span class="bcp14">SHOULD NOT</span> send the field on a cross-origin request
+never requires it to allow an origin, method, or other header that it would not
+otherwise allow.<a href="#section-5.2-7" class="pilcrow">¶</a></p>
+<p id="section-5.2-8">A browser-based client <span class="bcp14">SHOULD NOT</span> send the field on a cross-origin request
 unless it knows that the protected resource allows the field, for example
-because the resource advertises <code>client_capabilities_supported</code>.<a href="#section-5.2-7" class="pilcrow">¶</a></p>
-<p id="section-5.2-8">These rules exist because the field is not a CORS-safelisted request header
+because the resource advertises <code>client_capabilities_supported</code>.<a href="#section-5.2-8" class="pilcrow">¶</a></p>
+<p id="section-5.2-9">These rules exist because the field is not a CORS-safelisted request header
 <span>[<a href="#FETCH" class="cite xref">FETCH</a>]</span>: a browser sends a cross-origin request that carries it only after a
 preflight that allows the field, and a <code>*</code> in <code>Access-Control-Allow-Headers</code>
-covers it only when the request's credentials mode is not <code>include</code>.<a href="#section-5.2-8" class="pilcrow">¶</a></p>
+covers it only when the request's credentials mode is not <code>include</code>.<a href="#section-5.2-9" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="precedence">
@@ -1836,7 +1834,7 @@ establishes for the request.<a href="#section-5.3-2.2.1" class="pilcrow">¶</a><
         </ul>
 <p id="section-5.3-3">A signal that is absent, empty, invalid (<a href="#param" class="auto internal xref">Section 5.1</a>, <a href="#field" class="auto internal xref">Section 5.2</a>), or over a limit
 (<a href="#limits" class="auto internal xref">Section 5.4</a>) contributes no values, so the effective set is then empty apart
-from any out-of-band values. Nothing else contributes values.<a href="#section-5.3-3" class="pilcrow">¶</a></p>
+from any out-of-band values. No other source contributes values.<a href="#section-5.3-3" class="pilcrow">¶</a></p>
 <p id="section-5.3-4">A server acts on a value from a carrier only where the specification defining
 the value makes it meaningful in that carrier and at that endpoint, as its
 registration records (<a href="#iana-registry" class="auto internal xref">Section 11.1</a>). For an unregistered value, the
@@ -1884,9 +1882,9 @@ surrounding message:<a href="#section-5.4-2" class="pilcrow">¶</a></p>
             </tr>
           </tbody>
         </table>
-<p id="section-5.4-4">Decoding never lengthens a value, so a recipient that measures decoded octets
-admits at least every signal that this floor requires it to admit; it still
-applies a finite limit to the encoded length.<a href="#section-5.4-4" class="pilcrow">¶</a></p>
+<p id="section-5.4-4">Measuring decoded octets preserves the 4096-octet floor because decoding does
+not increase the length. The recipient still applies a finite limit to the
+encoded length.<a href="#section-5.4-4" class="pilcrow">¶</a></p>
 <p id="section-5.4-5">A server <span class="bcp14">MUST</span> either treat a signal that exceeds a limit as invalid, so it
 contributes no values (<a href="#param" class="auto internal xref">Section 5.1</a>, <a href="#field" class="auto internal xref">Section 5.2</a>), or reject the request that
 carries the signal, using an error response appropriate to the endpoint or
@@ -1899,9 +1897,9 @@ application-specific response from a protected resource.<a href="#section-5.4-5"
         <h3 id="name-scope-of-a-signal">
 <a href="#section-5.5" class="section-number selfRef">5.5. </a><a href="#name-scope-of-a-signal" class="section-name selfRef">Scope of a Signal</a>
         </h3>
-<p id="section-5.5-1">A request-level signal applies only to that request, not to later requests in
-the grant. A server <span class="bcp14">MUST NOT</span> promote a request-level capability set to durable
-client metadata or to out-of-band knowledge.<a href="#section-5.5-1" class="pilcrow">¶</a></p>
+<p id="section-5.5-1">A request-level signal applies only to its own request, not to later requests
+in the grant. A server <span class="bcp14">MUST NOT</span> promote the values of a request-level signal to
+durable client metadata or to out-of-band knowledge.<a href="#section-5.5-1" class="pilcrow">¶</a></p>
 <p id="section-5.5-2">A pushed authorization request has no effective set of its own. The
 authorization server validates its <code>client_capabilities</code> value under
 <a href="#param" class="auto internal xref">Section 5.1</a> and <a href="#limits" class="auto internal xref">Section 5.4</a> when it receives the pushed request, so a repeated
@@ -1926,8 +1924,8 @@ its own, such as Section 5.2 of <span>[<a href="#DTR" class="cite xref">DTR</a>]
 earlier request elicited, such as a poll of an issued deferral code; that
 request follows the rules for the behavior it continues. Each follow-on
 request, such as a poll or a retry after a challenge, has its own effective
-set, and the extension states whether the follow-on request has to carry the
-value (<a href="#extension-contents" class="auto internal xref">Section 8.2</a>).<a href="#section-5.5-5" class="pilcrow">¶</a></p>
+set, and the extension states whether the follow-on request has to carry that
+behavior's value (<a href="#extension-contents" class="auto internal xref">Section 8.2</a>).<a href="#section-5.5-5" class="pilcrow">¶</a></p>
 </section>
 </div>
 </section>
@@ -1938,15 +1936,15 @@ value (<a href="#extension-contents" class="auto internal xref">Section 8.2</a>)
 <a href="#section-6" class="section-number selfRef">6. </a><a href="#name-server-behavior" class="section-name selfRef">Server Behavior</a>
       </h2>
 <p id="section-6-1">A server <span class="bcp14">MUST</span> determine the assurance a request requires without reference to
-the capability set. It <span class="bcp14">MAY</span> use the set to choose among paths that meet that
-requirement. If no such path is available, it <span class="bcp14">MUST</span> refuse the request. For
-example, a protected resource that needs more assurance for a request might
-return a transaction authorization challenge, request step-up authentication,
-or refuse; the effective capability set can help it choose a path the client
-asserts it can complete. Without the requirement to determine assurance first,
-removing a value could steer the server to a weaker path, reintroducing the
-downgrade CAP-1 prevents. <a href="#eligibility" class="auto internal xref">Section 8.1</a> states when such a choice justifies
-a capability value.<a href="#section-6-1" class="pilcrow">¶</a></p>
+the effective capability set. It <span class="bcp14">MAY</span> use the set to choose among paths that
+meet that requirement. If no such path is available, it <span class="bcp14">MUST</span> refuse the
+request. For example, a protected resource that needs more assurance for a
+request might return a transaction authorization challenge, request step-up
+authentication, or refuse; the effective capability set can help it choose a
+path the client asserts it can complete. If the set could change the required
+assurance, removing a value could steer the server to a weaker path,
+reintroducing the downgrade CAP-1 prevents. <a href="#eligibility" class="auto internal xref">Section 8.1</a> states when such a
+choice justifies a capability value.<a href="#section-6-1" class="pilcrow">¶</a></p>
 <p id="section-6-2">A server can also decline to exercise a capability that it recognizes,
 advertises (<a href="#discovery" class="auto internal xref">Section 7</a>), or receives. Neither signaling a capability nor
 advertising it entitles a client to the corresponding behavior, and a client
@@ -1982,10 +1980,10 @@ UserInfo, is covered only by protected resource metadata of its own.<a href="#se
 conform to the <code>capability</code> production, the value of this member is invalid
 and <span class="bcp14">MUST</span> be ignored in its entirety.<a href="#section-7-3" class="pilcrow">¶</a></p>
 <p id="section-7-4">A client that has a server's <code>client_capabilities_supported</code> <span class="bcp14">SHOULD</span> include in
-a request-level signal to that server only values that appear in it. A client
-that does not have the list <span class="bcp14">MAY</span> signal values without retrieving it first,
-except as <a href="#field" class="auto internal xref">Section 5.2</a> limits for browser-based clients; a server that does not
-recognize a value ignores it.<a href="#section-7-4" class="pilcrow">¶</a></p>
+a request-level signal to that server only values that appear in the list. A
+client that does not have the list <span class="bcp14">MAY</span> signal values without retrieving it
+first, except as <a href="#field" class="auto internal xref">Section 5.2</a> limits for browser-based clients; a server that does
+not recognize a value ignores it.<a href="#section-7-4" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="extension-guidance">
@@ -2001,8 +1999,8 @@ define a dedicated request parameter or HTTP field.<a href="#section-8-1" class=
         <h3 id="name-eligibility">
 <a href="#section-8.1" class="section-number selfRef">8.1. </a><a href="#name-eligibility" class="section-name selfRef">Eligibility</a>
         </h3>
-<p id="section-8.1-1">A value meets the admission criterion for the registry if it meets all three
-invariants in <a href="#invariants" class="auto internal xref">Section 4</a> and is justified on either of two grounds:<a href="#section-8.1-1" class="pilcrow">¶</a></p>
+<p id="section-8.1-1">A value meets the admission criterion for the registry if it satisfies all
+three invariants in <a href="#invariants" class="auto internal xref">Section 4</a> and is justified on either of two grounds:<a href="#section-8.1-1" class="pilcrow">¶</a></p>
 <span class="break"></span><dl class="dlParallel" id="section-8.1-2">
           <dt id="section-8.1-2.1">Safety:</dt>
           <dd style="margin-left: 1.5em" id="section-8.1-2.2">
@@ -2043,9 +2041,9 @@ parameters and token response members.<a href="#section-8.1-5.4.1" class="pilcro
           <dd class="break"></dd>
 <dt id="section-8.1-5.5">Is the client selecting a particular option?</dt>
           <dd style="margin-left: 1.5em" id="section-8.1-5.6">
-            <p id="section-8.1-5.6.1">A parameter that names the requested option directly, such as a JWS <code>alg</code>
-identifier, fits better; a capability set leaves the choice among advertised
-client behaviors to the server.<a href="#section-8.1-5.6.1" class="pilcrow">¶</a></p>
+            <p id="section-8.1-5.6.1">A parameter that names the requested option directly, as a JWS <code>alg</code>
+identifier does, fits better; a capability set leaves the choice among
+advertised client behaviors to the server.<a href="#section-8.1-5.6.1" class="pilcrow">¶</a></p>
 </dd>
         <dd class="break"></dd>
 </dl>
@@ -2071,13 +2069,13 @@ established, since no signal withdraws it.<a href="#section-8.2-2.2.1" class="pi
           <dd class="break"></dd>
 <dt id="section-8.2-2.3">Other values and existing signals:</dt>
           <dd style="margin-left: 1.5em" id="section-8.2-2.4">
-            <p id="section-8.2-2.4.1">Whether the value takes effect only with another value in the same
-effective set, and what a server does when the set contains values whose
-behaviors combine in one response or exclude each other. If the extension
-already defines its own signal for the behavior, how the two coexist: which
-advertisement shows that a server recognizes which signal, and what a server
-that recognizes both does with a request whose signals disagree. This
-specification does not decide that precedence.<a href="#section-8.2-2.4.1" class="pilcrow">¶</a></p>
+            <p id="section-8.2-2.4.1">Whether the value takes effect only with another value in the same effective
+set, and what a server does when the set contains values whose behaviors
+combine in one response or exclude each other. If the extension already
+defines its own signal for the behavior, how the two coexist: how a server
+advertises which signal it recognizes, and what a server that recognizes both
+does with a request whose signals disagree. This specification does not
+decide that precedence.<a href="#section-8.2-2.4.1" class="pilcrow">¶</a></p>
 </dd>
           <dd class="break"></dd>
 <dt id="section-8.2-2.5">Fallback:</dt>
@@ -2085,14 +2083,13 @@ specification does not decide that precedence.<a href="#section-8.2-2.4.1" class
             <p id="section-8.2-2.6.1">Because capability signals may be removed by an adversary, an extension <span class="bcp14">MUST</span>
 define a safe absent-signal fallback. An extension that cannot describe a
 fallback at least as conservative as the pre-extension behavior has not
-satisfied CAP-1, whatever the value is named. The registration records the
-fallback (<a href="#iana-registry" class="auto internal xref">Section 11.1</a>).<a href="#section-8.2-2.6.1" class="pilcrow">¶</a></p>
+satisfied CAP-1. The registration records the fallback (<a href="#iana-registry" class="auto internal xref">Section 11.1</a>).<a href="#section-8.2-2.6.1" class="pilcrow">¶</a></p>
 <p id="section-8.2-2.6.2">If the enabled behavior is how a server obtains something it requires, the
 fallback is another path that meets the requirement (<a href="#server-behavior" class="auto internal xref">Section 6</a>), or
-refusal when none is available, and never proceeding without it. An
-extension can specify refusal as its own fallback. A server can still take
-another path that meets the requirement, unless the extension requires
-refusal for that request.<a href="#section-8.2-2.6.2" class="pilcrow">¶</a></p>
+refusal when none is available, and never proceeding without it. An extension
+can specify refusal as its own fallback. A server can still take another path
+that meets the requirement unless the extension requires the server to refuse
+the current request.<a href="#section-8.2-2.6.2" class="pilcrow">¶</a></p>
 </dd>
           <dd class="break"></dd>
 <dt id="section-8.2-2.7">Cost of false assertions:</dt>
@@ -2186,10 +2183,10 @@ extension's safe fallback (<a href="#extension-contents" class="auto internal xr
 security.<a href="#section-9.2-1" class="pilcrow">¶</a></p>
 <p id="section-9.2-2">A signed Request Object or a pushed authorization request protects a
 front-channel signal only where the authorization server enforces its use,
-since otherwise an attacker can substitute an unprotected request:
-<code>require_signed_request_object</code> (<span><a href="https://rfc-editor.org/rfc/rfc9101#section-10.5" class="relref">Section 10.5</a> of [<a href="#RFC9101" class="cite xref">RFC9101</a>]</span>) for Request
-Objects, and <code>require_pushed_authorization_requests</code>
-(<span><a href="https://rfc-editor.org/rfc/rfc9126#section-5" class="relref">Section 5</a> of [<a href="#RFC9126" class="cite xref">RFC9126</a>]</span>) or equivalent policy for pushed requests.<a href="#section-9.2-2" class="pilcrow">¶</a></p>
+through <code>require_signed_request_object</code> (<span><a href="https://rfc-editor.org/rfc/rfc9101#section-10.5" class="relref">Section 10.5</a> of [<a href="#RFC9101" class="cite xref">RFC9101</a>]</span>) for
+Request Objects and <code>require_pushed_authorization_requests</code>
+(<span><a href="https://rfc-editor.org/rfc/rfc9126#section-5" class="relref">Section 5</a> of [<a href="#RFC9126" class="cite xref">RFC9126</a>]</span>) or equivalent policy for pushed requests; otherwise
+an attacker can substitute an unprotected request.<a href="#section-9.2-2" class="pilcrow">¶</a></p>
 <p id="section-9.2-3">A security check that CAP-1 bars a capability from enabling belongs in policy
 or an authenticated negotiation mechanism.<a href="#section-9.2-3" class="pilcrow">¶</a></p>
 </section>
@@ -2834,9 +2831,9 @@ returns an error.<a href="#appendix-A.3-2.8.1" class="pilcrow">¶</a></p>
 <a href="#appendix-B" class="section-number selfRef">Appendix B. </a><a href="#name-applying-this-specification" class="section-name selfRef">Applying This Specification to Existing Drafts</a>
       </h2>
 <p id="appendix-B-1">This appendix is informative. It summarizes how the two extensions that
-motivated this work could use the mechanism. Both mappings are proposals:
-adopting one is for each extension's authors, who also specify how the
-existing and new signals coexist (<a href="#extension-contents" class="auto internal xref">Section 8.2</a>).<a href="#appendix-B-1" class="pilcrow">¶</a></p>
+motivated this work could use the mechanism. The mappings are proposals:
+adopting one is for each extension's authors, who also specify how the existing
+and new signals coexist (<a href="#extension-contents" class="auto internal xref">Section 8.2</a>).<a href="#appendix-B-1" class="pilcrow">¶</a></p>
 <span id="name-proposed-mappings"></span><table class="center" id="table-4">
         <caption>
 <a href="#table-4" class="selfRef">Table 4</a>:
@@ -2889,8 +2886,8 @@ existing and new signals coexist (<a href="#extension-contents" class="auto inte
       </table>
 <p id="appendix-B-3">Two caveats affect the <span>[<a href="#DTR" class="cite xref">DTR</a>]</span> mapping. The <code>deferred_token_response_supported</code>
 metadata of <span>[<a href="#DTR" class="cite xref">DTR</a>]</span> would be subsumed by <code>client_capabilities_supported</code>
-containing <code>accept-deferred-response</code>, although that Boolean alone does not
-show that a server recognizes the value (<a href="#discovery" class="auto internal xref">Section 7</a>). And the mapping
+containing <code>accept-deferred-response</code>, although the <span>[<a href="#DTR" class="cite xref">DTR</a>]</span> metadata alone does
+not show that a server recognizes the value (<a href="#discovery" class="auto internal xref">Section 7</a>). And the mapping
 assumes a client that opts in at the token endpoint without sending the
 pre-token hint of Section 5.2 of <span>[<a href="#DTR" class="cite xref">DTR</a>]</span>; how an adopting extension handles
 clients that send that hint is a separate coexistence decision
