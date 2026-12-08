@@ -468,9 +468,9 @@ surrounding message:
 | HTTP field | The combined field value, including separators and parameters |
 {: title="Octets counted toward a limit"}
 
-Decoding never lengthens a value, so a recipient that measures decoded octets
-admits at least every signal that this floor requires it to admit; it still
-applies a finite limit to the encoded length.
+Measuring decoded octets preserves the 4096-octet floor because decoding does
+not increase the length. The recipient still applies a finite limit to the
+encoded length.
 
 A server MUST either treat a signal that exceeds a limit as invalid, so it
 contributes no values ({{param}}, {{field}}), or reject the request that
