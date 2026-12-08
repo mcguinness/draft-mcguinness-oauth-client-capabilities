@@ -1063,7 +1063,7 @@ Table of Contents
 
 12.1.  Normative References
 
-   [FETCH]    "Fetch Living Standard", n.d.,
+   [FETCH]    WHATWG, "Fetch Living Standard",
               <https://fetch.spec.whatwg.org/>.
 
    [RFC2119]  Bradner, S., "Key words for use in RFCs to Indicate
