@@ -103,10 +103,10 @@ protocol no less secure.
 
 A user agent, not the client, sends an authorization request: the client
 constructs a URI, and the user agent sends the HTTP request with its own
-fields, so a field the client sets cannot cross that redirect. A protected
-resource request is made directly over HTTP, but its query and content belong
-to the resource's own application protocol, which a request parameter would
-have to share.
+fields, so the client cannot add a field to that request. A protected resource
+request is made directly over HTTP, but its query and content belong to the
+resource's own application protocol, which a request parameter would have to
+share.
 
 At the token endpoint, which the client calls directly, the parameter is still
 the carrier: OAuth endpoints are extended through registered request
