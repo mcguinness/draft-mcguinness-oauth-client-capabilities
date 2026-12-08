@@ -300,28 +300,27 @@ The kind of request decides which carrier conveys its request-level signal:
 | Authorization or token request, or a request to another endpoint where the server implements an extension that defines the parameter | `client_capabilities` request parameter ({{param}}) |
 | Pushed authorization request | `client_capabilities` request parameter, validated when pushed; it is the signal of the authorization request that the `request_uri` represents ({{signal-scope}}) |
 | Protected resource request, including one to UserInfo | `OAuth-Client-Capabilities` field ({{field}}) |
-| Other authorization server request, such as introspection, revocation, registration, or client configuration, even when authorized with an access token | None: such a request has no effective set |
+| Other authorization server request, such as introspection {{RFC7662}}, revocation {{RFC7009}}, registration {{RFC7591}}, or client configuration {{RFC7592}}, even when authorized with an access token | None: such a request has no effective set |
 {: title="Carrier by kind of request"}
 
-At a protected resource, out-of-band knowledge that an extension defines also
-contributes to the effective set ({{precedence}}).
+A request to the device authorization endpoint {{RFC8628}} is in the last row
+unless the server implements an extension that defines the parameter there.
 
 A protected resource request is one with which a client accesses protected
 data or invokes a protected operation at a protected resource, including a
-resource that an authorization server hosts, such as UserInfo.
+resource that an authorization server hosts: a request to UserInfo carries the
+field.
 
-A request to
-an authorization server endpoint at which a client or another party performs
-an OAuth operation, such as obtaining, inspecting, or revoking a grant or
-token, or managing a registration, is in the last row unless it is a request
-to a parameter endpoint. Examples are requests to the introspection
-{{RFC7662}}, revocation {{RFC7009}}, client registration {{RFC7591}}, and
-client configuration {{RFC7592}} endpoints, and to the device authorization
-endpoint {{RFC8628}} at a server that implements no extension defining the
-parameter there. Such a request is in the last row even when it is
-authorized with an access token, and even if the endpoint's own
-specification calls it a protected resource, as {{Section 2 of RFC7592}}
-does for client configuration.
+A request to an authorization server endpoint at which a client or another
+party performs an OAuth operation, such as obtaining, inspecting, or revoking a
+grant or token, or managing a registration, is in the last row unless it is a
+request to a parameter endpoint. It stays there even when authorized with an
+access token, and even if the endpoint's own specification calls it a
+protected resource: a request to the client configuration endpoint, which
+{{Section 2 of RFC7592}} calls one, has no effective set.
+
+At a protected resource, out-of-band knowledge that an extension defines also
+contributes to the effective set ({{precedence}}).
 
 ## Request Parameter {#param}
 
