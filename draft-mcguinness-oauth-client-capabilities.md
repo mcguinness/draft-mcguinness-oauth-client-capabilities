@@ -517,15 +517,15 @@ behavior's value ({{extension-contents}}).
 # Server Behavior {#server-behavior}
 
 A server MUST determine the assurance a request requires without reference to
-the capability set. It MAY use the set to choose among paths that meet that
-requirement. If no such path is available, it MUST refuse the request. For
-example, a protected resource that needs more assurance for a request might
-return a transaction authorization challenge, request step-up authentication,
-or refuse; the effective capability set can help it choose a path the client
-asserts it can complete. If the set could change the required assurance,
-removing a value could steer the server to a weaker path, reintroducing the
-downgrade CAP-1 prevents. {{eligibility}} states when such a choice justifies a
-capability value.
+the effective capability set. It MAY use the set to choose among paths that
+meet that requirement. If no such path is available, it MUST refuse the
+request. For example, a protected resource that needs more assurance for a
+request might return a transaction authorization challenge, request step-up
+authentication, or refuse; the effective capability set can help it choose a
+path the client asserts it can complete. If the set could change the required
+assurance, removing a value could steer the server to a weaker path,
+reintroducing the downgrade CAP-1 prevents. {{eligibility}} states when such a
+choice justifies a capability value.
 
 A server can also decline to exercise a capability that it recognizes,
 advertises ({{discovery}}), or receives. Neither signaling a capability nor
