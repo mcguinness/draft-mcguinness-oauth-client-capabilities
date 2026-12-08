@@ -335,7 +335,21 @@ The parameter is defined for use at the authorization endpoint and token
 endpoint. A pushed authorization request can carry this parameter as specified
 by {{RFC9126}}. The parameter MAY appear inside a Request Object {{RFC9101}}.
 An extension MAY define its use at another endpoint that accepts OAuth request
-parameters, subject to the condition below on unrecognized parameters.
+parameters. It MUST NOT do so unless that endpoint's specification also
+requires unrecognized request parameters to be ignored, as
+{{Section 3.1 of RFC8628}} does at the device authorization endpoint.
+
+A client MAY send `client_capabilities` at the authorization, pushed
+authorization request, or token endpoint of any authorization server, without
+prior knowledge of whether the server implements this specification or
+recognizes the values. Sections 3.1 and 3.2 of {{RFC6749}} require an
+authorization server to ignore unrecognized request parameters at the
+authorization and token endpoints, and {{Section 2.1 of RFC9126}} has it
+validate a pushed request as it would an authorization request. No
+negotiation handshake is defined.
+
+The parameter MUST NOT be sent with an empty value. A client that wants an
+empty effective set omits the parameter.
 
 ~~~ http-message
 POST /token HTTP/1.1
@@ -349,23 +363,6 @@ grant_type=refresh_token&refresh_token=tGzv3JOkF0XG5Qx2TlKWIA
 ~~~
 {: title="A capability signaled on a token request"}
 
-A client MAY send `client_capabilities` at the authorization, pushed
-authorization request, or token endpoint of any authorization server, without
-prior knowledge of whether the server implements this specification or
-recognizes the values. Sections 3.1 and 3.2 of {{RFC6749}} require an
-authorization server to ignore unrecognized request parameters at the
-authorization and token endpoints, and {{Section 2.1 of RFC9126}} has it
-validate a pushed request as it would an authorization request. No
-negotiation handshake is defined.
-
-An extension MUST NOT define the parameter at another endpoint unless that
-endpoint's specification also requires unrecognized request parameters to be
-ignored, as {{Section 3.1 of RFC8628}} does at the device authorization
-endpoint.
-
-The parameter MUST NOT be sent with an empty value. A client that wants an
-empty effective set omits the parameter.
-
 Where the parameter would otherwise be carried in the query component of an
 authorization request URI, a pushed authorization request {{RFC9126}} bounds
 URI growth and keeps the list off the user agent; passing a Request Object
@@ -374,9 +371,8 @@ covers a client that considers its capability set sensitive.
 
 ### Selecting the Copy That Applies {#param-source}
 
-The parameter is not repeatable: a client sends its list as one space-delimited
-value. A request's parameters are those in the location its endpoint uses for
-the request method:
+A request's parameters are those in the location its endpoint uses for the
+request method:
 
 - the query component of a GET request to the authorization endpoint; and
 - the form-encoded content of a POST request to the authorization endpoint
@@ -384,67 +380,80 @@ the request method:
   ({{Section 2.1 of RFC9126}}), or the token endpoint (for example,
   {{Section 4.1.3 of RFC6749}}).
 
+A copy outside that location, such as in the query component of a POST
+request, is not a parameter of the request: it is neither used nor counted.
 An extension that defines the parameter at another endpoint states the
-location there. A copy outside the location its endpoint uses, such as in
-the query component of a POST request, is not a parameter of the request: it
-is neither used nor counted.
+location there.
 
-When an authorization request uses a Request Object, the authorization server
-uses only the parameters inside it ({{Section 6.3 of RFC9101}}). A
-`client_capabilities` value outside the Request Object is not used, and if the
-Request Object contains no such value, the parameter is absent for the purposes
-of {{precedence}}. An authorization request that uses a `request_uri` from a
-pushed authorization request is built as defined in {{RFC9101}}
-({{Section 4 of RFC9126}}), so the same holds for the parameters that were
-pushed: a `client_capabilities` value sent alongside the `request_uri` is not
-used.
+An authorization request that uses a Request Object, or a `request_uri` from a
+pushed authorization request, selects its value as follows:
 
-An authorization server that assembles an OpenID Connect request from a
-Request Object and the outside parameters, as Section 6.3.3 of {{OIDC}}
-describes, instead uses an outside value when the Request Object has no
-`client_capabilities` member. For that assembly, a member whose value is the
-empty string is present: it is selected over an outside value and then treated
-as omitted, so the effective set is empty. The assembly rule does not reach a
-`request_uri` from a pushed authorization request. A client that needs its
-signal protected therefore puts the value inside the Request Object or pushed
-request. Under this assembly, a Request Object cannot protect an empty
-effective set: a client sends no empty value, and a Request Object without the
-member leaves an outside value eligible. A client that needs an empty set protected
-sends a pushed authorization request instead, or a Request Object to an
-authorization server that uses only the parameters inside it
-({{Section 6.3 of RFC9101}}).
+Request Object:
+: The authorization server uses only the parameters inside the Request Object
+  ({{Section 6.3 of RFC9101}}). A `client_capabilities` value outside it is
+  not used, and if the Request Object contains no such value, the parameter is
+  absent for the purposes of {{precedence}}.
+
+Pushed authorization request:
+: The authorization request is built as defined in {{RFC9101}}
+  ({{Section 4 of RFC9126}}), so the same holds for the parameters that were
+  pushed: a `client_capabilities` value sent alongside the `request_uri` is
+  not used. The OpenID Connect assembly rule below does not reach a
+  `request_uri` from a pushed authorization request.
+
+OpenID Connect assembly:
+: An authorization server that assembles an OpenID Connect request from a
+  Request Object and the outside parameters, as Section 6.3.3 of {{OIDC}}
+  describes, instead uses an outside value when the Request Object has no
+  `client_capabilities` member. For that assembly, a member whose value is the
+  empty string is present: it is selected over an outside value and then
+  treated as omitted, so the effective set is empty.
+
+A client that needs its signal protected therefore puts the value inside the
+Request Object or pushed request. Under OpenID Connect assembly, a Request
+Object cannot protect an empty effective set: a client sends no empty value,
+and a Request Object without the member leaves an outside value eligible. A
+client that needs an empty set protected sends a pushed authorization request
+instead, or a Request Object to an authorization server that uses only the
+parameters inside it ({{Section 6.3 of RFC9101}}).
 
 ### Repetition {#param-repetition}
 
-An authorization server counts occurrences among the parameters it processes,
-after the Request Object, pushed request, and assembly rules above select
-them, and before discarding empty values. If `client_capabilities` occurs more
-than once among them, the request is malformed, as Sections 3.1 and 3.2 of
-{{RFC6749}} provide for that specification's own parameters, and the
-authorization server MUST reject it with the `invalid_request` error code
-(Sections 4.1.2.1 and 5.2 of {{RFC6749}}). A copy inside a Request Object and
-another outside it are not a repetition, because the selection rules decide
-which is used.
+The parameter is not repeatable: a client sends its list as one space-delimited
+value. An authorization server counts occurrences among the parameters it
+processes, after the rules in {{param-source}} select them, and before
+discarding empty values. If `client_capabilities` occurs more than once among
+them, the request is malformed, as Sections 3.1 and 3.2 of {{RFC6749}} provide
+for that specification's own parameters, and the authorization server MUST
+reject it with the `invalid_request` error code (Sections 4.1.2.1 and 5.2 of
+{{RFC6749}}). Rejecting a repetition keeps a server that would use the first
+copy and one that would use the last from deriving opposite sets from one
+request. This differs from an invalid value, which is not rejected.
 
-Rejecting a repetition keeps a server that would use the first copy and one
-that would use the last from deriving opposite sets from one request. This
-differs from an invalid value, which is not rejected.
+For example, `client_capabilities=&client_capabilities=b` is a repetition,
+although an empty copy alone would be treated as omitted. A copy inside a
+Request Object and another outside it are not a repetition, because the rules
+in {{param-source}} decide which is used.
 
 ### Interpreting the Value {#param-value}
 
 The `capability-list` production ({{syntax}}) is applied to the parameter's
-value after `application/x-www-form-urlencoded` decoding. An empty value is
-treated as omitted, as required by {{RFC6749}}, except that it still counts as
-an occurrence when checking for repetition. A non-empty value that does not
-match this production, including a value with leading, trailing, or repeated
-spaces, is invalid. A recipient MUST treat an invalid value as contributing
-no values and MUST NOT reject the request solely because the value is invalid,
-except as permitted by {{limits}}.
+value after `application/x-www-form-urlencoded` decoding. Inside a Request
+Object, the value is a JSON string containing a `capability-list`.
 
-Inside a Request Object, the value is a JSON string containing a
-`capability-list`. An empty string is treated as omitted, as for the
-form-encoded parameter, and a value of any other JSON type, including `null`,
-is invalid.
+The value then has one of three outcomes:
+
+- An empty value is treated as omitted, as required by {{RFC6749}}, except
+  that it still counts as an occurrence when checking for repetition
+  ({{param-repetition}}). Inside a Request Object, an empty string is treated
+  as omitted, as for the form-encoded parameter.
+- A non-empty value that does not match the production, including a value
+  with leading, trailing, or repeated spaces, is invalid, and so is a Request
+  Object member of any JSON type other than a string, including `null`. A
+  recipient MUST treat an invalid value as contributing no values and MUST NOT
+  reject the request solely because the value is invalid, except as permitted
+  by {{limits}}.
+- A valid value contributes its capability values ({{precedence}}).
 
 ## HTTP Field {#field}
 
@@ -611,7 +620,7 @@ An unrecognized capability value never causes a server to reject a request
 ({{syntax}}). This does not prevent an extension from refusing a request when
 the effective capability set provides no usable processing path
 ({{selection}}), or a server from rejecting an oversized signal ({{limits}}) or
-a repeated request parameter ({{param}}).
+a repeated request parameter ({{param-repetition}}).
 
 Neither signaling a capability nor advertising it ({{discovery}}) entitles a
 client to the corresponding behavior. A server retains discretion over whether
@@ -833,7 +842,7 @@ Because capability signals may be removed by an adversary, each extension
 defines a safe absent-signal fallback ({{extension-contents}}), so removal
 costs client functionality, never a server security property.
 
-After request assembly ({{param}}), an absent or invalid signal contributes
+After request assembly ({{param-source}}), an absent or invalid signal contributes
 no values ({{precedence}}). At a protected resource, independently established
 out-of-band values still apply.
 
