@@ -190,8 +190,6 @@ Terms not otherwise defined are used as in {{RFC6749}} and {{RFC9110}}.
 
 # Capability Values {#values}
 
-## Syntax {#syntax}
-
 A capability value is a bare token. The syntax uses ABNF {{RFC5234}}, including
 its `ALPHA`, `DIGIT`, and `SP` core rules:
 
@@ -202,15 +200,13 @@ capability-list   = capability *( SP capability )
 ~~~
 {: title="Capability value syntax"}
 
-This character set satisfies two constraints at once, and is narrower than
-either: the value is valid as a sequence of `NQCHAR` in a form-encoded OAuth
-parameter ({{Appendix A of RFC6749}}), and valid as an `sf-token` in a
-structured field ({{Section 3.3.4 of RFC9651}}). That section also encourages
-new fields to use Strings rather than Tokens; this specification uses Tokens so
-that a value has the same form in both carriers, without quoting. A value is at
-most 512 characters long, the Token length that every Structured Fields parser
-has to support ({{Section 3.3.4 of RFC9651}}), so no conforming parser fails on
-a valid value.
+A value is valid both as a sequence of `NQCHAR` in a form-encoded OAuth
+parameter ({{Appendix A of RFC6749}}) and as an `sf-token` in a structured
+field ({{Section 3.3.4 of RFC9651}}), so it has the same unquoted form in both
+carriers; for that reason this specification uses Tokens, although that
+section encourages new fields to use Strings. A value is at most 512 characters
+long, the Token length that every Structured Fields parser has to support
+({{Section 3.3.4 of RFC9651}}).
 
 Capability values are case-sensitive. Four rules apply wherever a capability
 value appears, in every carrier in {{carriers}} and in {{discovery}}:
@@ -224,9 +220,7 @@ value appears, in every carrier in {{carriers}} and in {{discovery}}:
 What a non-conforming value causes differs by carrier, and is stated with each.
 
 Signaling several values asserts that the client can process each behavior as
-its own extension defines it, and nothing about how they combine. Where one
-value depends on another, two behaviors combine in one response, or two
-behaviors exclude each other, the extensions concerned define the result
+its own extension defines it, and nothing about how they combine
 ({{extension-contents}}).
 
 Capability values MUST NOT carry parameters. An extension that needs structured
@@ -427,7 +421,7 @@ in {{param-source}} decide which is used.
 
 ### Interpreting the Value {#param-value}
 
-The `capability-list` production ({{syntax}}) is applied to the parameter's
+The `capability-list` production ({{values}}) is applied to the parameter's
 value after `application/x-www-form-urlencoded` decoding. Inside a Request
 Object, the value is a JSON string containing a `capability-list`.
 
@@ -537,7 +531,7 @@ the value makes it meaningful in that carrier and at that endpoint, as its
 registration records ({{iana-registry}}). For an unregistered value, the
 agreement under which a deployment's parties recognize it ({{naming}})
 identifies the carriers and endpoints in which it is meaningful. Elsewhere,
-the server treats the value as one it does not recognize ({{syntax}}).
+the server treats the value as one it does not recognize ({{values}}).
 Out-of-band knowledge applies where the extension that defines it states.
 
 ## Limits {#limits}
@@ -614,7 +608,7 @@ support by sending a capability, as a SIP `Require` header field {{RFC3261}}
 can.
 
 An unrecognized capability value never causes a server to reject a request
-({{syntax}}). The processing rules state when a server can reject an oversized
+({{values}}). The processing rules state when a server can reject an oversized
 signal ({{limits}}) and when it rejects a repeated request parameter
 ({{param-repetition}}).
 
