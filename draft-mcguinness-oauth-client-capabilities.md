@@ -793,7 +793,7 @@ client must process in a response.
 An extension SHOULD register a value only once the processing it names is
 stable. Because two implementations can give one unregistered value different
 meanings ({{unregistered-values}}), unregistered values SHOULD be confined to
-deployments whose parties have agreed on their meaning out of band, and
+deployments whose parties have separately agreed on their meaning, and
 registration SHOULD be sought once deployment becomes interoperable.
 
 # Security Considerations {#security-considerations}
