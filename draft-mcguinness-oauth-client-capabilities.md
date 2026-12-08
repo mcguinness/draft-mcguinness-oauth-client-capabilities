@@ -440,7 +440,7 @@ The effective capability set is determined as follows:
 
 A signal that is absent, empty, invalid ({{param}}, {{field}}), or over a limit
 ({{limits}}) contributes no values, so the effective set is then empty apart
-from any out-of-band values. Nothing else contributes values.
+from any out-of-band values. No other source contributes values.
 
 A server acts on a value from a carrier only where the specification defining
 the value makes it meaningful in that carrier and at that endpoint, as its
