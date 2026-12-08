@@ -637,17 +637,19 @@ processing path ({{selection}}).
 
 ## Selecting Among Alternatives {#selection}
 
-A server may have several ways to obtain what a request lacks. For example, a
-protected resource might return a transaction authorization challenge, request
-step-up authentication, or refuse. The effective capability set can help it
-choose a path the client asserts it can complete.
-
 A server MUST determine the assurance a request requires without reference to
 the capability set. It MAY use the set to choose among paths that meet that
-requirement. If no such path is available, it MUST refuse the request. Without
-this rule, removing a value could steer the server to a weaker path,
-reintroducing the downgrade CAP-1 prevents. {{eligibility}} states when
-such a choice justifies a capability value.
+requirement. If no such path is available, it MUST refuse the request.
+
+For example, a protected resource that needs more assurance for a request
+might return a transaction authorization challenge, request step-up
+authentication, or refuse. The effective capability set can help it choose a
+path the client asserts it can complete.
+
+Without the requirement to determine assurance first, removing a value could
+steer the server to a weaker path,
+reintroducing the downgrade CAP-1 prevents. {{eligibility}} states when such a
+choice justifies a capability value.
 
 # Discovery {#discovery}
 
