@@ -809,9 +809,9 @@ Description:
 
 Status:
 : Either `current` or `obsolete`. A value is registered as `current`. Its
-  change controller MAY later set it to `obsolete` to record that a superseding
-  value exists; an obsolete value remains registered, and a server MAY continue
-  to recognize it.
+  change controller can later ask IANA to set it to `obsolete` to record that a
+  superseding value exists; an obsolete value remains registered, and a server
+  MAY continue to recognize it.
 
 Absent-Signal Behavior:
 : What the server does when the value is not in the effective set. Recording
