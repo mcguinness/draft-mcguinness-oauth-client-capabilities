@@ -75,26 +75,22 @@ capability is absent.
 
 # Introduction {#intro}
 
-An authorization server implementing {{DTR}} has to decide whether a client can
-poll for a deferred token response, and a protected resource implementing
-{{TXN-CHALLENGE}} has to decide whether a client can complete a transaction
-authorization challenge. Each of these OAuth 2.0 {{RFC6749}} extensions changes
-what a client receives in response to an otherwise ordinary request, and a
-client that cannot process the new response fails. Each therefore has its
-server use the new behavior only when it receives an indication that the
-client can process it, and defines its own signal for that: the authorization
-server defers a token response only when the `completion_mode` request
-parameter includes `deferred`, and the protected resource returns a challenge
-only when `Accept-Txn-Challenge` is true or support is known out of band.
+An authorization server implementing {{DTR}} can defer a token response that
+the client then polls for, and a protected resource implementing
+{{TXN-CHALLENGE}} can answer a request, such as one that makes a payment, with a transaction
+authorization challenge. Each extension changes what a client receives in
+response to an otherwise ordinary OAuth 2.0 {{RFC6749}} request, and a client
+that cannot process the new response fails. Each therefore has its server use
+the new behavior only when it receives an indication that the client can
+process it, and defines its own signal for that ({{existing-drafts}}).
 
 This document defines one vocabulary that such extensions can share, instead of
 each defining its own parameter or field, registrations, and metadata. A client
 signals capability values, short tokens drawn from a single registry
 ({{iana-registry}}), in one of two carriers:
 
-- the `client_capabilities` request parameter, on authorization, pushed
-  authorization, and token requests, and at other endpoints where an extension
-  defines it ({{param}}); and
+- the `client_capabilities` request parameter, on authorization and token
+  requests ({{param}}); and
 - the `OAuth-Client-Capabilities` HTTP field, on protected resource requests
   ({{field}}).
 
