@@ -522,10 +522,10 @@ requirement. If no such path is available, it MUST refuse the request. For
 example, a protected resource that needs more assurance for a request might
 return a transaction authorization challenge, request step-up authentication,
 or refuse; the effective capability set can help it choose a path the client
-asserts it can complete. Without the requirement to determine assurance first,
+asserts it can complete. If the set could change the required assurance,
 removing a value could steer the server to a weaker path, reintroducing the
-downgrade CAP-1 prevents. {{eligibility}} states when such a choice justifies
-a capability value.
+downgrade CAP-1 prevents. {{eligibility}} states when such a choice justifies a
+capability value.
 
 A server can also decline to exercise a capability that it recognizes,
 advertises ({{discovery}}), or receives. Neither signaling a capability nor
