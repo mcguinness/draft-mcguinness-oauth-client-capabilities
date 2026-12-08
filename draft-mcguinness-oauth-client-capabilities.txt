@@ -4,8 +4,8 @@
 
 Web Authorization Protocol                                 K. McGuinness
 Internet-Draft                                               Independent
-Intended status: Standards Track                         7 December 2026
-Expires: 10 June 2027
+Intended status: Standards Track                         8 December 2026
+Expires: 11 June 2027
 
 
                      OAuth 2.0 Client Capabilities
@@ -37,7 +37,7 @@ Status of This Memo
    time.  It is inappropriate to use Internet-Drafts as reference
    material or to cite them other than as "work in progress."
 
-   This Internet-Draft will expire on 10 June 2027.
+   This Internet-Draft will expire on 11 June 2027.
 
 Copyright Notice
 
@@ -1584,35 +1584,37 @@ C.5.  Open Issues
 
    This section is to be removed before publishing as an RFC.
 
-   *  Should a server report which capabilities it acted upon, as
-      [RFC7240] does with Preference-Applied?  The current answer is no
-      because the response reveals the behavior; implementation
-      experience might show a debugging need.
+   Each issue links to its discussion in the repository's issue tracker.
 
-   *  OAuth-Client-Capabilities matches the naming of OAuth-Client-
-      Attestation [ABCA].  Accept-OAuth-Capabilities would match the
-      Accept-* family.  The former is preferred because the field
-      declares client behavior rather than negotiating content, but the
-      choice is not settled.
+   *  Should a server report which capabilities it acted on, as
+      Preference-Applied [RFC7240] does?  The current answer is no,
+      because the response shows whether the server exercised the
+      behavior.  See #33 (https://github.com/mcguinness/draft-
+      mcguinness-oauth-client-capabilities/issues/33).
 
-   *  Whether the HTTP carrier should be a single registered Prefer
-      preference rather than a dedicated field (Appendix C.2).
+   *  Should the HTTP field be named Accept-OAuth-Capabilities, after
+      the Accept-* family, rather than OAuth-Client-Capabilities, after
+      OAuth-Client-Attestation [ABCA]?  See #34
+      (https://github.com/mcguinness/draft-mcguinness-oauth-client-
+      capabilities/issues/34).
 
-   *  Whether to define a client metadata default for a registered
-      client whose instances can all process a behavior but whose
-      requests cannot all carry the parameter, such as refresh requests
-      from a shared OAuth library.  A default would need a per-request
-      override, including one that leaves the effective set empty, and a
-      way to separate the capabilities of client software from those of
-      a running instance.
+   *  Should the HTTP carrier be a registered Prefer preference rather
+      than a dedicated field (Appendix C.2)?  See #35
+      (https://github.com/mcguinness/draft-mcguinness-oauth-client-
+      capabilities/issues/35).
+
+   *  Should a registered client be able to declare a default capability
+      set in its client metadata, for requests that cannot carry the
+      parameter, such as refresh requests from a shared OAuth library?
+      See #36 (https://github.com/mcguinness/draft-mcguinness-oauth-
+      client-capabilities/issues/36).
 
    *  Which extension needs a per-request signal at the authorization
       endpoint, and what in the authorization response changes as a
-      result?  The motivating exchanges, a token request and a protected
-      resource request, are direct requests, where a registered Prefer
-      preference could also carry the signal (Appendix C.2).  An answer
-      would decide whether a later revision keeps the parameter at the
-      authorization and pushed authorization request endpoints.
+      result?  Without one, a later revision may drop the parameter at
+      the authorization and pushed authorization request endpoints.  See
+      #37 (https://github.com/mcguinness/draft-mcguinness-oauth-client-
+      capabilities/issues/37).
 
 Acknowledgments
 
