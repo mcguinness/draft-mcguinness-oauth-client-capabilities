@@ -1099,8 +1099,8 @@ existing and new signals coexist ({{extension-contents}}).
 
 Two caveats affect the {{DTR}} mapping. The `deferred_token_response_supported`
 metadata of {{DTR}} would be subsumed by `client_capabilities_supported`
-containing `accept-deferred-response`, although that Boolean alone does not
-show that a server recognizes the value ({{discovery}}). And the mapping
+containing `accept-deferred-response`, although the {{DTR}} metadata alone does
+not show that a server recognizes the value ({{discovery}}). And the mapping
 assumes a client that opts in at the token endpoint without sending the
 pre-token hint of Section 5.2 of {{DTR}}; how an adopting extension handles
 clients that send that hint is a separate coexistence decision
