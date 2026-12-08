@@ -1167,17 +1167,6 @@ response ({{example-deferred-response}}):
 2. Older releases, which share the client identifier, continue as before.
 3. The updated release can stop signaling on its next request.
 
-Had the metadata document declared the value, the change would have applied to
-every instance that uses the URL, and would have reached each authorization
-server only as that server refreshed its cached copy. It could not have been
-staged one release or one authorization server at a time, and rolling it back
-would have waited out the same caches.
-
-This works only for optional behavior: a metadata field that requires a
-behavior, as `dpop_bound_access_tokens` requires DPoP {{RFC9449}}, cannot be a
-capability ({{cap-1}}), and staging a change to it remains a problem for client
-metadata itself.
-
 ## Illustrative Registry Entry {#example-registration}
 
 The following illustrative entry for the deferred-response behavior in
