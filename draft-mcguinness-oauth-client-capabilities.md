@@ -258,7 +258,7 @@ The kind of request decides which carrier conveys its request-level signal:
 | Request | Request-level signal |
 |---|---|
 | Authorization or token request, or a request to another endpoint where the server implements an extension that defines the parameter | `client_capabilities` request parameter ({{param}}) |
-| Pushed authorization request | `client_capabilities` request parameter, validated when pushed ({{signal-scope}}) |
+| Pushed authorization request | `client_capabilities` request parameter, validated when pushed and used for the authorization request that the `request_uri` represents ({{signal-scope}}) |
 | Protected resource request, including one to UserInfo | `OAuth-Client-Capabilities` field ({{field}}) |
 | Other authorization server request, such as introspection {{RFC7662}}, revocation {{RFC7009}}, registration {{RFC7591}}, client configuration {{RFC7592}}, or device authorization {{RFC8628}}, at an endpoint where the server implements no extension that defines the parameter, even when authorized with an access token | None: such a request has no effective set |
 {: title="Carrier by kind of request"}
