@@ -161,9 +161,9 @@ Signal:
   in {{carriers}}; as a noun, the values so conveyed.
 
 Recognize:
-: A recipient recognizes a capability value when it implements what the value
-  names: the server behavior, or, for a client reading a server's list, the
-  client processing.
+: A server recognizes a capability value when it implements the server
+  behavior the value names. A client reading a server's list ({{discovery}})
+  recognizes a value when it implements the client processing the value names.
 
 Effective capability set:
 : The capability set that applies to a request, determined as in
@@ -181,10 +181,10 @@ Request-level signal:
   ({{carriers}}).
 
 Out-of-band knowledge:
-: Knowledge, where an extension defines it, that a protected resource has,
-  other than from a signal on the request, that whatever processes its
-  response to a request can process a behavior. An extension-defined
-  arrangement can provide it without identifying the OAuth client.
+: Knowledge that a protected resource obtains, independently of the
+  request-level signal and by means an extension defines, that whatever
+  handles its response to a request can process a behavior. It need not
+  identify the OAuth client.
 
 Terms not otherwise defined are used as in {{RFC6749}} and {{RFC9110}}.
 
