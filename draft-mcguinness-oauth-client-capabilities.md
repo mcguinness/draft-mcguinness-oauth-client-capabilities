@@ -768,9 +768,10 @@ signals to the values a server lists ({{discovery}}) limits what a client
 discloses.
 
 An authorization request sent on the front channel exposes its capability set
-to the user agent. Clients that consider their capability set sensitive SHOULD
-use {{RFC9126}} or an encrypted Request Object as defined in {{RFC9101}}. A
-signed but unencrypted Request Object provides integrity, not confidentiality.
+to the user agent. When signaling a capability set in an authorization request,
+a client that considers the set sensitive SHOULD use a pushed authorization
+request {{RFC9126}} or an encrypted Request Object {{RFC9101}}. A signed but
+unencrypted Request Object provides integrity, not confidentiality.
 
 A client that follows a redirect can send the field to another origin. On a
 cross-origin redirect, Fetch removes `Authorization` but leaves a field such as
