@@ -269,10 +269,10 @@ A protected resource request accesses protected data or invokes a protected
 operation at a protected resource, including one that an authorization server
 hosts, such as UserInfo. A request to an authorization server endpoint at which
 a client or another party performs an OAuth operation, such as obtaining,
-inspecting, or revoking a grant or token, or managing a registration, is in
-the last row unless that endpoint is a parameter endpoint, even if its own
-specification calls it a protected resource, as {{Section 2 of RFC7592}} does
-for client configuration.
+inspecting, or revoking a grant or token, or managing a registration, is in the
+last row unless that endpoint is a parameter endpoint. This holds even if the
+endpoint's specification calls it a protected resource, as
+{{Section 2 of RFC7592}} does for client configuration.
 
 ## Request Parameter {#param}
 
