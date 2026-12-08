@@ -80,7 +80,7 @@ These examples assume the hint mapping above, which the draft's summary table
 leaves open. A pushed authorization request carries the declaration in its
 body, which keeps the value off the authorization URI. The value applies only
 to the authorization request that the resulting `request_uri` represents
-("Scope of a Signal"):
+("Request Objects and Pushed Requests"):
 
 ~~~ http
 POST /par HTTP/1.1
