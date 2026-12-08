@@ -75,12 +75,12 @@ capability is absent.
 
 An authorization server implementing {{DTR}} can defer a token response that
 the client then polls for, and a protected resource implementing
-{{TXN-CHALLENGE}} can answer a request, such as one that makes a payment, with a transaction
-authorization challenge. Each extension changes what a client receives in
-response to an otherwise ordinary OAuth 2.0 {{RFC6749}} request, and a client
-that cannot process the new response fails. Each therefore has its server use
-the new behavior only when it receives an indication that the client can
-process it, and defines its own signal for that ({{existing-drafts}}).
+{{TXN-CHALLENGE}} can answer a request, such as one that makes a payment, with
+a transaction authorization challenge. Each extension changes what a client
+receives in response to an otherwise ordinary OAuth 2.0 {{RFC6749}} request,
+and a client that cannot process the new response fails. Each therefore has its
+server use the new behavior only when it receives an indication that the client
+can process it, and defines its own signal for that ({{existing-drafts}}).
 
 This document defines one vocabulary that such extensions can share, instead of
 each defining its own parameter or field, registrations, and metadata. A client
@@ -94,10 +94,11 @@ signals capability values, short tokens drawn from a single registry
 
 Because the signal travels on each request, a client can signal capabilities
 without prior client registration, and releases that share a client identifier
-can signal different capabilities ({{example-deferred-response}}). A server can advertise the values
-it recognizes ({{discovery}}) and is never obliged to act on one. Under the invariants in
-{{invariants}}, which every registered value has to meet, a signal that is
-absent, removed, added, or untrue leaves the protocol no less secure.
+can signal different capabilities ({{example-deferred-response}}). A server can
+advertise the values it recognizes ({{discovery}}) and is never obliged to act
+on one. Under the invariants in {{invariants}}, which every registered value
+has to meet, a signal that is absent, removed, added, or untrue leaves the
+protocol no less secure.
 
 ## Two Request Carriers {#asymmetry}
 
@@ -125,8 +126,8 @@ could adopt it as {{existing-drafts}} proposes.
 Two uses are out of scope. Capability values do not carry deployment-local
 feature flags or rollout cohort membership: a value names what a client can
 process, though a client can use its own cohorts to decide what to send
-({{example-deferred-response}}). Nor do capability values signal conformance to a
-requirement, since a claim of conformance cannot be verified and can be
+({{example-deferred-response}}). Nor do capability values signal conformance to
+a requirement, since a claim of conformance cannot be verified and can be
 omitted by anyone who would violate the requirement.
 
 # Conventions and Definitions {#terms}
@@ -213,8 +214,8 @@ A server cannot verify that a client implements what it signals, and a party
 other than the client can add, remove, or send a signal
 ({{unverified-signals}}, {{downgrade}}). The following three constraints keep
 that from weakening security. They are normative and apply to every registered
-capability value and to every use of the carriers in {{carriers}}. Meeting them is part of
-the admission criterion for the registry ({{eligibility}}).
+capability value and to every use of the carriers in {{carriers}}. Meeting them
+is part of the admission criterion for the registry ({{eligibility}}).
 
 ## CAP-1: Security Requirements Are Independent of Capability Signals {#cap-1}
 
@@ -331,10 +332,10 @@ is then treated as omitted, so the effective set is empty. A client that needs
 its signal protected therefore puts the value inside the Request Object or
 pushed request. Under OpenID Connect assembly, a Request Object cannot protect
 an empty effective set, because a client sends no empty value and a Request
-Object that omits `client_capabilities` leaves an outside value eligible. A client that
-needs an empty set protected sends a pushed authorization request instead, or
-a Request Object to an authorization server that uses only the parameters
-inside it.
+Object that omits `client_capabilities` leaves an outside value eligible. A
+client that needs an empty set protected sends a pushed authorization request
+instead, or a Request Object to an authorization server that uses only the
+parameters inside it.
 
 ### Repetition {#param-repetition}
 
@@ -374,9 +375,10 @@ of three outcomes:
 ## HTTP Field {#field}
 
 The `OAuth-Client-Capabilities` field asserts that whatever processes the
-response can process the behavior named by each value in the field: the sender alone, or the sender together
-with another component on whose behalf it acts, as when an agent making a
-resource request relays a challenge to a component that completes it.
+response can process the behavior named by each value in the field: the sender
+alone, or the sender together with another component on whose behalf it acts,
+as when an agent making a resource request relays a challenge to a component
+that completes it.
 
 A client MUST NOT send the field on a request it initiates, except on a
 protected resource request as {{carriers}} defines it, such as a request to
@@ -747,8 +749,9 @@ an unregistered value can be used and when to register it.
 A capability set can help distinguish clients and so contributes to
 fingerprinting, including of a release or rollout cohort during a staged
 rollout ({{example-deferred-response}}), though an authorization server often
-learns the software from the `client_id` already. Restricting request-level signals to the values a server lists ({{discovery}})
-limits what a client discloses.
+learns the software from the `client_id` already. Restricting request-level
+signals to the values a server lists ({{discovery}}) limits what a client
+discloses.
 
 An authorization request sent on the front channel exposes its capability set
 to the user agent. Clients that consider their capability set sensitive SHOULD
@@ -991,8 +994,9 @@ stop signaling on its next request.
 In this example, a payment at the resource requires transaction-specific
 approval, whatever the request carries ({{server-behavior}}). The example
 adopts the transaction challenge behavior as {{existing-drafts}} proposes and
-changes only how the client signals that it can process the challenge; the challenge, and how the client completes it, are
-those {{TXN-CHALLENGE}} defines.
+changes only how the client signals that it can process the challenge; the
+challenge, and how the client completes it, are those {{TXN-CHALLENGE}}
+defines.
 
 The protected resource advertises the value in its metadata {{RFC9728}}
 ({{discovery}}):
