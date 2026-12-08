@@ -45,7 +45,6 @@ informative:
   RFC7592:
   RFC7662:
   RFC8628:
-  RFC9396:
   RFC9449:
   RFC9700:
   DTR: I-D.ietf-oauth-deferred-token-response
@@ -222,11 +221,9 @@ Signaling several values asserts that the client can process each behavior as
 its own extension defines it, and nothing about how they combine
 ({{extension-contents}}).
 
-Capability values MUST NOT carry parameters. An extension that needs structured
-detail alongside a capability defines a companion request parameter, or uses
-`authorization_details` {{RFC9396}}. The registry is a flat vocabulary, and a
-value is opaque: the period and colon that the syntax allows carry no
-structure.
+Capability values MUST NOT carry parameters. The registry is a flat
+vocabulary, and a value is opaque: the period and colon that the syntax allows
+carry no structure.
 
 # Capability Invariants {#invariants}
 
