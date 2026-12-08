@@ -1633,7 +1633,7 @@ endpoint's specification calls it a protected resource, as
           </h4>
 <p id="section-5.1.1-1">The parameter is defined for use at the authorization endpoint and token
 endpoint. A pushed authorization request can carry this parameter as specified
-by <span>[<a href="#RFC9126" class="cite xref">RFC9126</a>]</span>. The parameter <span class="bcp14">MAY</span> appear inside a Request Object <span>[<a href="#RFC9101" class="cite xref">RFC9101</a>]</span>.
+by <span>[<a href="#RFC9126" class="cite xref">RFC9126</a>]</span>. The parameter can appear inside a Request Object <span>[<a href="#RFC9101" class="cite xref">RFC9101</a>]</span>.
 An extension <span class="bcp14">MAY</span> define its use at another endpoint that accepts OAuth request
 parameters. It <span class="bcp14">MUST NOT</span> do so unless that endpoint's specification also
 requires unrecognized request parameters to be ignored, as
@@ -1889,6 +1889,8 @@ contributes no values (<a href="#param" class="auto internal xref">Section 5.1</
 carries the signal, using an error response appropriate to the endpoint or
 application protocol, such as <code>invalid_request</code> at an OAuth endpoint or an
 application-specific response from a protected resource.<a href="#section-5.4-5" class="pilcrow">¶</a></p>
+<p id="section-5.4-6">A client <span class="bcp14">SHOULD NOT</span> send a signal that exceeds 4096 octets or contains more
+than 64 members, measured as specified in this section.<a href="#section-5.4-6" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="signal-scope">
@@ -1908,17 +1910,17 @@ nothing else.<a href="#section-5.5-2" class="pilcrow">¶</a></p>
 <p id="section-5.5-3">A capability governing token endpoint behavior <span class="bcp14">MUST</span> be in the effective set
 for the token request that elicits the behavior; the authorization server
 <span class="bcp14">MUST NOT</span> infer it from an earlier request in the grant.<a href="#section-5.5-3" class="pilcrow">¶</a></p>
-<p id="section-5.5-4">A server <span class="bcp14">MUST NOT</span> reject a request solely because its effective capability
-set lacks a value carried by an earlier request-level signal in the same
-grant. Such a request is processed under its own effective set, and the server
-can still refuse it when no path that meets the grant's requirements can
-complete (<a href="#server-behavior" class="auto internal xref">Section 6</a>). The test is a question: given the same request
-and grant state, would the server still refuse if it disregarded the earlier
-signal and any record of it? Only if so can it refuse. A verification still
-pending that prevents completing the request without the behavior answers yes;
-a stored record that the client sent the value earlier answers no. The
-prohibition on rejection does not limit an extension's rule for a parameter of
-its own, such as Section 5.2 of <span>[<a href="#DTR" class="cite xref">DTR</a>]</span>.<a href="#section-5.5-4" class="pilcrow">¶</a></p>
+<p id="section-5.5-4">A server <span class="bcp14">MUST NOT</span> reject a request solely because its effective capability set
+lacks a value carried by an earlier request-level signal in the same grant.
+Such a request is processed under its own effective set, and the server can
+still refuse it when no path that meets the grant's requirements can complete
+(<a href="#server-behavior" class="auto internal xref">Section 6</a>). The server can refuse such a request only if, given the
+same request and grant state, it would still refuse after disregarding the
+earlier signal and any record of it. A verification still pending that prevents
+completing the request without the behavior can justify refusal; a stored
+record that the client sent the value earlier cannot. The prohibition on
+rejection does not limit an extension's rule for a parameter of its own, such
+as Section 5.2 of <span>[<a href="#DTR" class="cite xref">DTR</a>]</span>.<a href="#section-5.5-4" class="pilcrow">¶</a></p>
 <p id="section-5.5-5">Nor does the prohibition apply to a request that continues a behavior an
 earlier request elicited, such as a poll of an issued deferral code; that
 request follows the rules for the behavior it continues. Each follow-on
@@ -2097,7 +2099,8 @@ the current request.<a href="#section-8.2-2.6.2" class="pilcrow">¶</a></p>
 human resources, such as pending state, approval prompts, and notifications
 to users (<a href="#dos" class="auto internal xref">Section 9.3</a>). An extension specification <span class="bcp14">MUST</span> analyze this cost and
 define any necessary rate-limiting, state-allocation, or replay protections,
-such as limits on outstanding state per client and per grant.<a href="#section-8.2-2.8.1" class="pilcrow">¶</a></p>
+for example, limits on outstanding state per grant or, where available, per
+sender-constraining key.<a href="#section-8.2-2.8.1" class="pilcrow">¶</a></p>
 </dd>
           <dd class="break"></dd>
 <dt id="section-8.2-2.9">Fingerprinting:</dt>
@@ -2125,11 +2128,12 @@ more than one value where a client can usefully implement part of it.<a href="#s
 <p id="section-8.3-2">A new revision of an extension registers a new value, rather than reusing the
 old one, if reusing it would let a client implementing either revision signal
 the value and then receive a response it cannot process from a server
-implementing the other revision. The old value's change controller
-can mark it obsolete (<a href="#iana-registry" class="auto internal xref">Section 11.1</a>), and a server can recognize both. A
-value <span class="bcp14">SHOULD NOT</span> carry a revision number, which is a document reference that
-means nothing once the draft is published. Where a revised behavior cannot be
-named, a bare sequence suffix, such as <code>txn-challenge-2</code>, indexes variants.<a href="#section-8.3-2" class="pilcrow">¶</a></p>
+implementing the other revision. The old value's change controller can mark it
+obsolete (<a href="#iana-registry" class="auto internal xref">Section 11.1</a>). A server <span class="bcp14">MAY</span> continue to recognize an obsolete
+value. A value <span class="bcp14">SHOULD NOT</span> carry a revision number, which is a document
+reference that means nothing once the draft is published. Where a revised
+behavior cannot be named, a bare sequence suffix, such as <code>txn-challenge-2</code>,
+indexes variants.<a href="#section-8.3-2" class="pilcrow">¶</a></p>
 <p id="section-8.3-3">A protocol version is not a capability under any name, such as <code>oauth-2.1</code>,
 because a version changes how a server processes requests rather than what a
 client must process in a response.<a href="#section-8.3-3" class="pilcrow">¶</a></p>
@@ -2158,15 +2162,20 @@ registration <span class="bcp14">SHOULD</span> be sought once deployment becomes
 <p id="section-9.1-1">A capability signal asserts, but does not prove, that the client implements the
 capability. Transport security, client authentication, or a Request Object
 <span>[<a href="#RFC9101" class="cite xref">RFC9101</a>]</span> can authenticate the assertion or protect it from modification
-without proving it true. Servers <span class="bcp14">MUST NOT</span> treat a capability signal as evidence
-of client identity, client software version, or client trustworthiness.<a href="#section-9.1-1" class="pilcrow">¶</a></p>
+without proving it true. TLS protects the field on each TLS connection. A
+standard DPoP proof does not cover <code>OAuth-Client-Capabilities</code>
+(<span><a href="https://rfc-editor.org/rfc/rfc9449#section-4.2" class="relref">Section 4.2</a> of [<a href="#RFC9449" class="cite xref">RFC9449</a>]</span>). Servers <span class="bcp14">MUST NOT</span> treat a capability signal as
+evidence of client identity, client software version, or client
+trustworthiness.<a href="#section-9.1-1" class="pilcrow">¶</a></p>
 <p id="section-9.1-2">A signal is not an access control. Any party that can send a request, including
 one holding a stolen authorization code, refresh token, or access token, can
 assert a value, elicit the enabled behavior, and choose among the paths
 <a href="#server-behavior" class="auto internal xref">Section 6</a> permits, including a challenge it could relay to another
 user. CAP-3 (<a href="#cap-3" class="auto internal xref">Section 4.3</a>) requires each such behavior and path to be safe when
 the sender holds only the credentials the request carries, and an extension's
-security analysis states how.<a href="#section-9.1-2" class="pilcrow">¶</a></p>
+security analysis states how. For a behavior that solicits user approval, the
+extension's security analysis covers a sender that relays the challenge or
+repeatedly triggers approval prompts.<a href="#section-9.1-2" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="downgrade">
@@ -2230,9 +2239,10 @@ learns the software from the <code>client_id</code> already. Restricting request
 signals to the values a server lists (<a href="#discovery" class="auto internal xref">Section 7</a>) limits what a client
 discloses.<a href="#section-10-1" class="pilcrow">¶</a></p>
 <p id="section-10-2">An authorization request sent on the front channel exposes its capability set
-to the user agent. Clients that consider their capability set sensitive <span class="bcp14">SHOULD</span>
-use <span>[<a href="#RFC9126" class="cite xref">RFC9126</a>]</span> or an encrypted Request Object as defined in <span>[<a href="#RFC9101" class="cite xref">RFC9101</a>]</span>. A
-signed but unencrypted Request Object provides integrity, not confidentiality.<a href="#section-10-2" class="pilcrow">¶</a></p>
+to the user agent. When signaling a capability set in an authorization request,
+a client that considers the set sensitive <span class="bcp14">SHOULD</span> use a pushed authorization
+request <span>[<a href="#RFC9126" class="cite xref">RFC9126</a>]</span> or an encrypted Request Object <span>[<a href="#RFC9101" class="cite xref">RFC9101</a>]</span>. A signed but
+unencrypted Request Object provides integrity, not confidentiality.<a href="#section-10-2" class="pilcrow">¶</a></p>
 <p id="section-10-3">A client that follows a redirect can send the field to another origin. On a
 cross-origin redirect, Fetch removes <code>Authorization</code> but leaves a field such as
 this one in place (<span>[<a href="#FETCH" class="cite xref">FETCH</a>]</span>), so a destination that allows the field in its
@@ -2279,9 +2289,8 @@ allocation <span>[<a href="#RFC7120" class="cite xref">RFC7120</a>]</span>.<a hr
 <dt id="section-11.1-3.5">Status:</dt>
           <dd style="margin-left: 1.5em" id="section-11.1-3.6">
             <p id="section-11.1-3.6.1">Either <code>current</code> or <code>obsolete</code>. A value is registered as <code>current</code>. Its
-change controller <span class="bcp14">MAY</span> later set it to <code>obsolete</code> to record that a superseding
-value exists; an obsolete value remains registered, and a server <span class="bcp14">MAY</span> continue
-to recognize it.<a href="#section-11.1-3.6.1" class="pilcrow">¶</a></p>
+change controller can later ask IANA to set it to <code>obsolete</code> to record that a
+superseding value exists; an obsolete value remains registered.<a href="#section-11.1-3.6.1" class="pilcrow">¶</a></p>
 </dd>
           <dd class="break"></dd>
 <dt id="section-11.1-3.7">Absent-Signal Behavior:</dt>
@@ -2489,6 +2498,10 @@ upon<a href="#section-11.4-2.4.1" class="pilcrow">¶</a></p>
 <a href="#section-12.1" class="section-number selfRef">12.1. </a><a href="#name-normative-references" class="section-name selfRef">Normative References</a>
         </h3>
 <dl class="references">
+<dt id="FETCH">[FETCH]</dt>
+        <dd>
+<span class="refTitle">"Fetch Living Standard"</span>, <span>n.d.</span>, <span>&lt;<a href="https://fetch.spec.whatwg.org/">https://fetch.spec.whatwg.org/</a>&gt;</span>. </dd>
+<dd class="break"></dd>
 <dt id="RFC2119">[RFC2119]</dt>
         <dd>
 <span class="refAuthor">Bradner, S.</span>, <span class="refTitle">"Key words for use in RFCs to Indicate Requirement Levels"</span>, <span class="seriesInfo">BCP 14</span>, <span class="seriesInfo">RFC 2119</span>, <span class="seriesInfo">DOI 10.17487/RFC2119</span>, <time datetime="1997-03" class="refDate">March 1997</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc2119">https://www.rfc-editor.org/rfc/rfc2119</a>&gt;</span>. </dd>
@@ -2550,17 +2563,13 @@ upon<a href="#section-11.4-2.4.1" class="pilcrow">¶</a></p>
         <dd>
 <span class="refAuthor">de Oliveira Niero, G.</span> and <span class="refAuthor">D. Liu</span>, <span class="refTitle">"Deferred Token Response"</span>, <span class="refContent">Work in Progress</span>, <span class="seriesInfo">Internet-Draft, draft-ietf-oauth-deferred-token-response-01</span>, <time datetime="2026-10-31" class="refDate">31 October 2026</time>, <span>&lt;<a href="https://datatracker.ietf.org/doc/html/draft-ietf-oauth-deferred-token-response-01">https://datatracker.ietf.org/doc/html/draft-ietf-oauth-deferred-token-response-01</a>&gt;</span>. </dd>
 <dd class="break"></dd>
-<dt id="FETCH">[FETCH]</dt>
-        <dd>
-<span class="refTitle">"Fetch Living Standard"</span>, <span>n.d.</span>, <span>&lt;<a href="https://fetch.spec.whatwg.org/">https://fetch.spec.whatwg.org/</a>&gt;</span>. </dd>
-<dd class="break"></dd>
 <dt id="IANA-OAUTH">[IANA-OAUTH]</dt>
         <dd>
 <span class="refTitle">"OAuth Parameters"</span>, <span>n.d.</span>, <span>&lt;<a href="https://www.iana.org/assignments/oauth-parameters/">https://www.iana.org/assignments/oauth-parameters/</a>&gt;</span>. </dd>
 <dd class="break"></dd>
 <dt id="OIDC">[OIDC]</dt>
         <dd>
-<span class="refTitle">"OpenID Connect Core 1.0"</span>, <span>n.d.</span>, <span>&lt;<a href="https://openid.net/specs/openid-connect-core-1_0.html">https://openid.net/specs/openid-connect-core-1_0.html</a>&gt;</span>. </dd>
+<span class="refAuthor">Sakimura, N.</span>, <span class="refAuthor">Bradley, J.</span>, <span class="refAuthor">Jones, M.</span>, <span class="refAuthor">de Medeiros, B.</span>, and <span class="refAuthor">C. Mortimore</span>, <span class="refTitle">"OpenID Connect Core 1.0 incorporating errata set 2"</span>, <time datetime="2023-12-15" class="refDate">15 December 2023</time>, <span>&lt;<a href="https://openid.net/specs/openid-connect-core-1_0-errata2.html">https://openid.net/specs/openid-connect-core-1_0-errata2.html</a>&gt;</span>. </dd>
 <dd class="break"></dd>
 <dt id="RFC7009">[RFC7009]</dt>
         <dd>
@@ -2907,10 +2916,12 @@ clients that send that hint is a separate coexistence decision
 <p id="appendix-C.1-1">OAuth has static client declarations <span>[<a href="#RFC7591" class="cite xref">RFC7591</a>]</span>, extensible server metadata
 <span>[<a href="#RFC8414" class="cite xref">RFC8414</a>]</span> <span>[<a href="#RFC9728" class="cite xref">RFC9728</a>]</span>, and per-extension signals; before this specification
 it had no generic client capability parameter, field, or registry
-<span>[<a href="#IANA-OAUTH" class="cite xref">IANA-OAUTH</a>]</span>. Client metadata applies to a registration; instances that share
-it can still have different capabilities on a particular request. Server
-metadata runs only from server to client, and <code>scope</code> concerns authorization,
-which a capability does not (CAP-2).<a href="#appendix-C.1-1" class="pilcrow">¶</a></p>
+<span>[<a href="#IANA-OAUTH" class="cite xref">IANA-OAUTH</a>]</span>. The registry proposed in <span>[<a href="#DTR" class="cite xref">DTR</a>]</span> defines values for the
+<code>completion_mode</code> request parameter and provides no HTTP field for signaling
+what a client can process at a protected resource. Client metadata applies to a
+registration; instances that share it can still have different capabilities on
+a particular request. Server metadata runs only from server to client, and
+<code>scope</code> concerns authorization, which a capability does not (CAP-2).<a href="#appendix-C.1-1" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="why-not-prefer">
@@ -3000,9 +3011,8 @@ its client metadata? See <a href="https://github.com/mcguinness/draft-mcguinness
       <h2 id="name-acknowledgments">
 <a href="#name-acknowledgments" class="section-name selfRef">Acknowledgments</a>
       </h2>
-<p id="appendix-D-1">This work was motivated by <span>[<a href="#DTR" class="cite xref">DTR</a>]</span> and <span>[<a href="#TXN-CHALLENGE" class="cite xref">TXN-CHALLENGE</a>]</span>, whose authors
-independently identified the same requirement and whose divergent solutions
-made the general problem visible.<a href="#appendix-D-1" class="pilcrow">¶</a></p>
+<p id="appendix-D-1">This work was motivated by <span>[<a href="#DTR" class="cite xref">DTR</a>]</span> and <span>[<a href="#TXN-CHALLENGE" class="cite xref">TXN-CHALLENGE</a>]</span>, which use different
+signals to determine whether a client can process a new response.<a href="#appendix-D-1" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="authors-addresses">
