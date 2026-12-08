@@ -1229,27 +1229,21 @@ motivated this work could use the mechanism. Both mappings are proposals:
 adopting one is for each extension's authors, who also specify how the
 existing and new signals coexist ({{extension-contents}}).
 
-For {{DTR}}:
+| Extension | Existing signal | Proposed value | Carrier |
+|---|---|---|---|
+| {{DTR}} | `deferred` in `completion_mode` on the token request | `accept-deferred-response` | Request parameter |
+| {{DTR}} | `deferred_interactive` in `completion_mode` | A second value, which takes effect only with `accept-deferred-response` | Request parameter |
+| {{TXN-CHALLENGE}} | `Accept-Txn-Challenge: ?1` | `txn-challenge` | HTTP field |
+{: title="Proposed mappings"}
 
-| Existing signal | Proposed value | Carrier |
-|---|---|---|
-| `deferred` in `completion_mode` on the token request | `accept-deferred-response` | Request parameter |
-| `deferred_interactive` in `completion_mode` | A second value, which takes effect only with `accept-deferred-response` | Request parameter |
-{: title="Proposed mapping for Deferred Token Response"}
-
-The `deferred_token_response_supported` metadata of {{DTR}} would be subsumed
-by `client_capabilities_supported` containing `accept-deferred-response`,
-although that Boolean alone does not show that a server recognizes the value
-({{discovery}}). This mapping illustrates a client that opts in at the token
-endpoint without sending the pre-token hint of Section 5.2 of {{DTR}}. How an
-adopting extension handles clients that send that hint is a separate
-coexistence decision ({{extension-contents}}). The hint could also be replaced
-by an advance declaration, the value carried on a request that precedes the
-token request, which unlike the hint would not bind the token request
-({{signal-scope}}).
-
-For {{TXN-CHALLENGE}}, `Accept-Txn-Challenge: ?1` would become
-`OAuth-Client-Capabilities: txn-challenge` in the HTTP field.
+Two caveats affect the {{DTR}} mapping. The `deferred_token_response_supported`
+metadata of {{DTR}} would be subsumed by `client_capabilities_supported`
+containing `accept-deferred-response`, although that Boolean alone does not
+show that a server recognizes the value ({{discovery}}). And the mapping
+assumes a client that opts in at the token endpoint without sending the
+pre-token hint of Section 5.2 of {{DTR}}; how an adopting extension handles
+clients that send that hint is a separate coexistence decision
+({{extension-contents}}).
 
 # Design Rationale {#rationale}
 
