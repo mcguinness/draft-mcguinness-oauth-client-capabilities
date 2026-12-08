@@ -300,9 +300,10 @@ validate a pushed request as it would an authorization request. No
 negotiation handshake is defined.
 
 The parameter MUST NOT be sent with an empty value. A client that wants an
-empty effective set omits the parameter. A pushed authorization request keeps
-a long list out of the authorization request URI and off the user agent
-({{privacy-considerations}}).
+empty effective set omits the parameter.
+
+A pushed authorization request keeps a long list out of the authorization
+request URI and off the user agent ({{privacy-considerations}}).
 
 ### Selecting the Copy That Applies {#param-source}
 
