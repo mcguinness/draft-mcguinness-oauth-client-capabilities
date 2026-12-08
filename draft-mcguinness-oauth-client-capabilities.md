@@ -341,13 +341,12 @@ parameters inside it.
 The parameter is not repeatable: a client sends its list as one space-delimited
 value. An authorization server counts occurrences among the parameters that
 {{param-source}} selects, before discarding empty values. If
-`client_capabilities` occurs more than once among them, the request is
-malformed, as Sections 3.1 and 3.2 of {{RFC6749}} provide for that
-specification's own parameters, and the authorization server MUST reject it
-with the `invalid_request` error code (Sections 4.1.2.1 and 5.2 of
-{{RFC6749}}). Rejecting a repetition keeps a server that would use the first
-copy and one that would use the last from deriving opposite sets from one
-request; an invalid value, by contrast, is not rejected.
+`client_capabilities` occurs more than once among the selected parameters, the
+authorization server MUST reject the request with the `invalid_request` error
+code (Sections 4.1.2.1 and 5.2 of {{RFC6749}}). Rejecting a repetition keeps a
+server that would use the first copy and one that would use the last from
+deriving opposite sets from one request; an invalid value, by contrast, is not
+rejected.
 
 For example, `client_capabilities=&client_capabilities=b` is a repetition. A
 copy inside a Request Object and another outside it are not, because
