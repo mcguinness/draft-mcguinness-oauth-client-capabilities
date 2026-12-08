@@ -863,13 +863,10 @@ or an authenticated negotiation mechanism.
 
 ## Denial of Service {#dos}
 
-A capability list is attacker-controllable in size. {{limits}} bounds what a
-server parses, and sets the floor every server admits.
-
-Acting on a falsely asserted capability can also consume server, downstream,
-and human resources; each extension analyzes this cost ({{extension-contents}}).
-A capability signal
-does not authorize the client to consume unbounded work.
+Parsing a capability list, which an attacker controls in size, consumes
+resources that {{limits}} bounds. Acting on a falsely asserted capability can
+allocate state or prompt a person, a cost each extension analyzes
+({{extension-contents}}).
 
 ## Unregistered Values {#unregistered-values}
 
@@ -879,9 +876,8 @@ the value, and authenticating the signal does not resolve a disagreement about
 its meaning. A server can then exercise a behavior the client cannot process,
 or spend resources on a behavior the client will not complete. Provided each
 implementation meets CAP-1 through CAP-3 on its own, the result is a failed
-exchange or wasted work, not weakened security. {{naming}} recommends confining
-unregistered values to deployments whose parties have agreed on their meaning,
-and seeking registration once deployment becomes interoperable.
+exchange or wasted work, not weakened security. {{naming}} says when
+an unregistered value can be used and when to register it.
 
 # Privacy Considerations {#privacy-considerations}
 
