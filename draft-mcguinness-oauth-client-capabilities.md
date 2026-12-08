@@ -1130,10 +1130,12 @@ This appendix is informative.
 OAuth has static client declarations {{RFC7591}}, extensible server metadata
 {{RFC8414}} {{RFC9728}}, and per-extension signals; before this specification
 it had no generic client capability parameter, field, or registry
-{{IANA-OAUTH}}. Client metadata applies to a registration; instances that share
-it can still have different capabilities on a particular request. Server
-metadata runs only from server to client, and `scope` concerns authorization,
-which a capability does not (CAP-2).
+{{IANA-OAUTH}}. The registry proposed in {{DTR}} defines values for the
+`completion_mode` request parameter and provides no HTTP field for signaling
+what a client can process at a protected resource. Client metadata applies to a
+registration; instances that share it can still have different capabilities on
+a particular request. Server metadata runs only from server to client, and
+`scope` concerns authorization, which a capability does not (CAP-2).
 
 ## Comparison with HTTP Preferences {#why-not-prefer}
 
