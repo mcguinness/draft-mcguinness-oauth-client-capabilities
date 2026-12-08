@@ -276,29 +276,19 @@ The kind of request decides which carrier conveys its request-level signal:
 | Request | Request-level signal |
 |---|---|
 | Authorization or token request, or a request to another endpoint where the server implements an extension that defines the parameter | `client_capabilities` request parameter ({{param}}) |
-| Pushed authorization request | `client_capabilities` request parameter, validated when pushed; it is the signal of the authorization request that the `request_uri` represents ({{signal-scope}}) |
+| Pushed authorization request | `client_capabilities` request parameter, validated when pushed ({{signal-scope}}) |
 | Protected resource request, including one to UserInfo | `OAuth-Client-Capabilities` field ({{field}}) |
-| Other authorization server request, such as introspection {{RFC7662}}, revocation {{RFC7009}}, registration {{RFC7591}}, or client configuration {{RFC7592}}, even when authorized with an access token | None: such a request has no effective set |
+| Other authorization server request, such as introspection {{RFC7662}}, revocation {{RFC7009}}, registration {{RFC7591}}, client configuration {{RFC7592}}, or device authorization {{RFC8628}}, at an endpoint where the server implements no extension that defines the parameter, even when authorized with an access token | None: such a request has no effective set |
 {: title="Carrier by kind of request"}
 
-A request to the device authorization endpoint {{RFC8628}} is in the last row
-unless the server implements an extension that defines the parameter there.
-
-A protected resource request is one with which a client accesses protected
-data or invokes a protected operation at a protected resource, including a
-resource that an authorization server hosts: a request to UserInfo carries the
-field.
-
-A request to an authorization server endpoint at which a client or another
-party performs an OAuth operation, such as obtaining, inspecting, or revoking a
-grant or token, or managing a registration, is in the last row unless it is a
-request to a parameter endpoint. It stays there even when authorized with an
-access token, and even if the endpoint's own specification calls it a
-protected resource: a request to the client configuration endpoint, which
-{{Section 2 of RFC7592}} calls one, has no effective set.
-
-At a protected resource, out-of-band knowledge that an extension defines also
-contributes to the effective set ({{precedence}}).
+A protected resource request accesses protected data or invokes a protected
+operation at a protected resource, including one that an authorization server
+hosts, such as UserInfo. A request to an authorization server endpoint at which
+a client or another party performs an OAuth operation, such as obtaining,
+inspecting, or revoking a grant or token, or managing a registration, is in
+the last row unless that endpoint is a parameter endpoint, even if its own
+specification calls it a protected resource, as {{Section 2 of RFC7592}} does
+for client configuration.
 
 ## Request Parameter {#param}
 
@@ -434,15 +424,10 @@ The value then has one of three outcomes:
 
 ## HTTP Field {#field}
 
-The `OAuth-Client-Capabilities` HTTP field allows a client to signal
-capabilities on a protected resource request, where a request parameter would
-have to share the query or content with the resource's own application
-protocol ({{asymmetry}}).
-
-The field asserts that whatever processes the response can process the
-behavior: the sender alone, or the sender together with another component on
-whose behalf it acts, as when an agent making a resource request relays a
-challenge to a component that completes it.
+The `OAuth-Client-Capabilities` field asserts that whatever processes the
+response can process the behavior named by each value in the field: the sender alone, or the sender together
+with another component on whose behalf it acts, as when an agent making a
+resource request relays a challenge to a component that completes it.
 
 A client MUST NOT send the field on a request it initiates, except on a
 protected resource request as {{carriers}} defines it, such as a request to
