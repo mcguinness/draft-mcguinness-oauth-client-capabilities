@@ -571,8 +571,8 @@ Decoding never lengthens a value, so a recipient that measures decoded octets
 admits at least every signal that this floor requires it to admit; it still
 applies a finite limit to the encoded length.
 
-A signal that exceeds a limit MUST be treated as invalid, so it contributes no
-values ({{param}}, {{field}}). A server MAY instead reject the request that
+A server MUST either treat a signal that exceeds a limit as invalid, so it
+contributes no values ({{param}}, {{field}}), or reject the request that
 carries the signal, using an error response appropriate to the endpoint or
 application protocol, such as `invalid_request` at an OAuth endpoint or an
 application-specific response from a protected resource.
