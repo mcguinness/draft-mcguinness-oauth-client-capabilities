@@ -1371,13 +1371,15 @@ the client constructs a URI for a user agent, which sends the HTTP request with
 its own fields, so a field the client sets cannot cross that redirect. A
 protected resource request is made directly over HTTP, but its query and
 content belong to the resource's own application protocol, which a request
-parameter would have to share. Two request carriers over one vocabulary is
-therefore the minimum that covers OAuth's topology.<a href="#section-1.1-1" class="pilcrow">¶</a></p>
+parameter would have to share. Supporting both authorization requests, which a
+user agent carries, and protected resource requests therefore takes two
+request carriers over one vocabulary.<a href="#section-1.1-1" class="pilcrow">¶</a></p>
 <p id="section-1.1-2">At the token endpoint, which the client calls directly, the parameter is still
 the carrier: OAuth endpoints are extended through registered request
 parameters, as <span>[<a href="#DTR" class="cite xref">DTR</a>]</span> does. The mappings in <a href="#existing-drafts" class="auto internal xref">Appendix B</a> use the
-parameter only at the token endpoint. Its use at the authorization endpoint
-anticipates extensions that change the authorization response.<a href="#section-1.1-2" class="pilcrow">¶</a></p>
+parameter only at the token endpoint. Whether any extension needs it at the
+authorization endpoint, to change the authorization response, is an open
+question.<a href="#section-1.1-2" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="open-world">
@@ -3001,7 +3003,8 @@ each behavior in <a href="#existing-drafts" class="auto internal xref">Appendix 
 requests and protected resource requests.<a href="#appendix-C.2-1" class="pilcrow">¶</a></p>
 <p id="appendix-C.2-2">As an HTTP field, though, <code>Prefer</code> cannot cross the redirect at the
 authorization endpoint (<a href="#asymmetry" class="auto internal xref">Section 1.1</a>), and it has no Request Object or
-pushed-request form, so a request parameter is needed in any case.<a href="#appendix-C.2-2" class="pilcrow">¶</a></p>
+pushed-request form. An extension that needs to signal a capability on an
+authorization request can use the request parameter (<a href="#param" class="auto internal xref">Section 5.1</a>).<a href="#appendix-C.2-2" class="pilcrow">¶</a></p>
 <p id="appendix-C.2-3">For the HTTP carrier alone, a registered preference listing capability values,
 such as <code>Prefer: oauth-client-capabilities="txn-challenge"</code>, could use the
 registry in <a href="#iana-registry" class="auto internal xref">Section 11.1</a>. A server whose application of a preference
