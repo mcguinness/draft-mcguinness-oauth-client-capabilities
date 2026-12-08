@@ -416,8 +416,9 @@ request that omits the field.
 A protected resource that advertises `client_capabilities_supported`
 ({{discovery}}) MUST allow the `OAuth-Client-Capabilities` field in any CORS
 preflight that it would allow if the preflight did not name the field. This
-never requires it to allow an origin, method, or other header that it would
-not otherwise allow.
+never requires it to allow an origin, method, or other header that it would not
+otherwise allow.
+
 A browser-based client SHOULD NOT send the field on a cross-origin request
 unless it knows that the protected resource allows the field, for example
 because the resource advertises `client_capabilities_supported`.
