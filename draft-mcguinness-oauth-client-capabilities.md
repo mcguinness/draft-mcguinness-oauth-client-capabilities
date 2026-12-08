@@ -703,7 +703,9 @@ assert a value, elicit the enabled behavior, and choose among the paths
 {{server-behavior}} permits, including a challenge it could relay to another
 user. CAP-3 ({{cap-3}}) requires each such behavior and path to be safe when
 the sender holds only the credentials the request carries, and an extension's
-security analysis states how.
+security analysis states how. For a behavior that solicits user approval, the
+extension's security analysis covers a sender that relays the challenge or
+repeatedly triggers approval prompts.
 
 ## Downgrade {#downgrade}
 
