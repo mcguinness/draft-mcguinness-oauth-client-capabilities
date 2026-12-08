@@ -455,8 +455,7 @@ The effective capability set is determined as follows:
 
 A signal that is absent, empty, invalid ({{param}}, {{field}}), or over a limit
 ({{limits}}) contributes no values, so the effective set is then empty apart
-from any out-of-band values. Nothing else contributes values; in particular, a server does not
-carry values over from an earlier request ({{signal-scope}}).
+from any out-of-band values. Nothing else contributes values.
 
 A server acts on a value from a carrier only where the specification defining
 the value makes it meaningful in that carrier and at that endpoint, as its
@@ -524,12 +523,11 @@ prohibition on rejection does not limit an extension's rule for a parameter of
 its own, such as Section 5.2 of {{DTR}}.
 
 Nor does the prohibition apply to a request that continues a behavior an
-earlier request already elicited, such as a poll of an issued deferral code.
-That request follows the rules for the behavior it continues. Each request in a
-sequence that an extension defines, such as a poll after a deferred response or
-a retry after a challenge, has its own effective set, and the extension states
-whether a follow-on request has to carry the value or continues the behavior
-that the originating request elicited ({{extension-contents}}).
+earlier request elicited, such as a poll of an issued deferral code; that
+request follows the rules for the behavior it continues. Each follow-on
+request, such as a poll or a retry after a challenge, has its own effective
+set, and the extension states whether the follow-on request has to carry the
+value ({{extension-contents}}).
 
 # Server Behavior {#server-behavior}
 
