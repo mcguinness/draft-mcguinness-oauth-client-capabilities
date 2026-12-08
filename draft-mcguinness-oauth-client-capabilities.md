@@ -475,9 +475,8 @@ server MUST ignore the field on any request to such an endpoint. The field
 plays no part in any other request to an authorization server either, even
 one authorized with an access token.
 
-Using only the request parameter at a parameter endpoint gives each request
-one unambiguous effective set, and allows Request Object or pushed-request
-protections where those apply.
+A client that can process a transaction challenge signals it on a protected
+resource request:
 
 ~~~ http-message
 GET /transfers/42 HTTP/1.1
