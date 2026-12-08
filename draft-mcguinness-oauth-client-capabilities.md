@@ -603,9 +603,9 @@ Can server discovery establish the requirement?
   parameters and token response members.
 
 Is the client selecting a particular option?
-: A parameter that names the requested option directly, such as a JWS `alg`
-  identifier, fits better; a capability set leaves the choice among advertised
-  client behaviors to the server.
+: A parameter that names the requested option directly, as a JWS `alg`
+  identifier does, fits better; a capability set leaves the choice among
+  advertised client behaviors to the server.
 
 This specification provides no delivery guarantee, and an extension MUST NOT
 rely on a capability signal or on `client_capabilities_supported` to supply
