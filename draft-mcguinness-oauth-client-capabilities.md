@@ -1267,12 +1267,11 @@ preference, as it may decline to exercise a capability, and `respond-async`
 lets a client indicate "its capability and preference for handling asynchronous
 responses" ({{Section 4.1 of RFC7240}}). A registered preference could carry
 each behavior in {{existing-drafts}} on direct HTTP requests, such as token
-requests and protected resource requests.
-
-As an HTTP field, though, `Prefer` cannot cross the redirect at the
-authorization endpoint ({{asymmetry}}), and it has no Request Object or
-pushed-request form. An extension that needs to signal a capability on an
-authorization request can use the request parameter ({{param}}).
+requests and protected resource requests. As an HTTP field, though, `Prefer`
+cannot cross the redirect at the authorization endpoint ({{asymmetry}}), and
+it has no Request Object or pushed-request form. An extension that needs to
+signal a capability on an authorization request can use the request parameter
+({{param}}).
 
 For the HTTP carrier alone, a registered preference listing capability values,
 such as `Prefer: oauth-client-capabilities="txn-challenge"`, could use the
