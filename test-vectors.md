@@ -61,6 +61,7 @@ With a Request Object:
 | (absent) | `client_capabilities=b` | (empty): the outside value is not used; b at a server that assembles an OpenID Connect request from both sources (OpenID Connect Core 1.0, Section 6.3.3) |
 | `"client_capabilities": ""` | `client_capabilities=b` | (empty): the empty string is treated as omitted and the outside value is not used; also (empty) at a server that assembles an OpenID Connect request from both sources, which selects the Request Object's member before treating its empty value as omitted |
 | `"client_capabilities": "b"` | `client_capabilities=c&client_capabilities=d` | b: the Request Object's value is used, so the outside copies are not counted |
+| (absent) | `client_capabilities=b&client_capabilities=c` | (empty): the outside copies are not used; at a server that assembles an OpenID Connect request from both sources, the outside parameters are the selected source, so both copies are counted and the request is rejected with `invalid_request` |
 *Request Object test vectors*
 
 A pushed authorization request is form-encoded (RFC 9126, Section 2), so the
