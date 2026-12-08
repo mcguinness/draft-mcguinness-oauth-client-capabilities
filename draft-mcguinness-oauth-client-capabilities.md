@@ -1086,9 +1086,9 @@ Specification Document(s):
 # Applying This Specification to Existing Drafts {#existing-drafts}
 
 This appendix is informative. It summarizes how the two extensions that
-motivated this work could use the mechanism. Both mappings are proposals:
-adopting one is for each extension's authors, who also specify how the
-existing and new signals coexist ({{extension-contents}}).
+motivated this work could use the mechanism. The mappings are proposals:
+adopting one is for each extension's authors, who also specify how the existing
+and new signals coexist ({{extension-contents}}).
 
 | Extension | Existing signal | Proposed value | Carrier |
 |---|---|---|---|
