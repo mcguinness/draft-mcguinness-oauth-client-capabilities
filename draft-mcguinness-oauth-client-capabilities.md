@@ -607,9 +607,9 @@ Is the client selecting a particular option?
   identifier does, fits better; a capability set leaves the choice among
   advertised client behaviors to the server.
 
-This specification provides no delivery guarantee, and an extension MUST NOT
-rely on a capability signal or on `client_capabilities_supported` to supply
-one; {{server-behavior}} leaves delivery to the server.
+An extension MUST NOT assume that a server will exercise a behavior merely
+because the client signals the corresponding capability or the server
+advertises it ({{server-behavior}}).
 
 ## What an Extension Defines {#extension-contents}
 
