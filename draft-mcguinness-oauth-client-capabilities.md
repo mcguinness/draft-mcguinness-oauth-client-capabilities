@@ -469,6 +469,9 @@ otherwise-valid signal of at most 4096 octets and at most 64 members, counting
 members before duplicates or unrecognized values are removed; a recipient MAY
 accept larger signals.
 
+A client SHOULD NOT send a signal that exceeds 4096 octets or contains more
+than 64 members, measured as specified in this section.
+
 The octets counted are those of the carrier's value, excluding its name and the
 surrounding message:
 
@@ -488,9 +491,6 @@ contributes no values ({{param}}, {{field}}), or reject the request that
 carries the signal, using an error response appropriate to the endpoint or
 application protocol, such as `invalid_request` at an OAuth endpoint or an
 application-specific response from a protected resource.
-
-A client SHOULD NOT send a signal that exceeds 4096 octets or contains more
-than 64 members, measured as specified in this section.
 
 ## Scope of a Signal {#signal-scope}
 
