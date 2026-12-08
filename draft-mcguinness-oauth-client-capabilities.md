@@ -11,7 +11,6 @@ workgroup: "Web Authorization Protocol"
 keyword:
  - OAuth
  - Client Capabilities
- - Extension Negotiation
  - Capability Signaling
 
 stand_alone: yes
