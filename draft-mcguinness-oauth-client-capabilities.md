@@ -477,6 +477,9 @@ carries the signal, using an error response appropriate to the endpoint or
 application protocol, such as `invalid_request` at an OAuth endpoint or an
 application-specific response from a protected resource.
 
+A client SHOULD NOT send a signal that exceeds 4096 octets or contains more
+than 64 members, measured as specified in this section.
+
 ## Scope of a Signal {#signal-scope}
 
 A request-level signal applies only to its own request, not to later requests
