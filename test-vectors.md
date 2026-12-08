@@ -151,10 +151,10 @@ Authorization with an access token does not change the kind.
 An invalid `client_capabilities_supported` member is ignored in its entirety
 ("Discovery"). A client that has a valid list should signal only values in it.
 
-| `client_capabilities_supported` | Values a client signals |
+| `client_capabilities_supported` | Values a client should limit its signal to |
 |---|---|
-| `["a", "b"]` | Only a and b |
-| `[]` | Nothing |
-| `"a"` | List ignored: not an array |
-| `["a", "*b"]` | List ignored: an element violates the `capability` production |
+| `["a", "b"]` | a and b |
+| `[]` | None |
+| `"a"` | As if it had no list: the value is not an array |
+| `["a", "*b"]` | As if it had no list: an element violates the `capability` production |
 *Discovery test vectors*
