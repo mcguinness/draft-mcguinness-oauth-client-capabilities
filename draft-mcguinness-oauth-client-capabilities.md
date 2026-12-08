@@ -655,7 +655,8 @@ choice justifies a capability value.
 
 client_capabilities_supported:
 : OPTIONAL. A JSON array of strings containing the capability values that the
-  server recognizes and may act upon.
+  server recognizes and may act upon. Its absence does not indicate that the
+  server fails to support this specification.
 
 This metadata member is defined for authorization server metadata {{RFC8414}}
 and for protected resource metadata {{RFC9728}}. In authorization server
@@ -663,9 +664,9 @@ metadata, the list covers requests to the authorization server's parameter
 endpoints. A protected resource that an authorization server hosts, such as
 UserInfo, is covered only by protected resource metadata of its own.
 
-If the value is not an array, or any element
-is not a string or does not conform to the `capability` production, the value
-of this member is invalid and MUST be ignored in its entirety.
+If the value is not an array, or any element is not a string or does not
+conform to the `capability` production, the value of this member is invalid
+and MUST be ignored in its entirety.
 
 What a client sends depends on whether it has the server's
 `client_capabilities_supported`:
@@ -677,11 +678,7 @@ What a client sends depends on whether it has the server's
   that does not recognize a value ignores it.
 
 Advertising recognized values lets a client that has the list bound request
-size and fingerprinting exposure, following the pattern of Client Hints
-{{RFC8942}}.
-
-Absence of `client_capabilities_supported` does not indicate that the server
-fails to support this specification.
+size and fingerprinting exposure.
 
 # Requirements for Extension Specifications {#extension-guidance}
 
