@@ -248,7 +248,7 @@ structure.
 
 A server cannot verify that a client implements what it signals, and a party
 other than the client can add, remove, or send a signal
-({{unverified-signals}}). The following three constraints keep that from
+({{unverified-signals}}, {{downgrade}}). The following three constraints keep that from
 weakening security. They are normative and apply to every registered capability
 value and to every use of the carriers in {{carriers}}. Meeting them is part of
 the admission criterion for the registry ({{eligibility}}).
@@ -816,26 +816,17 @@ registration SHOULD be sought once deployment becomes interoperable.
 
 # Security Considerations {#security-considerations}
 
-For general OAuth security considerations, see {{Section 10 of RFC6749}} and
-{{RFC9700}}. The security properties of capability signaling rest on
-{{invariants}}.
+The security properties of capability signaling rest on the invariants in
+{{invariants}}; for general OAuth security considerations, see
+{{Section 10 of RFC6749}} and {{RFC9700}}.
 
 ## Unverified Signals {#unverified-signals}
 
 A capability signal asserts, but does not prove, that the client implements the
 capability. Transport security, client authentication, or a Request Object
-{{RFC9101}} can authenticate the assertion or
-protect it from modification without proving it true. Servers MUST NOT treat a
-capability
-signal as evidence of client identity, client software version, or client
-trustworthiness.
-
-On the front channel, the user agent or another intermediary can modify a bare
-request parameter. Injection can produce a response the client cannot
-process, or steer the grant onto a path that a later request cannot
-complete; removal can deny optional functionality. Neither can weaken
-security, grant authorization, or skip evidence the enabled behavior
-requires ({{invariants}}).
+{{RFC9101}} can authenticate the assertion or protect it from modification
+without proving it true. Servers MUST NOT treat a capability signal as evidence
+of client identity, client software version, or client trustworthiness.
 
 A signal is not an access control. Any party that can send a request, including
 one holding a stolen authorization code, refresh token, or access token, can
@@ -847,25 +838,28 @@ security analysis states how its behavior meets it.
 
 ## Downgrade {#downgrade}
 
-Because capability signals may be removed by an adversary, each extension
-defines a safe absent-signal fallback ({{extension-contents}}), so removal
-costs client functionality, never a server security property.
+On the front channel, the user agent or another intermediary can modify a bare
+request parameter. Injection can produce a response the client cannot process,
+or steer the grant onto a path that a later request cannot complete; removal
+can deny optional functionality. Neither can weaken security, grant
+authorization, or skip evidence the enabled behavior requires
+({{invariants}}). Because each extension defines a safe absent-signal fallback
+({{extension-contents}}), removal costs client functionality, never a server
+security property.
 
-After request assembly ({{param-source}}), an absent or invalid signal contributes
-no values ({{precedence}}). At a protected resource, independently established
-out-of-band values still apply.
+After request assembly ({{param-source}}), an absent or invalid signal
+contributes no values ({{precedence}}). At a protected resource, independently
+established out-of-band values still apply.
 
-Injection and removal remain possible on the front channel
-({{unverified-signals}}). A signed Request Object or a
-pushed authorization request protects a front-channel signal only where the
-authorization server enforces its use, since otherwise an attacker can
-substitute an unprotected request: `require_signed_request_object`
-({{Section 10.5 of RFC9101}}) for Request Objects, and
-`require_pushed_authorization_requests` ({{Section 5 of RFC9126}}) or
-equivalent policy for pushed requests.
+A signed Request Object or a pushed authorization request protects a
+front-channel signal only where the authorization server enforces its use,
+since otherwise an attacker can substitute an unprotected request:
+`require_signed_request_object` ({{Section 10.5 of RFC9101}}) for Request
+Objects, and `require_pushed_authorization_requests`
+({{Section 5 of RFC9126}}) or equivalent policy for pushed requests.
 
-A security check that CAP-1 bars a capability from enabling belongs in policy or
-an authenticated negotiation mechanism.
+A security check that CAP-1 bars a capability from enabling belongs in policy
+or an authenticated negotiation mechanism.
 
 ## Denial of Service {#dos}
 
