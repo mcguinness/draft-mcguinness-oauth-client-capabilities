@@ -33,6 +33,9 @@ normative:
   RFC9126:
   RFC9651:
   RFC9728:
+  FETCH:
+    target: https://fetch.spec.whatwg.org/
+    title: "Fetch Living Standard"
 
 informative:
   RFC7240:
@@ -50,9 +53,6 @@ informative:
   IANA-OAUTH:
     target: https://www.iana.org/assignments/oauth-parameters/
     title: "OAuth Parameters"
-  FETCH:
-    target: https://fetch.spec.whatwg.org/
-    title: "Fetch Living Standard"
   OIDC:
     target: https://openid.net/specs/openid-connect-core-1_0.html
     title: "OpenID Connect Core 1.0"
