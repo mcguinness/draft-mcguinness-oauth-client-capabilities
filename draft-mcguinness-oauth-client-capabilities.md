@@ -156,10 +156,8 @@ Effective capability set:
   {{precedence}}. Also called the effective set.
 
 Parameter endpoint:
-: An endpoint at which the `client_capabilities` request parameter is defined:
-  the authorization, pushed authorization request, and token endpoints, and any
-  other endpoint where the server implements an extension that defines it
-  ({{param}}).
+: An endpoint for whose requests {{carriers}} assigns the `client_capabilities`
+  request parameter as the carrier.
 
 Request-level signal:
 : The signal carried on the request itself: the request parameter on a request
@@ -188,10 +186,8 @@ capability-list   = capability *( SP capability )
 
 A value is valid both as a sequence of `NQCHAR` in a form-encoded OAuth
 parameter ({{Appendix A of RFC6749}}) and as an `sf-token` in a structured
-field ({{Section 3.3.4 of RFC9651}}), so it has the same unquoted form in both
-carriers; for that reason this specification uses Tokens, although that
-section encourages new fields to use Strings. A value is at most 512 characters
-long, the Token length that every Structured Fields parser has to support
+field, so it has the same unquoted form in both carriers, and its 512-character
+limit is the Token length that every Structured Fields parser has to support
 ({{Section 3.3.4 of RFC9651}}).
 
 Capability values are case-sensitive. Four rules apply wherever a capability
