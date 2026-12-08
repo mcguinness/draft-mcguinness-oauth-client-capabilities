@@ -358,8 +358,8 @@ copy inside a Request Object and another outside it are not, because
 
 The `capability-list` production ({{values}}) is applied to the value after
 `application/x-www-form-urlencoded` decoding; inside a Request Object, the
-value is a JSON string containing a `capability-list`. The value then has one
-of three outcomes:
+value is a JSON string containing a `capability-list`. The value then falls
+into one of three cases:
 
 - Empty: the value is treated as omitted, as {{RFC6749}} requires, once
   repetition has been checked. An empty string in a Request Object is treated
