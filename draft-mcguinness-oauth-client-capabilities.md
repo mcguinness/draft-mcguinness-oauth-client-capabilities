@@ -701,25 +701,19 @@ of client identity, client software version, or client trustworthiness.
 A signal is not an access control. Any party that can send a request, including
 one holding a stolen authorization code, refresh token, or access token, can
 assert a value, elicit the enabled behavior, and choose among the paths
-{{server-behavior}} permits, including a challenge it could relay to another user.
-CAP-3 requires each enabled behavior and selectable path to be safe when such a
-party holds only the credentials the request carries, and an extension's
-security analysis states how its behavior meets it.
+{{server-behavior}} permits, including a challenge it could relay to another
+user. CAP-3 ({{cap-3}}) requires each such behavior and path to be safe when
+the sender holds only the credentials the request carries, and an extension's
+security analysis states how.
 
 ## Downgrade {#downgrade}
 
 On the front channel, the user agent or another intermediary can modify a bare
 request parameter. Injection can produce a response the client cannot process,
 or steer the grant onto a path that a later request cannot complete; removal
-can deny optional functionality. Neither can weaken security, grant
-authorization, or skip evidence the enabled behavior requires
-({{invariants}}). Because each extension defines a safe absent-signal fallback
-({{extension-contents}}), removal costs client functionality, never a server
-security property.
-
-After request assembly ({{param-source}}), an absent or invalid signal
-contributes no values ({{precedence}}). At a protected resource, independently
-established out-of-band values still apply.
+can deny optional functionality. The invariants ({{invariants}}) and each
+extension's safe fallback ({{extension-contents}}) keep either from weakening
+security.
 
 A signed Request Object or a pushed authorization request protects a
 front-channel signal only where the authorization server enforces its use,
