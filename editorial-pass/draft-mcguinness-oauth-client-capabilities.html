@@ -1394,9 +1394,9 @@ question.<a href="#section-1.1-2" class="pilcrow">¶</a></p>
 <a href="#section-1.2" class="section-number selfRef">1.2. </a><a href="#name-clients-without-prior-regis" class="section-name selfRef">Clients Without Prior Registration</a>
         </h3>
 <p id="section-1.2-1">Classic OAuth establishes client behavior at registration <span>[<a href="#RFC7591" class="cite xref">RFC7591</a>]</span>.
-Capabilities need no registration: a client identified by a published metadata
-document <span>[<a href="#CIMD" class="cite xref">CIMD</a>]</span>, like other clients unknown to an authorization server in
-advance, can signal them on its requests. Releases that share a client
+Clients can signal capabilities without prior client registration, including a
+client identified by a published metadata document <span>[<a href="#CIMD" class="cite xref">CIMD</a>]</span> and other clients
+unknown to an authorization server in advance. Releases that share a client
 identifier can signal different capabilities on individual requests
 (<a href="#staged-rollout" class="auto internal xref">Appendix A.3</a>).<a href="#section-1.2-1" class="pilcrow">¶</a></p>
 </section>
@@ -2236,8 +2236,9 @@ server may exercise after receiving the value, not a document:
 <code>draft-ietf-oauth-deferred-token-response</code> is not. A specification <span class="bcp14">MAY</span> register
 more than one value where a client can usefully implement part of it.<a href="#section-8.3-1" class="pilcrow">¶</a></p>
 <p id="section-8.3-2">A new revision of an extension registers a new value, rather than reusing the
-old one, when a client that implements the existing value could signal it and
-then receive a response it cannot process. The old value's change controller
+old one, if reusing it would let a client implementing either revision signal
+the value and then receive a response it cannot process from a server
+implementing the other revision. The old value's change controller
 can mark it obsolete (<a href="#iana-registry" class="auto internal xref">Section 11.1</a>), and a server can recognize both. A
 value <span class="bcp14">SHOULD NOT</span> carry a revision number, which is a document reference that
 means nothing once the draft is published. Where a revised behavior cannot be
@@ -3054,8 +3055,9 @@ clients that send that hint is a separate coexistence decision
 <a href="#appendix-C.1" class="section-number selfRef">C.1. </a><a href="#name-survey-of-existing-mechanis" class="section-name selfRef">Survey of Existing Mechanisms</a>
         </h3>
 <p id="appendix-C.1-1">OAuth has static client declarations <span>[<a href="#RFC7591" class="cite xref">RFC7591</a>]</span>, extensible server metadata
-<span>[<a href="#RFC8414" class="cite xref">RFC8414</a>]</span> <span>[<a href="#RFC9728" class="cite xref">RFC9728</a>]</span>, and per-extension signals. Client metadata describes
-a client and cannot vary by request or instance. Server metadata advertises
+<span>[<a href="#RFC8414" class="cite xref">RFC8414</a>]</span> <span>[<a href="#RFC9728" class="cite xref">RFC9728</a>]</span>, and per-extension signals. Client metadata applies
+to a registration; instances that share it can still have different
+capabilities on a particular request. Server metadata advertises
 server support and runs only from server to client. A capability is also
 unlike <code>scope</code>, which concerns authorization and is consented to and carried
 in the grant (CAP-2). Before this specification, the IANA "OAuth Parameters" registry group
