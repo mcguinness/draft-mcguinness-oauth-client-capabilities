@@ -577,9 +577,8 @@ application-specific response from a protected resource.
 ## Scope of a Signal {#signal-scope}
 
 A request-level signal applies only to that request, not to later requests in
-the grant. A server
-MUST NOT promote a request-level capability set to durable client metadata or
-to out-of-band knowledge.
+the grant. A server MUST NOT promote a request-level capability set to durable
+client metadata or to out-of-band knowledge.
 
 A pushed authorization request has no effective set of its own. The
 authorization server validates its `client_capabilities` value under
@@ -594,20 +593,21 @@ MUST NOT infer it from an earlier request in the grant.
 
 A server MUST NOT reject a request solely because its effective capability
 set lacks a value carried by an earlier request-level signal in the same
-grant. Such a request is processed under its own effective set. The server can still refuse it when no path that
-meets the grant's requirements can complete ({{selection}}). The test is
-whether, given the same grant state and the same request, the server would
-still refuse if it disregarded the earlier signal and any record of it: a
-verification still pending that prevents completing the request without the
-behavior passes; a stored record that the client sent the value earlier does
-not. That prohibition does not limit an extension's rule for a parameter of
+grant. Such a request is processed under its own effective set, and the server
+can still refuse it when no path that meets the grant's requirements can
+complete ({{selection}}). The test is a question: given the same request and
+grant state, would the server still refuse if it disregarded the earlier
+signal and any record of it? Only if so can it refuse. A verification still
+pending that prevents completing the request without the behavior answers yes;
+a stored record that the client sent the value earlier answers no. The
+prohibition on rejection does not limit an extension's rule for a parameter of
 its own, such as Section 5.2 of {{DTR}}.
 
-The prohibition also does not apply to a request that continues a behavior
-an earlier request already elicited, such as a poll of an issued deferral
-code, which follows the rules for that behavior. Each request in a sequence
-that an extension defines, such as a poll after a deferred response or a
-retry after a challenge, has its own effective set. The extension states
+Nor does the prohibition apply to a request that continues a behavior an
+earlier request already elicited, such as a poll of an issued deferral code.
+That request follows the rules for the behavior it continues. Each request in a
+sequence that an extension defines, such as a poll after a deferred response or
+a retry after a challenge, has its own effective set, and the extension states
 whether a follow-on request has to carry the value or continues the behavior
 that the originating request elicited ({{extension-contents}}).
 
