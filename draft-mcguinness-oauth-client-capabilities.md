@@ -36,6 +36,9 @@ normative:
   FETCH:
     target: https://fetch.spec.whatwg.org/
     title: "Fetch Living Standard"
+    author:
+      org: WHATWG
+    date: false
 
 informative:
   RFC7240:
