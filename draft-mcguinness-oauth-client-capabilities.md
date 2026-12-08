@@ -615,22 +615,19 @@ one; {{server-behavior}} leaves delivery to the server.
 An extension specification covers the following:
 
 Requests and carriers:
-: An extension states, in its specification, the carriers and endpoints at
-  which the value is meaningful, and which follow-on requests, such as polls or
-  retries, carry it ({{signal-scope}}). If the extension defines out-of-band
-  knowledge, it states how that knowledge is established, since no signal
-  withdraws it.
+: The carriers and endpoints at which the value is meaningful, and which
+  follow-on requests, such as polls or retries, carry it ({{signal-scope}}).
+  If the extension defines out-of-band knowledge, how that knowledge is
+  established, since no signal withdraws it.
 
 Other values and existing signals:
-: An extension states whether its value takes effect only with another value
-  in the same effective set, and what a server does when the set contains
-  values whose behaviors combine in one response or exclude each other.
-
-  An extension that already defines its own signal for a behavior, and
-  registers a value alongside or in place of it, specifies how the two
-  coexist: which advertisement shows that a server recognizes which signal,
-  and what a server that recognizes both does with a request whose signals
-  disagree. This specification does not decide that precedence.
+: Whether the value takes effect only with another value in the same
+  effective set, and what a server does when the set contains values whose
+  behaviors combine in one response or exclude each other. If the extension
+  already defines its own signal for the behavior, how the two coexist: which
+  advertisement shows that a server recognizes which signal, and what a server
+  that recognizes both does with a request whose signals disagree. This
+  specification does not decide that precedence.
 
 Fallback:
 : Because capability signals may be removed by an adversary, an extension MUST
@@ -644,8 +641,7 @@ Fallback:
   refusal when none is available, and never proceeding without it. An
   extension can specify refusal as its own fallback. A server can still take
   another path that meets the requirement, unless the extension requires
-  refusal for that request, as Section 5.2 of {{DTR}} does for a token request
-  that omits `deferred` after its own hint.
+  refusal for that request.
 
 Cost of false assertions:
 : Acting on a falsely asserted capability can consume server, downstream, and
