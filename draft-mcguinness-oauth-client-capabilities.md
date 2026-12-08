@@ -694,8 +694,11 @@ The security properties of capability signaling rest on the invariants in
 A capability signal asserts, but does not prove, that the client implements the
 capability. Transport security, client authentication, or a Request Object
 {{RFC9101}} can authenticate the assertion or protect it from modification
-without proving it true. Servers MUST NOT treat a capability signal as evidence
-of client identity, client software version, or client trustworthiness.
+without proving it true. TLS protects the field on each TLS connection. A
+standard DPoP proof does not cover `OAuth-Client-Capabilities`
+({{Section 4.2 of RFC9449}}). Servers MUST NOT treat a capability signal as
+evidence of client identity, client software version, or client
+trustworthiness.
 
 A signal is not an access control. Any party that can send a request, including
 one holding a stolen authorization code, refresh token, or access token, can
