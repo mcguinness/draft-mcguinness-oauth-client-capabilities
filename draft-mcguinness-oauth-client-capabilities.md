@@ -54,8 +54,15 @@ informative:
     target: https://www.iana.org/assignments/oauth-parameters/
     title: "OAuth Parameters"
   OIDC:
-    target: https://openid.net/specs/openid-connect-core-1_0.html
-    title: "OpenID Connect Core 1.0"
+    target: https://openid.net/specs/openid-connect-core-1_0-errata2.html
+    title: "OpenID Connect Core 1.0 incorporating errata set 2"
+    author:
+      - ins: N. Sakimura
+      - ins: J. Bradley
+      - ins: M. Jones
+      - ins: B. de Medeiros
+      - ins: C. Mortimore
+    date: 2023-12-15
 
 --- abstract
 
