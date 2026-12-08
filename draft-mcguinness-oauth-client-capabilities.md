@@ -685,48 +685,55 @@ it, and how to name the value.
 
 ## Eligibility {#eligibility}
 
-The admission criterion for the registry has two parts. A value meets the
-invariants in {{invariants}}, and it is justified on one of two grounds: that a
-server cannot safely exercise the behavior without it, or that a server
-choosing among several paths would otherwise select one the client cannot
-complete ({{selection}}). The second ground requires that the signal can change
-whether the operation completes, not merely make an already-workable path more
-convenient.
+A value meets the admission criterion for the registry if it meets all three
+invariants in {{invariants}} and is justified on either of two grounds:
 
-A property whose usefulness depends on its truth being established needs proof,
-and belongs in client attestation {{ABCA}}, a software statement {{RFC7591}},
-or an equivalent signed structure, not in a capability. A capability is an
-assertion; an extension that needs to bind it to a key or trust it in a policy
-decision has misclassified it.
+Safety:
+: A server cannot safely exercise the behavior without it.
 
-Prefer server-side discovery where it works. If the client-side behavior can be
-specified as a requirement conditioned on something the server advertises in
-its own metadata ({{RFC8414}} or {{RFC9728}}), specify it that way and register
-no capability. A capability is for behavior that cannot be made mandatory
-because the server cannot learn whether the client implements it. A new
-response parameter rarely needs one: Sections 4.1.2 and 5.1 of {{RFC6749}}
-already require clients to ignore unrecognized authorization response
-parameters and token response members.
+Path selection:
+: A server choosing among several paths would otherwise select one the client
+  cannot complete ({{selection}}). The signal has to be able to change whether
+  the operation completes, not merely make an already-workable path more
+  convenient.
 
-When a client requests one specific option from a list the server advertises,
-prefer a parameter that names the requested option directly. For example, a
-signing-algorithm parameter can use JWS `alg` identifiers from their existing
-registry. A capability set leaves the choice among advertised client behaviors
-to the server.
+An eligible capability can support staged rollout ({{staged-rollout}}). A need
+for staged rollout does not by itself make a behavior eligible.
 
-Issuer-wide behavior is often the intended design, and coupling it to a
-per-issuer metadata flag is a legitimate choice. {{RFC9207}} couples the
-advertisement to a server-wide delivery commitment, so a client can enforce
-that `iss` is present; a capability could not carry that commitment (see the
-next paragraph). An eligible capability can support staged rollout
-({{staged-rollout}}). A need for staged rollout does not by itself make a
-behavior eligible.
+Some behaviors fit another mechanism better. Three questions identify them:
+
+Does the property need proof?
+: A property whose usefulness depends on its truth being established needs
+  proof, and belongs in client attestation {{ABCA}}, a software statement
+  {{RFC7591}}, or an equivalent signed structure, not in a capability. A
+  capability is an assertion; an extension that needs to bind it to a key or
+  trust it in a policy decision has misclassified it.
+
+Can server discovery establish the requirement?
+: Prefer server-side discovery where it works. If the client-side behavior can
+  be specified as a requirement conditioned on something the server advertises
+  in its own metadata ({{RFC8414}} or {{RFC9728}}), specify it that way and
+  register no capability. A capability is for behavior that cannot be made
+  mandatory because the server cannot learn whether the client implements it.
+  A new response parameter rarely needs one: Sections 4.1.2 and 5.1 of
+  {{RFC6749}} already require clients to ignore unrecognized authorization
+  response parameters and token response members.
+
+Is the client selecting a particular option?
+: When a client requests one specific option from a list the server
+  advertises, prefer a parameter that names the requested option directly. For
+  example, a signing-algorithm parameter can use JWS `alg` identifiers from
+  their existing registry. A capability set leaves the choice among advertised
+  client behaviors to the server.
 
 This specification provides no delivery guarantee, and an extension MUST NOT
 rely on a capability signal or on `client_capabilities_supported` to supply
 one; {{server-behavior}} leaves delivery to the server. An extension that needs
 a delivery commitment defines it itself, along with how a client learns the
-server will honor it.
+server will honor it. Issuer-wide behavior is often the intended design, and
+coupling it to a per-issuer metadata flag is a legitimate choice: {{RFC9207}}
+couples the advertisement to a server-wide delivery commitment, so a client can
+enforce that `iss` is present. A capability could not carry that commitment.
 
 ## What an Extension Defines {#extension-contents}
 
