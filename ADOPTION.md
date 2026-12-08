@@ -141,8 +141,8 @@ dual-support server also lists `accept-deferred-response` in
 defer when the token request's effective set contains the value or its
 `completion_mode` includes `deferred`. In the second case the
 deferral comes from the extension's own parameter, not from an effective set.
-That is why this server, unlike the one in the draft's "Worked Adoption" and
-"Illustrative Registry Entry", can defer a request whose effective set lacks
+That is why this server, unlike the one in the draft's "Deferred Token Response" and
+"Illustrative Registry Entry" examples, can defer a request whose effective set lacks
 the value: there `completion_mode` is retired.
 
 The client instructions and the table below assume that the client sent no
