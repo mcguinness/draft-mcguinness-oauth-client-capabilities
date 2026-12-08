@@ -647,7 +647,8 @@ Cost of false assertions:
   human resources, such as pending state, approval prompts, and notifications
   to users ({{dos}}). An extension specification MUST analyze this cost and
   define any necessary rate-limiting, state-allocation, or replay protections,
-  such as limits on outstanding state per client and per grant.
+  for example, limits on outstanding state per grant or, where available, per
+  sender-constraining key.
 
 Fingerprinting:
 : A capability set contributes to fingerprinting ({{privacy-considerations}}).
