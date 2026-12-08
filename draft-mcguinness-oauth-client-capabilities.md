@@ -635,8 +635,7 @@ Fallback:
 : Because capability signals may be removed by an adversary, an extension MUST
   define a safe absent-signal fallback. An extension that cannot describe a
   fallback at least as conservative as the pre-extension behavior has not
-  satisfied CAP-1, whatever the value is named. The registration records the
-  fallback ({{iana-registry}}).
+  satisfied CAP-1. The registration records the fallback ({{iana-registry}}).
 
   If the enabled behavior is how a server obtains something it requires, the
   fallback is another path that meets the requirement ({{server-behavior}}), or
