@@ -1192,8 +1192,8 @@ metadata itself.
 
 ## Illustrative Registry Entry {#example-registration}
 
-The following is an illustrative entry for the deferred-response behavior in
-{{existing-drafts}}, filled in as {{iana-registry}} describes. It is not a
+The following illustrative entry for the deferred-response behavior in
+{{existing-drafts}}, filled in as {{iana-registry}} describes, is not a
 registration request.
 
 Capability Value:
