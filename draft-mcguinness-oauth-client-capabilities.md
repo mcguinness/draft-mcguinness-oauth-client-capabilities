@@ -718,10 +718,10 @@ security.
 
 A signed Request Object or a pushed authorization request protects a
 front-channel signal only where the authorization server enforces its use,
-since otherwise an attacker can substitute an unprotected request:
-`require_signed_request_object` ({{Section 10.5 of RFC9101}}) for Request
-Objects, and `require_pushed_authorization_requests`
-({{Section 5 of RFC9126}}) or equivalent policy for pushed requests.
+through `require_signed_request_object` ({{Section 10.5 of RFC9101}}) for
+Request Objects and `require_pushed_authorization_requests`
+({{Section 5 of RFC9126}}) or equivalent policy for pushed requests; otherwise
+an attacker can substitute an unprotected request.
 
 A security check that CAP-1 bars a capability from enabling belongs in policy
 or an authenticated negotiation mechanism.
