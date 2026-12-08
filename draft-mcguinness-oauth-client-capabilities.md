@@ -1297,23 +1297,21 @@ a Structured Fields List ({{field}}).
 ## Open Issues {#open-issues}
 {: removeinrfc="true"}
 
-Each issue links to its discussion in the repository's issue tracker.
-
-- Should a server report which capabilities it acted on, as `Preference-Applied`
-  {{RFC7240}} does? The current answer is no, because the response shows
-  whether the server exercised the behavior. See [#33](https://github.com/mcguinness/draft-mcguinness-oauth-client-capabilities/issues/33).
-- Should the HTTP field be named `Accept-OAuth-Capabilities`, after the
-  `Accept-*` family, rather than `OAuth-Client-Capabilities`, after
-  `OAuth-Client-Attestation` {{ABCA}}? See [#34](https://github.com/mcguinness/draft-mcguinness-oauth-client-capabilities/issues/34).
-- Should the HTTP carrier be a registered `Prefer` preference rather than a
-  dedicated field ({{why-not-prefer}})? See [#35](https://github.com/mcguinness/draft-mcguinness-oauth-client-capabilities/issues/35).
-- Should a registered client be able to declare a default capability set in its
-  client metadata, for requests that cannot carry the parameter, such as
-  refresh requests from a shared OAuth library? See [#36](https://github.com/mcguinness/draft-mcguinness-oauth-client-capabilities/issues/36).
 - Which extension needs a per-request signal at the authorization endpoint,
   and what in the authorization response changes as a result? Without one, a
   later revision may drop the parameter at the authorization and pushed
   authorization request endpoints. See [#37](https://github.com/mcguinness/draft-mcguinness-oauth-client-capabilities/issues/37).
+- Should the HTTP carrier be a registered `Prefer` preference rather than a
+  dedicated field ({{why-not-prefer}})? See [#35](https://github.com/mcguinness/draft-mcguinness-oauth-client-capabilities/issues/35).
+- If it stays a field, should it be named `Accept-OAuth-Capabilities`, after
+  the `Accept-*` family, rather than `OAuth-Client-Capabilities`, after
+  `OAuth-Client-Attestation` {{ABCA}}? See [#34](https://github.com/mcguinness/draft-mcguinness-oauth-client-capabilities/issues/34).
+- Should a server report which capabilities it acted on, as `Preference-Applied`
+  {{RFC7240}} does? The current answer is no, because the response shows
+  whether the server exercised the behavior. See [#33](https://github.com/mcguinness/draft-mcguinness-oauth-client-capabilities/issues/33).
+- Should a registered client be able to declare a default capability set in its
+  client metadata, for requests that cannot carry the parameter, such as
+  refresh requests from a shared OAuth library? See [#36](https://github.com/mcguinness/draft-mcguinness-oauth-client-capabilities/issues/36).
 
 # Acknowledgments
 {:numbered="false"}
