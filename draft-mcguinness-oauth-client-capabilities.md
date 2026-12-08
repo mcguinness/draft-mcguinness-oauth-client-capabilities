@@ -571,8 +571,8 @@ define a dedicated request parameter or HTTP field.
 
 ## Eligibility {#eligibility}
 
-A value meets the admission criterion for the registry if it meets all three
-invariants in {{invariants}} and is justified on either of two grounds:
+A value meets the admission criterion for the registry if it satisfies all
+three invariants in {{invariants}} and is justified on either of two grounds:
 
 Safety:
 : A server cannot safely exercise the behavior without it.
