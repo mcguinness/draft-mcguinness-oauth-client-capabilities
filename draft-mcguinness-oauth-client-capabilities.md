@@ -36,7 +36,6 @@ normative:
   RFC9728:
 
 informative:
-  RFC3261:
   RFC7240:
   RFC7120:
   RFC7009:
@@ -229,7 +228,7 @@ defined.
 Adding a capability value MUST NOT lower the assurance a server requires, or
 lead it to accept weaker client authentication, sender constraining, or user
 authentication than that assurance demands. Among paths that meet that
-assurance, a value can affect which one the server takes ({{selection}}).
+assurance, a value can affect which one the server takes ({{server-behavior}}).
 
 A capability MUST NOT enable a security check on behavior that occurs whether
 or not the value is present, including stricter validation of the client's own
@@ -499,8 +498,8 @@ A server MUST NOT reject a request solely because its effective capability
 set lacks a value carried by an earlier request-level signal in the same
 grant. Such a request is processed under its own effective set, and the server
 can still refuse it when no path that meets the grant's requirements can
-complete ({{selection}}). The test is a question: given the same request and
-grant state, would the server still refuse if it disregarded the earlier
+complete ({{server-behavior}}). The test is a question: given the same request
+and grant state, would the server still refuse if it disregarded the earlier
 signal and any record of it? Only if so can it refuse. A verification still
 pending that prevents completing the request without the behavior answers yes;
 a stored record that the client sent the value earlier answers no. The
@@ -516,40 +515,28 @@ value ({{extension-contents}}).
 
 # Server Behavior {#server-behavior}
 
-A server can decline to exercise a capability that it recognizes, advertises
-({{discovery}}), or receives. Neither signaling a capability nor advertising it
-entitles a client to the corresponding behavior, and a client cannot require
-support by sending a capability, as a SIP `Require` header field {{RFC3261}}
-can.
+A server MUST determine the assurance a request requires without reference to
+the capability set. It MAY use the set to choose among paths that meet that
+requirement. If no such path is available, it MUST refuse the request. For
+example, a protected resource that needs more assurance for a request might
+return a transaction authorization challenge, request step-up authentication,
+or refuse; the effective capability set can help it choose a path the client
+asserts it can complete. Without the requirement to determine assurance first,
+removing a value could steer the server to a weaker path, reintroducing the
+downgrade CAP-1 prevents. {{eligibility}} states when such a choice justifies
+a capability value.
 
-An unrecognized capability value never causes a server to reject a request
-({{values}}). The processing rules state when a server can reject an oversized
-signal ({{limits}}) and when it rejects a repeated request parameter
-({{param-repetition}}).
+A server can also decline to exercise a capability that it recognizes,
+advertises ({{discovery}}), or receives. Neither signaling a capability nor
+advertising it entitles a client to the corresponding behavior, and a client
+cannot require support by sending a capability. {{precedence}} says where a
+value is meaningful, and {{signal-scope}} when a later request in a grant can
+be refused.
 
 This specification does not define an error for an absent capability. An
 extension MAY define an error for a case in which the server cannot proceed
 without a particular client-side behavior. The error reports the extension's
-condition; it does not turn the signal into an authorization input, and CAP-1
-still prevents the absence of a value from weakening security. An extension
-can also refuse a request when the effective capability set provides no usable
-processing path ({{selection}}).
-
-## Selecting Among Alternatives {#selection}
-
-A server MUST determine the assurance a request requires without reference to
-the capability set. It MAY use the set to choose among paths that meet that
-requirement. If no such path is available, it MUST refuse the request.
-
-For example, a protected resource that needs more assurance for a request
-might return a transaction authorization challenge, request step-up
-authentication, or refuse. The effective capability set can help it choose a
-path the client asserts it can complete.
-
-Without the requirement to determine assurance first, removing a value could
-steer the server to a weaker path,
-reintroducing the downgrade CAP-1 prevents. {{eligibility}} states when such a
-choice justifies a capability value.
+condition; it does not turn the signal into an authorization input.
 
 # Discovery {#discovery}
 
@@ -596,9 +583,9 @@ Safety:
 
 Path selection:
 : A server choosing among several paths would otherwise select one the client
-  cannot complete ({{selection}}). The signal has to be able to change whether
-  the operation completes, not merely make an already-workable path more
-  convenient.
+  cannot complete ({{server-behavior}}). The signal has to be able to change
+  whether the operation completes, not merely make an already-workable path
+  more convenient.
 
 An eligible capability can support staged rollout ({{example-deferred-response}}). A need
 for staged rollout does not by itself make a behavior eligible.
@@ -661,7 +648,7 @@ Fallback:
   fallback ({{iana-registry}}).
 
   If the enabled behavior is how a server obtains something it requires, the
-  fallback is another path that meets the requirement ({{selection}}), or
+  fallback is another path that meets the requirement ({{server-behavior}}), or
   refusal when none is available, and never proceeding without it. An
   extension can specify refusal as its own fallback. A server can still take
   another path that meets the requirement, unless the extension requires
@@ -726,7 +713,7 @@ of client identity, client software version, or client trustworthiness.
 A signal is not an access control. Any party that can send a request, including
 one holding a stolen authorization code, refresh token, or access token, can
 assert a value, elicit the enabled behavior, and choose among the paths
-{{selection}} permits, including a challenge it could relay to another user.
+{{server-behavior}} permits, including a challenge it could relay to another user.
 CAP-3 requires each enabled behavior and selectable path to be safe when such a
 party holds only the credentials the request carries, and an extension's
 security analysis states how its behavior meets it.
@@ -854,8 +841,8 @@ Designated experts evaluating a registration request should:
 - confirm that the value satisfies CAP-1 through CAP-3 in {{invariants}} and is
   justified on one of the grounds in {{eligibility}};
 - confirm that the specification meets the requirements this document places
-  on extensions, including those in {{param}}, {{server-behavior}},
-  {{selection}}, and {{extension-contents}};
+  on extensions, including those in {{param}}, {{server-behavior}}, and
+  {{extension-contents}};
 - confirm that the registered absent-signal behavior is at least as
   conservative as what the server would apply had the value never been
   defined;
@@ -1026,9 +1013,9 @@ stop signaling on its next request.
 ## Challenge at a Protected Resource {#example-protected-resource}
 
 In this example, a payment at the resource requires transaction-specific
-approval, whatever the request carries ({{selection}}). The example adopts the transaction challenge behavior
-as {{existing-drafts}} proposes and changes only how the client signals that it
-can process the challenge; the challenge, and how the client completes it, are
+approval, whatever the request carries ({{server-behavior}}). The example
+adopts the transaction challenge behavior as {{existing-drafts}} proposes and
+changes only how the client signals that it can process the challenge; the challenge, and how the client completes it, are
 those {{TXN-CHALLENGE}} defines.
 
 The protected resource advertises the value in its metadata {{RFC9728}}
@@ -1079,7 +1066,7 @@ if it knew out of band that the client supports challenges (Section 4.1 of
 set ({{precedence}}). With neither, it does not return the challenge.
 
 Approval remains required in every case: without the value, the resource
-refuses the request unless another path meets that requirement ({{selection}},
+refuses the request unless another path meets that requirement ({{server-behavior}},
 {{cap-1}}). Signaling the value authorizes nothing ({{cap-2}}): when the
 resource challenges, it accepts the payment only with an access token bound to
 the challenged transaction (Section 6.2 of {{TXN-CHALLENGE}}). Nor does it rely

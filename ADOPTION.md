@@ -33,7 +33,7 @@ endpoint, such as the device authorization endpoint, DTR would define the
 request parameter there ("Request Parameter"). The authorization server can
 act on a declaration for the originating grant as Section 5.2 of DTR
 describes for a hint, provided the assurance the grant requires is decided
-without it ("Selecting Among Alternatives") and no consent requirement is
+without it ("Server Behavior") and no consent requirement is
 relaxed (CAP-2).
 
 The rule in Section 5.2 of DTR that a token request omitting `deferred` after
@@ -94,7 +94,7 @@ response_type=code&client_id=https%3A%2F%2Fapp.example%2Fclient
 ~~~
 
 The authorization server can use the declaration in choosing a path for the
-grant ("Selecting Among Alternatives"), but does not reject a token request for
+grant ("Server Behavior"), but does not reject a token request for
 omitting the value ("Scope of a Signal").
 
 In the claims of a Request Object, the value is a JSON string, not an array
