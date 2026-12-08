@@ -557,10 +557,10 @@ conform to the `capability` production, the value of this member is invalid
 and MUST be ignored in its entirety.
 
 A client that has a server's `client_capabilities_supported` SHOULD include in
-a request-level signal to that server only values that appear in it. A client
-that does not have the list MAY signal values without retrieving it first,
-except as {{field}} limits for browser-based clients; a server that does not
-recognize a value ignores it.
+a request-level signal to that server only values that appear in the list. A
+client that does not have the list MAY signal values without retrieving it
+first, except as {{field}} limits for browser-based clients; a server that does
+not recognize a value ignores it.
 
 # Requirements for Extension Specifications {#extension-guidance}
 
