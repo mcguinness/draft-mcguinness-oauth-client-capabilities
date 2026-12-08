@@ -740,48 +740,54 @@ enforce that `iss` is present. A capability could not carry that commitment.
 
 ## What an Extension Defines {#extension-contents}
 
-An extension states, in the registration, the carriers and endpoints at which
-the value is meaningful, and which follow-on requests, such as polls or
-retries, carry it ({{signal-scope}}). If the extension defines out-of-band
-knowledge, it states how that knowledge is established, since no signal
-withdraws it.
+An extension specification covers the following:
 
-An extension also states how its value relates to other values: whether it
-takes effect only with another value in the same effective set, and what a
-server does when the set contains values whose behaviors combine in one
-response or exclude each other.
+Requests and carriers:
+: An extension states, in the registration, the carriers and endpoints at
+  which the value is meaningful, and which follow-on requests, such as polls or
+  retries, carry it ({{signal-scope}}). If the extension defines out-of-band
+  knowledge, it states how that knowledge is established, since no signal
+  withdraws it.
 
-An extension that already defines its own signal for a behavior, and registers
-a value alongside or in place of it, specifies how the two coexist: which
-advertisement shows that a server recognizes which signal, and what a server
-that recognizes both does with a request whose signals disagree. This
-specification does not decide that precedence.
+Other values and existing signals:
+: An extension states whether its value takes effect only with another value
+  in the same effective set, and what a server does when the set contains
+  values whose behaviors combine in one response or exclude each other.
 
-Because capability signals may be removed by an adversary, an extension MUST
-define a safe absent-signal fallback. An extension that cannot describe a
-fallback at least as conservative as the pre-extension behavior has not
-satisfied CAP-1, whatever the value is named. The registration records the
-fallback ({{iana-registry}}).
+  An extension that already defines its own signal for a behavior, and
+  registers a value alongside or in place of it, specifies how the two
+  coexist: which advertisement shows that a server recognizes which signal,
+  and what a server that recognizes both does with a request whose signals
+  disagree. This specification does not decide that precedence.
 
-If the enabled behavior is how a server obtains something it requires, the
-fallback is another path that meets the requirement ({{selection}}), or
-refusal when none is available, and never proceeding without it. An
-extension can specify refusal as its own fallback. A server can still take
-another path that meets the requirement, unless the extension requires
-refusal for that request, as Section 5.2 of {{DTR}} does for a token request
-that omits `deferred` after its own hint.
+Fallback:
+: Because capability signals may be removed by an adversary, an extension MUST
+  define a safe absent-signal fallback. An extension that cannot describe a
+  fallback at least as conservative as the pre-extension behavior has not
+  satisfied CAP-1, whatever the value is named. The registration records the
+  fallback ({{iana-registry}}).
 
-Acting on a falsely asserted capability can consume server, downstream, and
-human resources, such as pending state, approval prompts, and notifications to
-users ({{dos}}). An extension specification MUST analyze this cost and define
-any necessary rate-limiting, state-allocation, or replay protections, such as
-limits on outstanding state per client and per grant.
+  If the enabled behavior is how a server obtains something it requires, the
+  fallback is another path that meets the requirement ({{selection}}), or
+  refusal when none is available, and never proceeding without it. An
+  extension can specify refusal as its own fallback. A server can still take
+  another path that meets the requirement, unless the extension requires
+  refusal for that request, as Section 5.2 of {{DTR}} does for a token request
+  that omits `deferred` after its own hint.
 
-A capability set contributes to fingerprinting ({{privacy-considerations}}).
-Specifications defining capabilities whose availability depends on the
-deployment environment MUST assess whether signaling them creates a useful
-fingerprint and SHOULD choose names that describe behavior without exposing
-implementation details.
+Cost of false assertions:
+: Acting on a falsely asserted capability can consume server, downstream, and
+  human resources, such as pending state, approval prompts, and notifications
+  to users ({{dos}}). An extension specification MUST analyze this cost and
+  define any necessary rate-limiting, state-allocation, or replay protections,
+  such as limits on outstanding state per client and per grant.
+
+Fingerprinting:
+: A capability set contributes to fingerprinting ({{privacy-considerations}}).
+  Specifications defining capabilities whose availability depends on the
+  deployment environment MUST assess whether signaling them creates a useful
+  fingerprint and SHOULD choose names that describe behavior without exposing
+  implementation details.
 
 ## Naming Guidance {#naming}
 
