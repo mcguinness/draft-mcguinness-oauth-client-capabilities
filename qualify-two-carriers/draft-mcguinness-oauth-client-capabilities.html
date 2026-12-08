@@ -3003,8 +3003,8 @@ each behavior in <a href="#existing-drafts" class="auto internal xref">Appendix 
 requests and protected resource requests.<a href="#appendix-C.2-1" class="pilcrow">¶</a></p>
 <p id="appendix-C.2-2">As an HTTP field, though, <code>Prefer</code> cannot cross the redirect at the
 authorization endpoint (<a href="#asymmetry" class="auto internal xref">Section 1.1</a>), and it has no Request Object or
-pushed-request form, so the authorization endpoint needs a request parameter
-in any case.<a href="#appendix-C.2-2" class="pilcrow">¶</a></p>
+pushed-request form. An extension that needs to signal a capability on an
+authorization request can use the request parameter (<a href="#param" class="auto internal xref">Section 5.1</a>).<a href="#appendix-C.2-2" class="pilcrow">¶</a></p>
 <p id="appendix-C.2-3">For the HTTP carrier alone, a registered preference listing capability values,
 such as <code>Prefer: oauth-client-capabilities="txn-challenge"</code>, could use the
 registry in <a href="#iana-registry" class="auto internal xref">Section 11.1</a>. A server whose application of a preference

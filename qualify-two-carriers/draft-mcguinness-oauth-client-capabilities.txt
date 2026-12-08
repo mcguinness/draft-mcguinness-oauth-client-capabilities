@@ -1544,8 +1544,9 @@ C.2.  Comparison with HTTP Preferences
 
    As an HTTP field, though, Prefer cannot cross the redirect at the
    authorization endpoint (Section 1.1), and it has no Request Object or
-   pushed-request form, so the authorization endpoint needs a request
-   parameter in any case.
+   pushed-request form.  An extension that needs to signal a capability
+   on an authorization request can use the request parameter
+   (Section 5.1).
 
    For the HTTP carrier alone, a registered preference listing
    capability values, such as Prefer: oauth-client-capabilities="txn-
