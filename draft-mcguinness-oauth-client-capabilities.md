@@ -581,31 +581,29 @@ Path selection:
   whether the operation completes, not merely make an already-workable path
   more convenient.
 
-An eligible capability can support staged rollout ({{example-deferred-response}}). A need
-for staged rollout does not by itself make a behavior eligible.
+An eligible capability can support staged rollout
+({{example-deferred-response}}). A need for staged rollout does not by itself
+make a behavior eligible.
 
 Some behaviors fit another mechanism better. Three questions identify them:
 
 Does the property need proof?
 : A property whose usefulness depends on its truth being established needs
-  proof, which a capability cannot give. A capability is an assertion; an extension that needs to bind it to a key or
-  trust it in a policy decision has misclassified it.
+  proof, which a capability, being an assertion, cannot give; an extension that
+  needs to bind a capability to a key or trust it in a policy decision has
+  misclassified it.
 
 Can server discovery establish the requirement?
-: Prefer server-side discovery where it works. If the client-side behavior can
-  be specified as a requirement conditioned on something the server advertises
-  in its own metadata ({{RFC8414}} or {{RFC9728}}), specify it that way and
-  register no capability. A capability is for behavior that cannot be made
-  mandatory because the server cannot learn whether the client implements it.
-  A new response parameter rarely needs one: Sections 4.1.2 and 5.1 of
-  {{RFC6749}} already require clients to ignore unrecognized authorization
-  response parameters and token response members.
+: If the client-side behavior can be made a requirement conditioned on
+  something the server advertises in its own metadata ({{RFC8414}} or
+  {{RFC9728}}), specify it that way and register no capability. A new response
+  parameter rarely needs one, since Sections 4.1.2 and 5.1 of {{RFC6749}}
+  already require clients to ignore unrecognized authorization response
+  parameters and token response members.
 
 Is the client selecting a particular option?
-: When a client requests one specific option from a list the server
-  advertises, prefer a parameter that names the requested option directly. For
-  example, a signing-algorithm parameter can use JWS `alg` identifiers from
-  their existing registry. A capability set leaves the choice among advertised
+: A parameter that names the requested option directly, such as a JWS `alg`
+  identifier, fits better; a capability set leaves the choice among advertised
   client behaviors to the server.
 
 This specification provides no delivery guarantee, and an extension MUST NOT
