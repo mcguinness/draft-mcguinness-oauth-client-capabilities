@@ -329,6 +329,8 @@ client_capabilities:
 : OPTIONAL. A space-delimited list of capability values, as defined in
   {{values}}.
 
+### Sending the Parameter {#param-sending}
+
 The parameter is defined for use at the authorization endpoint and token
 endpoint. A pushed authorization request can carry this parameter as specified
 by {{RFC9126}}. The parameter MAY appear inside a Request Object {{RFC9101}}.
@@ -361,17 +363,31 @@ endpoint's specification also requires unrecognized request parameters to be
 ignored, as {{Section 3.1 of RFC8628}} does at the device authorization
 endpoint.
 
-The `capability-list` production ({{syntax}}) is applied to the parameter's
-value after `application/x-www-form-urlencoded` decoding. An empty value is
-treated as omitted, as required by {{RFC6749}}, except that it still counts as
-an occurrence when checking for repetition. A non-empty value that does not
-match this production, including a value with leading, trailing, or repeated
-spaces, is invalid. A recipient MUST treat an invalid value as contributing
-no values and MUST NOT reject the request solely because the value is invalid,
-except as permitted by {{limits}}.
-
 The parameter MUST NOT be sent with an empty value. A client that wants an
 empty effective set omits the parameter.
+
+Where the parameter would otherwise be carried in the query component of an
+authorization request URI, a pushed authorization request {{RFC9126}} bounds
+URI growth and keeps the list off the user agent; passing a Request Object
+{{RFC9101}} by value does not reduce URI size. {{privacy-considerations}}
+covers a client that considers its capability set sensitive.
+
+### Selecting the Copy That Applies {#param-source}
+
+The parameter is not repeatable: a client sends its list as one space-delimited
+value. A request's parameters are those in the location its endpoint uses for
+the request method:
+
+- the query component of a GET request to the authorization endpoint; and
+- the form-encoded content of a POST request to the authorization endpoint
+  (Section 3.1.2.1 of {{OIDC}}), the pushed authorization request endpoint
+  ({{Section 2.1 of RFC9126}}), or the token endpoint (for example,
+  {{Section 4.1.3 of RFC6749}}).
+
+An extension that defines the parameter at another endpoint states the
+location there. A copy outside the location its endpoint uses, such as in
+the query component of a POST request, is not a parameter of the request: it
+is neither used nor counted.
 
 When an authorization request uses a Request Object, the authorization server
 uses only the parameters inside it ({{Section 6.3 of RFC9101}}). A
@@ -398,25 +414,7 @@ sends a pushed authorization request instead, or a Request Object to an
 authorization server that uses only the parameters inside it
 ({{Section 6.3 of RFC9101}}).
 
-Inside a Request Object, the value is a JSON string containing a
-`capability-list`. An empty string is treated as omitted, as for the
-form-encoded parameter, and a value of any other JSON type, including `null`,
-is invalid.
-
-The parameter is not repeatable: a client sends its list as one space-delimited
-value. A request's parameters are those in the location its endpoint uses for
-the request method:
-
-- the query component of a GET request to the authorization endpoint; and
-- the form-encoded content of a POST request to the authorization endpoint
-  (Section 3.1.2.1 of {{OIDC}}), the pushed authorization request endpoint
-  ({{Section 2.1 of RFC9126}}), or the token endpoint (for example,
-  {{Section 4.1.3 of RFC6749}}).
-
-An extension that defines the parameter at another endpoint states the
-location there. A copy outside the location its endpoint uses, such as in
-the query component of a POST request, is not a parameter of the request: it
-is neither used nor counted.
+### Repetition {#param-repetition}
 
 An authorization server counts occurrences among the parameters it processes,
 after the Request Object, pushed request, and assembly rules above select
@@ -432,11 +430,21 @@ Rejecting a repetition keeps a server that would use the first copy and one
 that would use the last from deriving opposite sets from one request. This
 differs from an invalid value, which is not rejected.
 
-Where the parameter would otherwise be carried in the query component of an
-authorization request URI, a pushed authorization request {{RFC9126}} bounds
-URI growth and keeps the list off the user agent; passing a Request Object
-{{RFC9101}} by value does not reduce URI size. {{privacy-considerations}}
-covers a client that considers its capability set sensitive.
+### Interpreting the Value {#param-value}
+
+The `capability-list` production ({{syntax}}) is applied to the parameter's
+value after `application/x-www-form-urlencoded` decoding. An empty value is
+treated as omitted, as required by {{RFC6749}}, except that it still counts as
+an occurrence when checking for repetition. A non-empty value that does not
+match this production, including a value with leading, trailing, or repeated
+spaces, is invalid. A recipient MUST treat an invalid value as contributing
+no values and MUST NOT reject the request solely because the value is invalid,
+except as permitted by {{limits}}.
+
+Inside a Request Object, the value is a JSON string containing a
+`capability-list`. An empty string is treated as omitted, as for the
+form-encoded parameter, and a value of any other JSON type, including `null`,
+is invalid.
 
 ## HTTP Field {#field}
 
@@ -486,7 +494,6 @@ the message as malformed, this specification takes the first, and applies it
 to invalid members as well.
 
 A recipient MUST ignore parameters.
-
 
 A server MUST list `OAuth-Client-Capabilities` in the `Vary` field, or send
 `Vary: *` ({{Section 12.5.5 of RFC9110}}), on every response whose status code,
