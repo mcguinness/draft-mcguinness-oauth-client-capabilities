@@ -555,8 +555,10 @@ Servers MUST apply finite limits to the encoded length, number of members, and
 resources consumed while parsing a signal. Those limits MUST admit any
 otherwise-valid signal of at most 4096 octets and at most 64 members, counting
 members before duplicates or unrecognized values are removed; a recipient MAY
-accept larger signals. The octets counted are those of the carrier's value,
-excluding its name and the surrounding message:
+accept larger signals.
+
+The octets counted are those of the carrier's value, excluding its name and the
+surrounding message:
 
 | Carrier | Octets counted |
 |---|---|
