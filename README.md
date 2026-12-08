@@ -27,7 +27,7 @@ Both define the same normative shape with different carriers. Either could adopt
 
 * [OAuth Client ID Metadata Document](https://datatracker.ietf.org/doc/draft-ietf-oauth-client-id-metadata-document/) (identifying clients without prior registration)
 * [OAuth 2.0 Software Statement Issuance](https://datatracker.ietf.org/doc/draft-mcguinness-oauth-software-statement-issuance/) (signed client metadata)
-* [OAuth 2.0 Client Instance Assertion](https://datatracker.ietf.org/doc/draft-mcguinness-oauth-client-instance-assertion/) (instance layer; see the open issue on a client metadata default)
+* [OAuth 2.0 Client Instance Assertion](https://datatracker.ietf.org/doc/draft-mcguinness-oauth-client-instance-assertion/) (instance layer; see [#36](https://github.com/mcguinness/draft-mcguinness-oauth-client-capabilities/issues/36) on a client metadata default)
 
 ## Contributing
 

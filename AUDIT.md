@@ -318,7 +318,8 @@ properties show why one would serve CIMD clients poorly.
 The conclusion: **for CIMD-identified clients the request parameter is the
 carrier.** A client metadata default would be a narrow optimization, appropriate
 only where a capability is non-sensitive and genuinely universal across every
-deployment of the software; the draft leaves it as an open issue.
+deployment of the software; the draft leaves it as an open issue
+([#36](https://github.com/mcguinness/draft-mcguinness-oauth-client-capabilities/issues/36)).
 
 ## Client attestation: not a capability, and a counter-example worth copying
 
