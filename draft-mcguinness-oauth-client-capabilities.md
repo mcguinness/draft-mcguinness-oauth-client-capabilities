@@ -481,7 +481,7 @@ application-specific response from a protected resource.
 ## Scope of a Signal {#signal-scope}
 
 A request-level signal applies only to its own request, not to later requests
-in the grant. A server MUST NOT promote a request-level capability set to
+in the grant. A server MUST NOT promote the values of a request-level signal to
 durable client metadata or to out-of-band knowledge.
 
 A pushed authorization request has no effective set of its own. The
