@@ -39,7 +39,6 @@ informative:
   RFC3261:
   RFC7240:
   RFC7120:
-  RFC9207:
   RFC7009:
   RFC7591:
   RFC7592:
@@ -686,9 +685,7 @@ Some behaviors fit another mechanism better. Three questions identify them:
 
 Does the property need proof?
 : A property whose usefulness depends on its truth being established needs
-  proof, and belongs in client attestation {{ABCA}}, a software statement
-  {{RFC7591}}, or an equivalent signed structure, not in a capability. A
-  capability is an assertion; an extension that needs to bind it to a key or
+  proof, which a capability cannot give. A capability is an assertion; an extension that needs to bind it to a key or
   trust it in a policy decision has misclassified it.
 
 Can server discovery establish the requirement?
@@ -710,12 +707,7 @@ Is the client selecting a particular option?
 
 This specification provides no delivery guarantee, and an extension MUST NOT
 rely on a capability signal or on `client_capabilities_supported` to supply
-one; {{server-behavior}} leaves delivery to the server. An extension that needs
-a delivery commitment defines it itself, along with how a client learns the
-server will honor it. Issuer-wide behavior is often the intended design, and
-coupling it to a per-issuer metadata flag is a legitimate choice: {{RFC9207}}
-couples the advertisement to a server-wide delivery commitment, so a client can
-enforce that `iss` is present. A capability could not carry that commitment.
+one; {{server-behavior}} leaves delivery to the server.
 
 ## What an Extension Defines {#extension-contents}
 
