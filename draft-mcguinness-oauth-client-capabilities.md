@@ -743,7 +743,7 @@ enforce that `iss` is present. A capability could not carry that commitment.
 An extension specification covers the following:
 
 Requests and carriers:
-: An extension states, in the registration, the carriers and endpoints at
+: An extension states, in its specification, the carriers and endpoints at
   which the value is meaningful, and which follow-on requests, such as polls or
   retries, carry it ({{signal-scope}}). If the extension defines out-of-band
   knowledge, it states how that knowledge is established, since no signal
@@ -957,7 +957,7 @@ Carriers:
 
 Endpoints:
 : The endpoints or request types at which the value is meaningful, where
-  applicable.
+  applicable, including which follow-on requests carry it.
 
 Change Controller:
 : For values defined in IETF stream documents, the IETF. Otherwise, the party
