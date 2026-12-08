@@ -1110,14 +1110,12 @@ This appendix is informative.
 ## Survey of Existing Mechanisms {#survey}
 
 OAuth has static client declarations {{RFC7591}}, extensible server metadata
-{{RFC8414}} {{RFC9728}}, and per-extension signals. Client metadata applies
-to a registration; instances that share it can still have different
-capabilities on a particular request. Server metadata advertises
-server support and runs only from server to client. A capability is also
-unlike `scope`, which concerns authorization and is consented to and carried
-in the grant (CAP-2). Before this specification, the IANA "OAuth Parameters" registry group
-contained no generic client capability parameter, field, or registry
-{{IANA-OAUTH}}.
+{{RFC8414}} {{RFC9728}}, and per-extension signals; before this specification
+it had no generic client capability parameter, field, or registry
+{{IANA-OAUTH}}. Client metadata applies to a registration; instances that share
+it can still have different capabilities on a particular request. Server
+metadata runs only from server to client, and `scope` concerns authorization,
+which a capability does not (CAP-2).
 
 ## Comparison with HTTP Preferences {#why-not-prefer}
 
