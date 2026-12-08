@@ -678,11 +678,12 @@ more than one value where a client can usefully implement part of it.
 A new revision of an extension registers a new value, rather than reusing the
 old one, if reusing it would let a client implementing either revision signal
 the value and then receive a response it cannot process from a server
-implementing the other revision. The old value's change controller
-can mark it obsolete ({{iana-registry}}), and a server can recognize both. A
-value SHOULD NOT carry a revision number, which is a document reference that
-means nothing once the draft is published. Where a revised behavior cannot be
-named, a bare sequence suffix, such as `txn-challenge-2`, indexes variants.
+implementing the other revision. The old value's change controller can mark it
+obsolete ({{iana-registry}}). A server MAY continue to recognize an obsolete
+value. A value SHOULD NOT carry a revision number, which is a document
+reference that means nothing once the draft is published. Where a revised
+behavior cannot be named, a bare sequence suffix, such as `txn-challenge-2`,
+indexes variants.
 
 A protocol version is not a capability under any name, such as `oauth-2.1`,
 because a version changes how a server processes requests rather than what a
@@ -810,8 +811,7 @@ Description:
 Status:
 : Either `current` or `obsolete`. A value is registered as `current`. Its
   change controller can later ask IANA to set it to `obsolete` to record that a
-  superseding value exists; an obsolete value remains registered, and a server
-  MAY continue to recognize it.
+  superseding value exists; an obsolete value remains registered.
 
 Absent-Signal Behavior:
 : What the server does when the value is not in the effective set. Recording
