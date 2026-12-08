@@ -1284,17 +1284,15 @@ a Structured Fields List ({{field}}).
 
 ## Trade-offs {#tradeoffs}
 
-Cache keys become coarser than with per-feature fields: a protected resource
-whose responses vary by capability sends `Vary: OAuth-Client-Capabilities`,
-keying the cache on the whole list, though protected responses are typically
-not shared-cacheable. A shared registry requires naming discipline
-and agreement on CAP-1 through CAP-3, which a dedicated parameter does not.
-
-A capability set carries no client preference order. A client can signal
-several behaviors it can process, leaving the server to choose among them
-under current policy. A protocol in which the client requests one advertised
-option also needs to define what happens if that option is no longer
-available.
+- Cache variation: a protected resource whose responses vary by capability
+  lists the field in `Vary`, keying the cache on the whole list rather than on
+  one feature, though protected responses are typically not shared-cacheable.
+- Registry coordination: a shared registry requires naming discipline and
+  agreement on CAP-1 through CAP-3, which a dedicated parameter does not.
+- No preference order: a client signals behaviors it can process, and the
+  server chooses among them under current policy. A protocol in which the
+  client requests one advertised option also needs to define what happens if
+  that option is no longer available.
 
 ## Open Issues {#open-issues}
 {: removeinrfc="true"}
