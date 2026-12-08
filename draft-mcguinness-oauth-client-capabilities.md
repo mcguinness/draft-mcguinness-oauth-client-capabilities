@@ -48,7 +48,6 @@ informative:
   DTR: I-D.ietf-oauth-deferred-token-response
   TXN-CHALLENGE: I-D.rosomakho-oauth-txn-challenge
   CIMD: I-D.ietf-oauth-client-id-metadata-document
-  ABCA: I-D.ietf-oauth-attestation-based-client-auth
   IANA-OAUTH:
     target: https://www.iana.org/assignments/oauth-parameters/
     title: "OAuth Parameters"
@@ -1154,21 +1153,17 @@ a Structured Fields List ({{field}}).
 ## Open Issues {#open-issues}
 {: removeinrfc="true"}
 
-- Which extension needs a per-request signal at the authorization endpoint,
-  and what in the authorization response changes as a result? Without one, a
-  later revision may drop the parameter at the authorization and pushed
+- Which extension needs the parameter at the authorization endpoint? Without
+  one, a later revision may drop it at the authorization and pushed
   authorization request endpoints. See [#37](https://github.com/mcguinness/draft-mcguinness-oauth-client-capabilities/issues/37).
-- Should the HTTP carrier be a registered `Prefer` preference rather than a
-  dedicated field ({{why-not-prefer}})? See [#35](https://github.com/mcguinness/draft-mcguinness-oauth-client-capabilities/issues/35).
-- If it stays a field, should it be named `Accept-OAuth-Capabilities`, after
-  the `Accept-*` family, rather than `OAuth-Client-Capabilities`, after
-  `OAuth-Client-Attestation` {{ABCA}}? See [#34](https://github.com/mcguinness/draft-mcguinness-oauth-client-capabilities/issues/34).
-- Should a server report which capabilities it acted on, as `Preference-Applied`
-  {{RFC7240}} does? The current answer is no, because the response shows
-  whether the server exercised the behavior. See [#33](https://github.com/mcguinness/draft-mcguinness-oauth-client-capabilities/issues/33).
-- Should a registered client be able to declare a default capability set in its
-  client metadata, for requests that cannot carry the parameter, such as
-  refresh requests from a shared OAuth library? See [#36](https://github.com/mcguinness/draft-mcguinness-oauth-client-capabilities/issues/36).
+- Should the HTTP carrier be a registered `Prefer` preference
+  ({{why-not-prefer}})? See [#35](https://github.com/mcguinness/draft-mcguinness-oauth-client-capabilities/issues/35).
+- If it stays a field, should it be named `Accept-OAuth-Capabilities`? See
+  [#34](https://github.com/mcguinness/draft-mcguinness-oauth-client-capabilities/issues/34).
+- Should a server report which capabilities it acted on, as
+  `Preference-Applied` {{RFC7240}} does? See [#33](https://github.com/mcguinness/draft-mcguinness-oauth-client-capabilities/issues/33).
+- Should a registered client be able to declare a default capability set in
+  its client metadata? See [#36](https://github.com/mcguinness/draft-mcguinness-oauth-client-capabilities/issues/36).
 
 # Acknowledgments
 {:numbered="false"}
