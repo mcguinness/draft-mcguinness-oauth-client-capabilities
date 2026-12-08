@@ -1042,13 +1042,11 @@ if it knew out of band that the client supports challenges (Section 4.1 of
 {{TXN-CHALLENGE}}), since that knowledge also puts the value in the effective
 set ({{precedence}}). With neither, it does not return the challenge.
 
-Approval remains required in every case: without the value, the resource
-refuses the request unless another path meets that requirement ({{server-behavior}},
-{{cap-1}}). Signaling the value authorizes nothing ({{cap-2}}): when the
-resource challenges, it accepts the payment only with an access token bound to
-the challenged transaction (Section 6.2 of {{TXN-CHALLENGE}}). Nor does it rely
-on the signal being true ({{cap-3}}): a sender that signals the value without
-any way to complete the challenge only leaves the payment unapproved.
+Approval remains required in every case. Without the value, the resource
+refuses the request unless another path meets that requirement
+({{server-behavior}}); when it challenges, it accepts the payment only with an
+access token bound to the challenged transaction (Section 6.2 of
+{{TXN-CHALLENGE}}).
 
 ## Illustrative Registry Entry {#example-registration}
 
