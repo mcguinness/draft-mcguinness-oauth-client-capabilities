@@ -640,10 +640,10 @@ Fallback:
 
   If the enabled behavior is how a server obtains something it requires, the
   fallback is another path that meets the requirement ({{server-behavior}}), or
-  refusal when none is available, and never proceeding without it. An
-  extension can specify refusal as its own fallback. A server can still take
-  another path that meets the requirement, unless the extension requires
-  refusal for that request.
+  refusal when none is available, and never proceeding without it. An extension
+  can specify refusal as its own fallback. A server can still take another path
+  that meets the requirement unless the extension requires the server to refuse
+  the current request.
 
 Cost of false assertions:
 : Acting on a falsely asserted capability can consume server, downstream, and
