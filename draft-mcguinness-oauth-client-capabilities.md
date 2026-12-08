@@ -65,13 +65,14 @@ informative:
 
 --- abstract
 
-This document defines a mechanism for OAuth 2.0 clients to indicate which
-optional protocol behaviors they can process. It defines a registry of
-capability values, a request parameter for authorization and token requests, an
-HTTP field for protected resource requests, and server metadata for
-advertising the values a server recognizes. Capability signals do not authorize access
-or reduce required security checks. Extensions define the behavior associated
-with each capability and the behavior when that capability is absent.
+An OAuth 2.0 client can indicate which optional protocol behaviors it can
+process on a particular request. This document defines a registry of capability
+values, a request parameter that carries them on authorization and token
+requests, an HTTP field that carries them on protected resource requests, and
+server metadata for advertising the values a server recognizes. Capability
+signals do not authorize access or reduce required security checks. Extensions
+define the behavior associated with each capability and the behavior when that
+capability is absent.
 
 --- middle
 
