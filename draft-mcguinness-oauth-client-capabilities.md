@@ -163,10 +163,9 @@ Request-level signal:
   ({{carriers}}).
 
 Out-of-band knowledge:
-: Knowledge that a protected resource obtains, independently of the
-  request-level signal and by means an extension defines, that whatever
-  handles its response to a request can process a behavior. It need not
-  identify the OAuth client.
+: A protected resource's knowledge, obtained independently of the request-level
+  signal and by means an extension defines, that whatever handles its response
+  to a request can process a behavior. It need not identify the OAuth client.
 
 Terms not otherwise defined are used as in {{RFC6749}} and {{RFC9110}}.
 
