@@ -45,7 +45,6 @@ informative:
   RFC7592:
   RFC7662:
   RFC8628:
-  RFC8942:
   RFC9396:
   RFC9449:
   RFC9700:
@@ -1252,15 +1251,12 @@ This appendix is informative.
 ## Survey of Existing Mechanisms {#survey}
 
 OAuth has static client declarations {{RFC7591}}, extensible server metadata
-{{RFC8414}} {{RFC9728}}, and per-extension signals. Static metadata cannot
-vary by request or instance, and server metadata runs only from server to
-client. A capability is also unlike `scope`, which is consented to and carried
-in the grant (CAP-2), and unlike `grant_types` and `response_types`, which
-constrain which requests a client may make.
-
-Other protocols share one vocabulary across extensions: SIP option tags
-{{RFC3261}}, HTTP preferences {{RFC7240}}, and Client Hints {{RFC8942}}.
-Before this specification, the IANA "OAuth Parameters" registry group
+{{RFC8414}} {{RFC9728}}, and per-extension signals. Client metadata applies
+to a registration; instances that share it can still have different
+capabilities on a particular request. Server metadata advertises
+server support and runs only from server to client. A capability is also
+unlike `scope`, which concerns authorization and is consented to and carried
+in the grant (CAP-2). Before this specification, the IANA "OAuth Parameters" registry group
 contained no generic client capability parameter, field, or registry
 {{IANA-OAUTH}}.
 
