@@ -289,7 +289,7 @@ client_capabilities:
 
 The parameter is defined for use at the authorization endpoint and token
 endpoint. A pushed authorization request can carry this parameter as specified
-by {{RFC9126}}. The parameter MAY appear inside a Request Object {{RFC9101}}.
+by {{RFC9126}}. The parameter can appear inside a Request Object {{RFC9101}}.
 An extension MAY define its use at another endpoint that accepts OAuth request
 parameters. It MUST NOT do so unless that endpoint's specification also
 requires unrecognized request parameters to be ignored, as
