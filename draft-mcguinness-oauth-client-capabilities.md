@@ -527,16 +527,19 @@ credentials mode is not `include`.
 
 ## Determining the Effective Capability Set {#precedence}
 
-For a protected resource request, or a request to a parameter endpoint other
-than a pushed authorization request ({{signal-scope}}), the effective
-capability set contains the values of the request-level signal that
-{{carriers}} assigns. At a protected resource, it also contains each value
-that out-of-band knowledge, where an extension defines it, establishes for the
-request. A signal that is absent, empty, invalid ({{param}}, {{field}}), or
-over a limit ({{limits}}) contributes no values, so the effective set is then
-empty apart from any out-of-band values. Nothing else contributes values; in
-particular, a server does not carry values over from an earlier request
-({{signal-scope}}).
+The effective capability set is determined as follows:
+
+- For a request to a parameter endpoint, other than a pushed authorization
+  request ({{signal-scope}}), it contains the values of the request parameter
+  that {{param-source}} selects.
+- For a protected resource request, it contains the values of the field, plus
+  each value that out-of-band knowledge, where an extension defines it,
+  establishes for the request.
+
+A signal that is absent, empty, invalid ({{param}}, {{field}}), or over a limit
+({{limits}}) contributes no values, so the effective set is then empty apart
+from any out-of-band values. Nothing else contributes values; in particular, a server does not
+carry values over from an earlier request ({{signal-scope}}).
 
 A server acts on a value from a carrier only where the specification defining
 the value makes it meaningful in that carrier and at that endpoint, as its
@@ -544,8 +547,7 @@ registration records ({{iana-registry}}). For an unregistered value, the
 agreement under which a deployment's parties recognize it ({{naming}})
 identifies the carriers and endpoints in which it is meaningful. Elsewhere,
 the server treats the value as one it does not recognize ({{syntax}}).
-Out-of-band knowledge applies where the extension that defines it states, and
-only adds values.
+Out-of-band knowledge applies where the extension that defines it states.
 
 ## Limits {#limits}
 
