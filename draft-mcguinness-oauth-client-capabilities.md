@@ -267,7 +267,7 @@ field, and what its effective capability set contains:
 | Request | Carrier | Effective capability set |
 |---|---|---|
 | Authorization or token request | Request parameter ({{param}}) | Values of the parameter that {{param-processing}} selects |
-| Pushed authorization request | Request parameter | No effective set of its own: the value is validated when pushed and used for the authorization request that the `request_uri` represents ({{signal-scope}}) |
+| Pushed authorization request | Request parameter | No effective set of its own: the value is validated when pushed and used for the authorization request that the `request_uri` represents ({{param-assembly}}) |
 | Request to another endpoint where the server implements an extension that defines the parameter | Request parameter | Values of the parameter that {{param-processing}} selects |
 | Protected resource request, including one to UserInfo | HTTP field ({{field}}) | Values of the field, plus any that out-of-band knowledge, where an extension defines it, establishes for the request |
 | Other authorization server request | None | No effective set |
@@ -387,6 +387,13 @@ client that needs an empty set protected sends a pushed authorization request
 instead, or a Request Object to an authorization server that uses only the
 parameters inside it.
 
+A pushed authorization request has no effective set of its own. The
+authorization server validates its `client_capabilities` value under
+{{param-processing}} and {{limits}} when it receives the pushed request, so a
+repeated parameter is rejected then, but the value is the request-level signal
+of the authorization request represented by the resulting `request_uri`, and of
+nothing else.
+
 ## HTTP Field {#field}
 
 The `OAuth-Client-Capabilities` field asserts that whatever processes the
@@ -497,13 +504,6 @@ application-specific response from a protected resource.
 A request-level signal applies only to its own request, not to later requests
 in the grant. A server MUST NOT promote the values of a request-level signal to
 durable client metadata or to out-of-band knowledge.
-
-A pushed authorization request has no effective set of its own. The
-authorization server validates its `client_capabilities` value under
-{{param}} and {{limits}} when it receives the pushed request, so a repeated
-parameter is rejected then, but the value is the request-level signal of the
-authorization request represented by the resulting `request_uri`, and of
-nothing else.
 
 A capability governing token endpoint behavior MUST be in the effective set
 for the token request that elicits the behavior; the authorization server
