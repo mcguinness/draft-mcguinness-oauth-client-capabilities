@@ -799,24 +799,20 @@ more than one value where a client can usefully implement part of it.
 
 A new revision of an extension whose client-side processing differs registers a
 new value rather than reusing the old one; the old value's change controller
-can mark it obsolete ({{iana-registry}}), and a server can recognize both.
-
-An extension SHOULD register a value only once the processing it names is
-stable. Because two implementations can give one unregistered value different
-meanings ({{unregistered-values}}), unregistered values SHOULD be confined to
-deployments whose parties have agreed on their meaning out of band, and
-registration SHOULD be sought once deployment becomes interoperable.
-Specification Required ({{iana-registry}}) allows registration once a stable
-specification documents the value, and an IETF-stream specification that will
-be published as an RFC can also use early allocation {{RFC7120}}.
-
-A value SHOULD NOT carry a revision number, which is a document reference that
+can mark it obsolete ({{iana-registry}}), and a server can recognize both. A
+value SHOULD NOT carry a revision number, which is a document reference that
 means nothing once the draft is published. Where a revised behavior cannot be
 named, a bare sequence suffix, such as `txn-challenge-2`, indexes variants.
 
 A protocol version is not a capability under any name, such as `oauth-2.1`,
 because a version changes how a server processes requests rather than what a
 client must process in a response.
+
+An extension SHOULD register a value only once the processing it names is
+stable. Because two implementations can give one unregistered value different
+meanings ({{unregistered-values}}), unregistered values SHOULD be confined to
+deployments whose parties have agreed on their meaning out of band, and
+registration SHOULD be sought once deployment becomes interoperable.
 
 # Security Considerations {#security-considerations}
 
@@ -931,7 +927,10 @@ availability depends on the deployment environment ({{extension-contents}}).
 
 This specification requests that IANA establish an "OAuth Client Capabilities"
 registry in the "OAuth Parameters" registry group. Values are registered on a
-Specification Required basis as defined in {{Section 4.6 of RFC8126}}.
+Specification Required basis as defined in {{Section 4.6 of RFC8126}}, which
+allows registration once a stable specification documents the value. An
+IETF-stream specification that will be published as an RFC can also use early
+allocation {{RFC7120}}.
 
 The registry contains the following fields:
 
