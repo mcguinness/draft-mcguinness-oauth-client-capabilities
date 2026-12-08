@@ -108,14 +108,12 @@ absent, removed, added, or untrue leaves the protocol no less secure.
 
 ## Two Request Carriers {#asymmetry}
 
-Neither request carrier can do the other's job. At the authorization endpoint,
-the client constructs a URI for a user agent, which sends the HTTP request with
-its own fields, so a field the client sets cannot cross that redirect. A
-protected resource request is made directly over HTTP, but its query and
-content belong to the resource's own application protocol, which a request
-parameter would have to share. Supporting both authorization requests, which a
-user agent carries, and protected resource requests therefore takes two
-request carriers over one vocabulary.
+A user agent, not the client, sends an authorization request: the client
+constructs a URI, and the user agent sends the HTTP request with its own
+fields, so a field the client sets cannot cross that redirect. A protected
+resource request is made directly over HTTP, but its query and content belong
+to the resource's own application protocol, which a request parameter would
+have to share.
 
 At the token endpoint, which the client calls directly, the parameter is still
 the carrier: OAuth endpoints are extended through registered request
