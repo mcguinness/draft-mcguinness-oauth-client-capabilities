@@ -799,12 +799,12 @@ Table of Contents
    reusing the old one, if reusing it would let a client implementing
    either revision signal the value and then receive a response it
    cannot process from a server implementing the other revision.  The
-   old value's change controller can mark it obsolete (Section 11.1),
-   and a server MAY continue to recognize the obsolete value alongside
-   the new one.  A value SHOULD NOT carry a revision number, which is a
-   document reference that means nothing once the draft is published.
-   Where a revised behavior cannot be named, a bare sequence suffix,
-   such as txn-challenge-2, indexes variants.
+   old value's change controller can mark it obsolete (Section 11.1).  A
+   server MAY continue to recognize an obsolete value.  A value SHOULD
+   NOT carry a revision number, which is a document reference that means
+   nothing once the draft is published.  Where a revised behavior cannot
+   be named, a bare sequence suffix, such as txn-challenge-2, indexes
+   variants.
 
    A protocol version is not a capability under any name, such as oauth-
    2.1, because a version changes how a server processes requests rather
