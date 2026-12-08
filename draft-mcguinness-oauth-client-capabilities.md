@@ -1187,6 +1187,5 @@ a Structured Fields List ({{field}}).
 # Acknowledgments
 {:numbered="false"}
 
-This work was motivated by {{DTR}} and {{TXN-CHALLENGE}}, whose authors
-independently identified the same requirement and whose divergent solutions
-made the general problem visible.
+This work was motivated by {{DTR}} and {{TXN-CHALLENGE}}, which use different
+signals to determine whether a client can process a new response.
