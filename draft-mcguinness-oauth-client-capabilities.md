@@ -158,7 +158,7 @@ Recognize:
 
 Effective capability set:
 : The capability set that applies to a request, determined as in
-  {{precedence}}. Also called the effective set.
+  {{carriers}} and {{precedence}}. Also called the effective set.
 
 Parameter endpoint:
 : An endpoint for whose requests {{carriers}} assigns the `client_capabilities`
@@ -260,24 +260,28 @@ validation, or other evidence required by the behavior it enables.
 
 # Carriers {#carriers}
 
-The kind of request decides which carrier conveys its request-level signal:
+The kind of request decides which carrier conveys its request-level signal, the
+`client_capabilities` request parameter or the `OAuth-Client-Capabilities` HTTP
+field, and what its effective capability set contains:
 
-| Request | Request-level signal |
-|---|---|
-| Authorization or token request, or a request to another endpoint where the server implements an extension that defines the parameter | `client_capabilities` request parameter ({{param}}) |
-| Pushed authorization request | `client_capabilities` request parameter, validated when pushed and used for the authorization request that the `request_uri` represents ({{signal-scope}}) |
-| Protected resource request, including one to UserInfo | `OAuth-Client-Capabilities` field ({{field}}) |
-| Other authorization server request, such as introspection {{RFC7662}}, revocation {{RFC7009}}, registration {{RFC7591}}, client configuration {{RFC7592}}, or device authorization {{RFC8628}}, at an endpoint where the server implements no extension that defines the parameter, even when authorized with an access token | None: such a request has no effective set |
-{: title="Carrier by kind of request"}
+| Request | Carrier | Effective capability set |
+|---|---|---|
+| Authorization or token request | Request parameter ({{param}}) | Values of the parameter that {{param-source}} selects |
+| Pushed authorization request | Request parameter | No effective set of its own: the value is validated when pushed and used for the authorization request that the `request_uri` represents ({{signal-scope}}) |
+| Request to another endpoint where the server implements an extension that defines the parameter | Request parameter | Values of the parameter that {{param-source}} selects |
+| Protected resource request, including one to UserInfo | HTTP field ({{field}}) | Values of the field, plus any that out-of-band knowledge, where an extension defines it, establishes for the request |
+| Other authorization server request | None | No effective set |
+{: title="Carrier and effective capability set by kind of request"}
 
 A protected resource request accesses protected data or invokes a protected
 operation at a protected resource, including one that an authorization server
 hosts, such as UserInfo. A request to an authorization server endpoint at which
-a client or another party performs an OAuth operation, such as obtaining,
-inspecting, or revoking a grant or token, or managing a registration, is in the
-last row unless that endpoint is a parameter endpoint. This holds even if the
-endpoint's specification calls it a protected resource, as
-{{Section 2 of RFC7592}} does for client configuration.
+a client or another party performs an OAuth operation, such as introspection
+{{RFC7662}}, revocation {{RFC7009}}, registration {{RFC7591}}, client
+configuration, or device authorization {{RFC8628}}, is in the last row, even
+when authorized with an access token, unless that endpoint is a parameter
+endpoint. This holds even if the endpoint's specification calls it a protected
+resource, as {{Section 2 of RFC7592}} does for client configuration.
 
 ## Request Parameter {#param}
 
@@ -433,16 +437,7 @@ These rules exist because the field is not a CORS-safelisted request header
 preflight that allows the field, and a `*` in `Access-Control-Allow-Headers`
 covers it only when the request's credentials mode is not `include`.
 
-## Determining the Effective Capability Set {#precedence}
-
-The effective capability set is determined as follows:
-
-- For a request to a parameter endpoint, other than a pushed authorization
-  request ({{signal-scope}}), it contains the values of the request parameter
-  that {{param-source}} selects.
-- For a protected resource request, it contains the values of the field, plus
-  each value that out-of-band knowledge, where an extension defines it,
-  establishes for the request.
+## Values in the Effective Set {#precedence}
 
 A signal that is absent, empty, invalid ({{param}}, {{field}}), or over a limit
 ({{limits}}) contributes no values, so the effective set is then empty apart
@@ -452,9 +447,9 @@ A server acts on a value from a carrier only where the specification defining
 the value makes it meaningful in that carrier and at that endpoint, as its
 registration records ({{iana-registry}}). For an unregistered value, the
 agreement under which a deployment's parties recognize it ({{naming}})
-identifies the carriers and endpoints in which it is meaningful. Elsewhere,
-the server treats the value as one it does not recognize ({{values}}).
-Out-of-band knowledge applies where the extension that defines it states.
+identifies the carriers and endpoints in which it is meaningful. Elsewhere, the
+server treats the value as one it does not recognize ({{values}}). Out-of-band
+knowledge applies where the extension that defines it states.
 
 ## Limits {#limits}
 
@@ -1058,7 +1053,7 @@ WWW-Authenticate: DPoP error="transaction_authorization_required",
 The resource could return the same challenge to a request without the field
 if it knew out of band that the client supports challenges (Section 4.1 of
 {{TXN-CHALLENGE}}), since that knowledge also puts the value in the effective
-set ({{precedence}}). With neither, it does not return the challenge.
+set ({{carriers}}). With neither, it does not return the challenge.
 
 Approval remains required in every case. Without the value, the resource
 refuses the request unless another path meets that requirement

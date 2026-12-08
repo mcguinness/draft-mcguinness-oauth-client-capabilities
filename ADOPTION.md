@@ -176,8 +176,8 @@ References are to [TXN-CHALLENGE] -01.
 
 `Accept-Txn-Challenge: ?1` would become
 `OAuth-Client-Capabilities: txn-challenge`, and the Boolean would become
-membership of `txn-challenge` in the request's effective set ("Determining the
-Effective Capability Set"). As in TXN-CHALLENGE, out-of-band knowledge of
+membership of `txn-challenge` in the request's effective set ("Carriers").
+As in TXN-CHALLENGE, out-of-band knowledge of
 support also puts the value in the effective set, whatever the field carries.
 
 ---
