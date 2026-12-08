@@ -555,17 +555,11 @@ If the value is not an array, or any element is not a string or does not
 conform to the `capability` production, the value of this member is invalid
 and MUST be ignored in its entirety.
 
-What a client sends depends on whether it has the server's
-`client_capabilities_supported`:
-
-- A client that has a server's `client_capabilities_supported` SHOULD include
-  in a request-level signal to that server only values that appear in it.
-- A client that does not have the list MAY signal values without retrieving
-  it first, except as {{field}} limits for browser-based clients; a server
-  that does not recognize a value ignores it.
-
-Advertising recognized values lets a client that has the list bound request
-size and fingerprinting exposure.
+A client that has a server's `client_capabilities_supported` SHOULD include in
+a request-level signal to that server only values that appear in it. A client
+that does not have the list MAY signal values without retrieving it first,
+except as {{field}} limits for browser-based clients; a server that does not
+recognize a value ignores it.
 
 # Requirements for Extension Specifications {#extension-guidance}
 
