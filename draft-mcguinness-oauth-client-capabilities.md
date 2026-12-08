@@ -746,11 +746,9 @@ an unregistered value can be used and when to register it.
 # Privacy Considerations {#privacy-considerations}
 
 A capability set can help distinguish clients and so contributes to
-fingerprinting. The marginal disclosure to an authorization server is smaller,
-since it already receives a `client_id` that often identifies the software, but
-a capability set can still add information. A set that changes during a staged
-rollout ({{example-deferred-response}}) can also identify a release or rollout cohort.
-Restricting request-level signals to the values a server lists ({{discovery}})
+fingerprinting, including of a release or rollout cohort during a staged
+rollout ({{example-deferred-response}}), though an authorization server often
+learns the software from the `client_id` already. Restricting request-level signals to the values a server lists ({{discovery}})
 limits what a client discloses.
 
 An authorization request sent on the front channel exposes its capability set
@@ -765,10 +763,9 @@ preflight receives the list the client chose for the original resource. A
 client that considers its list sensitive, or chooses it per resource,
 SHOULD NOT let such a redirect carry the field without re-evaluating it for
 the destination. A browser-based client of that kind cannot see where a
-redirect points,
-because Fetch gives it only an opaque response for a redirect it does not
-follow; it can instead use the "error" redirect mode, which fails the request
-on any redirect, same-origin or not ({{FETCH}}).
+redirect points, because Fetch gives it only an opaque response for a redirect
+it does not follow; it can instead use the "error" redirect mode, which fails
+the request on any redirect ({{FETCH}}).
 
 Capability values MUST NOT encode information about an end user or a specific
 device. Extensions assess the fingerprinting effect of capabilities whose
