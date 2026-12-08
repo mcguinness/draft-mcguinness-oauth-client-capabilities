@@ -622,13 +622,13 @@ Requests and carriers:
   established, since no signal withdraws it.
 
 Other values and existing signals:
-: Whether the value takes effect only with another value in the same
-  effective set, and what a server does when the set contains values whose
-  behaviors combine in one response or exclude each other. If the extension
-  already defines its own signal for the behavior, how the two coexist: which
-  advertisement shows that a server recognizes which signal, and what a server
-  that recognizes both does with a request whose signals disagree. This
-  specification does not decide that precedence.
+: Whether the value takes effect only with another value in the same effective
+  set, and what a server does when the set contains values whose behaviors
+  combine in one response or exclude each other. If the extension already
+  defines its own signal for the behavior, how the two coexist: how a server
+  advertises which signal it recognizes, and what a server that recognizes both
+  does with a request whose signals disagree. This specification does not
+  decide that precedence.
 
 Fallback:
 : Because capability signals may be removed by an adversary, an extension MUST
