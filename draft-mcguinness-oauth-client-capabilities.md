@@ -882,16 +882,17 @@ an unregistered value can be used and when to register it.
 # Privacy Considerations {#privacy-considerations}
 
 A capability set can help distinguish clients and so contributes to
-fingerprinting. On the front channel it is visible to the user agent. The
-marginal disclosure to an authorization server is smaller, since it already
-receives a `client_id` that often identifies the software, but a capability set
-can still add information. A set that changes during a staged rollout
-({{staged-rollout}}) can also identify a release or rollout cohort.
+fingerprinting. The marginal disclosure to an authorization server is smaller,
+since it already receives a `client_id` that often identifies the software, but
+a capability set can still add information. A set that changes during a staged
+rollout ({{staged-rollout}}) can also identify a release or rollout cohort.
+Restricting request-level signals to the values a server lists ({{discovery}})
+limits what a client discloses.
 
-Clients that consider their capability set sensitive SHOULD use {{RFC9126}} or
-an encrypted Request Object as defined in {{RFC9101}}. A signed but unencrypted Request Object
-provides integrity, not confidentiality. Restricting request-level signals to
-the values a server lists ({{discovery}}) also limits what a client discloses.
+An authorization request sent on the front channel exposes its capability set
+to the user agent. Clients that consider their capability set sensitive SHOULD
+use {{RFC9126}} or an encrypted Request Object as defined in {{RFC9101}}. A
+signed but unencrypted Request Object provides integrity, not confidentiality.
 
 A client that follows a redirect can send the field to another origin. On a
 cross-origin redirect, Fetch removes `Authorization` but leaves a field such as
@@ -899,13 +900,11 @@ this one in place ({{FETCH}}), so a destination that allows the field in its
 preflight receives the list the client chose for the original resource. A
 client that considers its list sensitive, or chooses it per resource,
 SHOULD NOT let such a redirect carry the field without re-evaluating it for
-the destination.
-
-A browser-based client that considers its list sensitive, or chooses it per
-resource, cannot see where a redirect points, because Fetch gives it only an
-opaque response for a redirect it does not follow; it can instead use the
-"error" redirect mode, which fails the request on any redirect, same-origin
-or not ({{FETCH}}).
+the destination. A browser-based client of that kind cannot see where a
+redirect points,
+because Fetch gives it only an opaque response for a redirect it does not
+follow; it can instead use the "error" redirect mode, which fails the request
+on any redirect, same-origin or not ({{FETCH}}).
 
 Capability values MUST NOT encode information about an end user or a specific
 device. Extensions assess the fingerprinting effect of capabilities whose
