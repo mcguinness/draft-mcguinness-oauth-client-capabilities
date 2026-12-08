@@ -403,28 +403,17 @@ server MUST ignore the field on any request to such an endpoint. The field
 plays no part in any other request to an authorization server either, even
 one authorized with an access token.
 
-A client that can process a transaction challenge signals it on a protected
-resource request:
-
-~~~ http-message
-GET /transfers/42 HTTP/1.1
-Host: api.example.com
-Authorization: Bearer eyJhbGci...
-OAuth-Client-Capabilities: txn-challenge
-~~~
-{: title="Signaling a capability on a protected resource request"}
-
-The field's value is a Structured Fields List ({{Section 3.1 of RFC9651}}). Each
-member MUST be an Item, without parameters, whose bare item is a Token
+The field's value is a Structured Fields List ({{Section 3.1 of RFC9651}}).
+Each member MUST be an Item, without parameters, whose bare item is a Token
 containing a capability value as defined in {{values}}.
+{{example-protected-resource}} shows the field on a payment request.
 
 A recipient MUST parse the field as a Structured Fields List. It MUST ignore
 parameters on a member. The field is invalid if parsing fails, if any member is
 not a Token Item, or if any member's Token does not conform to the `capability`
 production in {{values}}. A Structured Fields Token can be well formed and
 still violate that production, as `*bad` does. A recipient MUST treat an
-invalid field as absent. It contributes no values, though out-of-band knowledge
-that an extension defines still applies ({{precedence}}). Of the two responses
+invalid field as absent ({{precedence}}). Of the two responses
 to a parse failure that {{Section 4.2 of RFC9651}} allows, ignoring the field
 or treating the message as malformed, this specification takes the first, and
 applies it to invalid members as well.
@@ -448,11 +437,10 @@ A browser-based client SHOULD NOT send the field on a cross-origin request
 unless it knows that the protected resource allows the field, for example
 because the resource advertises `client_capabilities_supported`.
 
-These rules exist because `OAuth-Client-Capabilities` is not a
-CORS-safelisted request header {{FETCH}}: a browser sends a cross-origin
-request that carries it only after a preflight that allows the field, and a
-`*` in `Access-Control-Allow-Headers` covers it only when the request's
-credentials mode is not `include`.
+These rules exist because the field is not a CORS-safelisted request header
+{{FETCH}}: a browser sends a cross-origin request that carries it only after a
+preflight that allows the field, and a `*` in `Access-Control-Allow-Headers`
+covers it only when the request's credentials mode is not `include`.
 
 ## Determining the Effective Capability Set {#precedence}
 
