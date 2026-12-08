@@ -685,8 +685,6 @@ size and fingerprinting exposure.
 An extension that needs a client to signal a processing capability SHOULD
 register a value in the registry established in {{iana-registry}} rather than
 define a dedicated request parameter or HTTP field.
-This section states when a behavior qualifies, what an extension defines for
-it, and how to name the value.
 
 ## Eligibility {#eligibility}
 
