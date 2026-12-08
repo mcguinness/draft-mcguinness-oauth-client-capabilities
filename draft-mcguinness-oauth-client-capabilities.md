@@ -134,20 +134,16 @@ identifier can signal different capabilities on individual requests
 ## Scope {#scope}
 
 This specification defines carriers and a vocabulary. It defines no capability
-values and no client
-metadata default, changes no existing parameter, and does not
-require existing extensions to migrate. The two extensions that motivated it
+values and no client metadata default, changes no existing parameter, and does
+not require existing extensions to migrate. The two extensions that motivated it
 could adopt it as {{existing-drafts}} proposes.
 
 Two uses are out of scope. Capability values do not carry deployment-local
-feature flags or rollout cohort membership, whoever assigns it, because neither
-describes what a client can process; a client may still use its own cohorts to
-decide which values to signal ({{staged-rollout}}). Nor do capability values
-signal conformance to a requirement. A claim of conformance cannot be verified
-and can be omitted by anyone who would violate the requirement, so enforcement
-keys on the client's identity rather than the claim; a claim of non-conformance
-cannot be sent by the clients that need it, which generally cannot be updated
-to send anything.
+feature flags or rollout cohort membership: a value names what a client can
+process, though a client can use its own cohorts to decide what to send
+({{staged-rollout}}). Nor do capability values signal conformance to a
+requirement, since a claim of conformance cannot be verified and can be
+omitted by anyone who would violate the requirement.
 
 # Conventions and Definitions {#terms}
 
