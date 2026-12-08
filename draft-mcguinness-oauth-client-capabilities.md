@@ -112,14 +112,16 @@ the client constructs a URI for a user agent, which sends the HTTP request with
 its own fields, so a field the client sets cannot cross that redirect. A
 protected resource request is made directly over HTTP, but its query and
 content belong to the resource's own application protocol, which a request
-parameter would have to share. Two request carriers over one vocabulary is
-therefore the minimum that covers OAuth's topology.
+parameter would have to share. Supporting both authorization requests, which a
+user agent carries, and protected resource requests therefore takes two
+request carriers over one vocabulary.
 
 At the token endpoint, which the client calls directly, the parameter is still
 the carrier: OAuth endpoints are extended through registered request
 parameters, as {{DTR}} does. The mappings in {{existing-drafts}} use the
-parameter only at the token endpoint. Its use at the authorization endpoint
-anticipates extensions that change the authorization response.
+parameter only at the token endpoint. Whether any extension needs it at the
+authorization endpoint, to change the authorization response, is an open
+question.
 
 ## Clients Without Prior Registration {#open-world}
 
@@ -1276,7 +1278,8 @@ requests and protected resource requests.
 
 As an HTTP field, though, `Prefer` cannot cross the redirect at the
 authorization endpoint ({{asymmetry}}), and it has no Request Object or
-pushed-request form, so a request parameter is needed in any case.
+pushed-request form. An extension that needs to signal a capability on an
+authorization request can use the request parameter ({{param}}).
 
 For the HTTP carrier alone, a registered preference listing capability values,
 such as `Prefer: oauth-client-capabilities="txn-challenge"`, could use the
