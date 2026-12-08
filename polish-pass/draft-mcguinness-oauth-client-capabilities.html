@@ -1882,9 +1882,9 @@ surrounding message:<a href="#section-5.4-2" class="pilcrow">¶</a></p>
             </tr>
           </tbody>
         </table>
-<p id="section-5.4-4">Decoding never lengthens a value, so a recipient that measures decoded octets
-admits at least every signal that the 4096-octet minimum requires it to admit;
-it still applies a finite limit to the encoded length.<a href="#section-5.4-4" class="pilcrow">¶</a></p>
+<p id="section-5.4-4">Measuring decoded octets preserves the 4096-octet floor because decoding does
+not increase the length. The recipient still applies a finite limit to the
+encoded length.<a href="#section-5.4-4" class="pilcrow">¶</a></p>
 <p id="section-5.4-5">A server <span class="bcp14">MUST</span> either treat a signal that exceeds a limit as invalid, so it
 contributes no values (<a href="#param" class="auto internal xref">Section 5.1</a>, <a href="#field" class="auto internal xref">Section 5.2</a>), or reject the request that
 carries the signal, using an error response appropriate to the endpoint or
@@ -2088,7 +2088,8 @@ satisfied CAP-1. The registration records the fallback (<a href="#iana-registry"
 fallback is another path that meets the requirement (<a href="#server-behavior" class="auto internal xref">Section 6</a>), or
 refusal when none is available, and never proceeding without it. An extension
 can specify refusal as its own fallback. A server can still take another path
-that meets the requirement, unless the extension requires refusal.<a href="#section-8.2-2.6.2" class="pilcrow">¶</a></p>
+that meets the requirement unless the extension requires the server to refuse
+the current request.<a href="#section-8.2-2.6.2" class="pilcrow">¶</a></p>
 </dd>
           <dd class="break"></dd>
 <dt id="section-8.2-2.7">Cost of false assertions:</dt>

@@ -587,10 +587,9 @@ Table of Contents
 
                   Table 3: Octets counted toward a limit
 
-   Decoding never lengthens a value, so a recipient that measures
-   decoded octets admits at least every signal that the 4096-octet
-   minimum requires it to admit; it still applies a finite limit to the
-   encoded length.
+   Measuring decoded octets preserves the 4096-octet floor because
+   decoding does not increase the length.  The recipient still applies a
+   finite limit to the encoded length.
 
    A server MUST either treat a signal that exceeds a limit as invalid,
    so it contributes no values (Section 5.1, Section 5.2), or reject the
@@ -769,7 +768,8 @@ Table of Contents
       (Section 6), or refusal when none is available, and never
       proceeding without it.  An extension can specify refusal as its
       own fallback.  A server can still take another path that meets the
-      requirement, unless the extension requires refusal.
+      requirement unless the extension requires the server to refuse the
+      current request.
 
    Cost of false assertions:  Acting on a falsely asserted capability
       can consume server, downstream, and human resources, such as
