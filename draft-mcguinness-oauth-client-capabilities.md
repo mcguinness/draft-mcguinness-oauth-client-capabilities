@@ -78,8 +78,8 @@ the client then polls for, and a protected resource implementing
 a transaction authorization challenge. Each extension changes what a client
 receives in response to an otherwise ordinary OAuth 2.0 {{RFC6749}} request,
 and a client that cannot process the new response fails. Each therefore has its
-server use the new behavior only when it receives an indication that the client
-can process it, and defines its own signal for that ({{existing-drafts}}).
+server use the new behavior only on receiving an indication that the client can
+process it, and defines its own signal for that ({{existing-drafts}}).
 
 This document defines one vocabulary that such extensions can share, instead of
 each defining its own parameter or field, registrations, and metadata. A client
