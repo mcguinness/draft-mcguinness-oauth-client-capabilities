@@ -1183,21 +1183,29 @@ capability is absent.<a href="#section-abstract-1" class="pilcrow">¶</a></p>
                     <p id="section-toc.1-1.5.2.1.2.1.1"><a href="#section-5.1.1" class="auto internal xref">5.1.1</a>.  <a href="#name-sending-the-parameter" class="internal xref">Sending the Parameter</a></p>
 </li>
                   <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.5.2.1.2.2">
-                    <p id="section-toc.1-1.5.2.1.2.2.1"><a href="#section-5.1.2" class="auto internal xref">5.1.2</a>.  <a href="#name-selecting-the-copy-that-app" class="internal xref">Selecting the Copy That Applies</a></p>
+                    <p id="section-toc.1-1.5.2.1.2.2.1"><a href="#section-5.1.2" class="auto internal xref">5.1.2</a>.  <a href="#name-processing-the-parameter" class="internal xref">Processing the Parameter</a></p>
 </li>
                   <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.5.2.1.2.3">
-                    <p id="section-toc.1-1.5.2.1.2.3.1"><a href="#section-5.1.3" class="auto internal xref">5.1.3</a>.  <a href="#name-repetition" class="internal xref">Repetition</a></p>
-</li>
-                  <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.5.2.1.2.4">
-                    <p id="section-toc.1-1.5.2.1.2.4.1"><a href="#section-5.1.4" class="auto internal xref">5.1.4</a>.  <a href="#name-interpreting-the-value" class="internal xref">Interpreting the Value</a></p>
+                    <p id="section-toc.1-1.5.2.1.2.3.1"><a href="#section-5.1.3" class="auto internal xref">5.1.3</a>.  <a href="#name-request-objects-and-pushed-" class="internal xref">Request Objects and Pushed Requests</a></p>
 </li>
                 </ul>
 </li>
               <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.5.2.2">
                 <p id="section-toc.1-1.5.2.2.1"><a href="#section-5.2" class="auto internal xref">5.2</a>.  <a href="#name-http-field" class="internal xref">HTTP Field</a></p>
+<ul class="compact toc ulBare ulEmpty">
+<li class="compact toc ulBare ulEmpty" id="section-toc.1-1.5.2.2.2.1">
+                    <p id="section-toc.1-1.5.2.2.2.1.1"><a href="#section-5.2.1" class="auto internal xref">5.2.1</a>.  <a href="#name-sending-the-field" class="internal xref">Sending the Field</a></p>
+</li>
+                  <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.5.2.2.2.2">
+                    <p id="section-toc.1-1.5.2.2.2.2.1"><a href="#section-5.2.2" class="auto internal xref">5.2.2</a>.  <a href="#name-receiving-the-field" class="internal xref">Receiving the Field</a></p>
+</li>
+                  <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.5.2.2.2.3">
+                    <p id="section-toc.1-1.5.2.2.2.3.1"><a href="#section-5.2.3" class="auto internal xref">5.2.3</a>.  <a href="#name-caching-and-cors" class="internal xref">Caching and CORS</a></p>
+</li>
+                </ul>
 </li>
               <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.5.2.3">
-                <p id="section-toc.1-1.5.2.3.1"><a href="#section-5.3" class="auto internal xref">5.3</a>.  <a href="#name-determining-the-effective-c" class="internal xref">Determining the Effective Capability Set</a></p>
+                <p id="section-toc.1-1.5.2.3.1"><a href="#section-5.3" class="auto internal xref">5.3</a>.  <a href="#name-values-in-the-effective-set" class="internal xref">Values in the Effective Set</a></p>
 </li>
               <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.5.2.4">
                 <p id="section-toc.1-1.5.2.4.1"><a href="#section-5.4" class="auto internal xref">5.4</a>.  <a href="#name-limits" class="internal xref">Limits</a></p>
@@ -1431,7 +1439,7 @@ recognizes a value when it implements the client processing the value names.<a h
 <dt id="section-2-2.9">Effective capability set:</dt>
         <dd style="margin-left: 1.5em" id="section-2-2.10">
           <p id="section-2-2.10.1">The capability set that applies to a request, determined as in
-<a href="#precedence" class="auto internal xref">Section 5.3</a>. Also called the effective set.<a href="#section-2-2.10.1" class="pilcrow">¶</a></p>
+<a href="#carriers" class="auto internal xref">Section 5</a> and <a href="#precedence" class="auto internal xref">Section 5.3</a>. Also called the effective set.<a href="#section-2-2.10.1" class="pilcrow">¶</a></p>
 </dd>
         <dd class="break"></dd>
 <dt id="section-2-2.11">Parameter endpoint:</dt>
@@ -1571,48 +1579,58 @@ validation, or other evidence required by the behavior it enables.<a href="#sect
       <h2 id="name-carriers">
 <a href="#section-5" class="section-number selfRef">5. </a><a href="#name-carriers" class="section-name selfRef">Carriers</a>
       </h2>
-<p id="section-5-1">The kind of request decides which carrier conveys its request-level signal:<a href="#section-5-1" class="pilcrow">¶</a></p>
-<span id="name-carrier-by-kind-of-request"></span><table class="center" id="table-1">
+<p id="section-5-1">The kind of request decides which carrier conveys its request-level signal, the
+<code>client_capabilities</code> request parameter or the <code>OAuth-Client-Capabilities</code> HTTP
+field, and what its effective capability set contains:<a href="#section-5-1" class="pilcrow">¶</a></p>
+<span id="name-carrier-and-effective-capab"></span><table class="center" id="table-1">
         <caption>
 <a href="#table-1" class="selfRef">Table 1</a>:
-<a href="#name-carrier-by-kind-of-request" class="selfRef">Carrier by kind of request</a>
+<a href="#name-carrier-and-effective-capab" class="selfRef">Carrier and effective capability set by kind of request</a>
         </caption>
 <thead>
           <tr>
             <th class="text-left" rowspan="1" colspan="1">Request</th>
-            <th class="text-left" rowspan="1" colspan="1">Request-level signal</th>
+            <th class="text-left" rowspan="1" colspan="1">Carrier</th>
+            <th class="text-left" rowspan="1" colspan="1">Effective capability set</th>
           </tr>
         </thead>
         <tbody>
           <tr>
-            <td class="text-left" rowspan="1" colspan="1">Authorization or token request, or a request to another endpoint where the server implements an extension that defines the parameter</td>
-            <td class="text-left" rowspan="1" colspan="1">
-              <code>client_capabilities</code> request parameter (<a href="#param" class="auto internal xref">Section 5.1</a>)</td>
+            <td class="text-left" rowspan="1" colspan="1">Authorization or token request</td>
+            <td class="text-left" rowspan="1" colspan="1">Request parameter (<a href="#param" class="auto internal xref">Section 5.1</a>)</td>
+            <td class="text-left" rowspan="1" colspan="1">Values of the parameter that <a href="#param-processing" class="auto internal xref">Section 5.1.2</a> selects</td>
           </tr>
           <tr>
             <td class="text-left" rowspan="1" colspan="1">Pushed authorization request</td>
-            <td class="text-left" rowspan="1" colspan="1">
-              <code>client_capabilities</code> request parameter, validated when pushed and used for the authorization request that the <code>request_uri</code> represents (<a href="#signal-scope" class="auto internal xref">Section 5.5</a>)</td>
+            <td class="text-left" rowspan="1" colspan="1">Request parameter</td>
+            <td class="text-left" rowspan="1" colspan="1">No effective set of its own: the value is validated when pushed and used for the authorization request that the <code>request_uri</code> represents (<a href="#param-assembly" class="auto internal xref">Section 5.1.3</a>)</td>
+          </tr>
+          <tr>
+            <td class="text-left" rowspan="1" colspan="1">Request to another endpoint where the server implements an extension that defines the parameter</td>
+            <td class="text-left" rowspan="1" colspan="1">Request parameter</td>
+            <td class="text-left" rowspan="1" colspan="1">Values of the parameter that <a href="#param-processing" class="auto internal xref">Section 5.1.2</a> selects</td>
           </tr>
           <tr>
             <td class="text-left" rowspan="1" colspan="1">Protected resource request, including one to UserInfo</td>
-            <td class="text-left" rowspan="1" colspan="1">
-              <code>OAuth-Client-Capabilities</code> field (<a href="#field" class="auto internal xref">Section 5.2</a>)</td>
+            <td class="text-left" rowspan="1" colspan="1">HTTP field (<a href="#field" class="auto internal xref">Section 5.2</a>)</td>
+            <td class="text-left" rowspan="1" colspan="1">Values of the field, plus any that out-of-band knowledge, where an extension defines it, establishes for the request</td>
           </tr>
           <tr>
-            <td class="text-left" rowspan="1" colspan="1">Other authorization server request, such as introspection <span>[<a href="#RFC7662" class="cite xref">RFC7662</a>]</span>, revocation <span>[<a href="#RFC7009" class="cite xref">RFC7009</a>]</span>, registration <span>[<a href="#RFC7591" class="cite xref">RFC7591</a>]</span>, client configuration <span>[<a href="#RFC7592" class="cite xref">RFC7592</a>]</span>, or device authorization <span>[<a href="#RFC8628" class="cite xref">RFC8628</a>]</span>, at an endpoint where the server implements no extension that defines the parameter, even when authorized with an access token</td>
-            <td class="text-left" rowspan="1" colspan="1">None: such a request has no effective set</td>
+            <td class="text-left" rowspan="1" colspan="1">Other authorization server request</td>
+            <td class="text-left" rowspan="1" colspan="1">None</td>
+            <td class="text-left" rowspan="1" colspan="1">No effective set</td>
           </tr>
         </tbody>
       </table>
 <p id="section-5-3">A protected resource request accesses protected data or invokes a protected
 operation at a protected resource, including one that an authorization server
 hosts, such as UserInfo. A request to an authorization server endpoint at which
-a client or another party performs an OAuth operation, such as obtaining,
-inspecting, or revoking a grant or token, or managing a registration, is in the
-last row unless that endpoint is a parameter endpoint. This holds even if the
-endpoint's specification calls it a protected resource, as
-<span><a href="https://rfc-editor.org/rfc/rfc7592#section-2" class="relref">Section 2</a> of [<a href="#RFC7592" class="cite xref">RFC7592</a>]</span> does for client configuration.<a href="#section-5-3" class="pilcrow">¶</a></p>
+a client or another party performs an OAuth operation, such as introspection
+<span>[<a href="#RFC7662" class="cite xref">RFC7662</a>]</span>, revocation <span>[<a href="#RFC7009" class="cite xref">RFC7009</a>]</span>, registration <span>[<a href="#RFC7591" class="cite xref">RFC7591</a>]</span>, client
+configuration, or device authorization <span>[<a href="#RFC8628" class="cite xref">RFC8628</a>]</span>, is in the last row, even
+when authorized with an access token, unless that endpoint is a parameter
+endpoint. This holds even if the endpoint's specification calls it a protected
+resource, as <span><a href="https://rfc-editor.org/rfc/rfc7592#section-2" class="relref">Section 2</a> of [<a href="#RFC7592" class="cite xref">RFC7592</a>]</span> does for client configuration.<a href="#section-5-3" class="pilcrow">¶</a></p>
 <div id="param">
 <section id="section-5.1">
         <h3 id="name-request-parameter">
@@ -1653,21 +1671,74 @@ empty effective set omits the parameter.<a href="#section-5.1.1-3" class="pilcro
 request URI and off the user agent (<a href="#privacy-considerations" class="auto internal xref">Section 10</a>).<a href="#section-5.1.1-4" class="pilcrow">¶</a></p>
 </section>
 </div>
-<div id="param-source">
+<div id="param-processing">
 <section id="section-5.1.2">
-          <h4 id="name-selecting-the-copy-that-app">
-<a href="#section-5.1.2" class="section-number selfRef">5.1.2. </a><a href="#name-selecting-the-copy-that-app" class="section-name selfRef">Selecting the Copy That Applies</a>
+          <h4 id="name-processing-the-parameter">
+<a href="#section-5.1.2" class="section-number selfRef">5.1.2. </a><a href="#name-processing-the-parameter" class="section-name selfRef">Processing the Parameter</a>
           </h4>
-<p id="section-5.1.2-1">A request's parameters are those in the location its endpoint uses for the
-request method: the query component of a GET request to the authorization
-endpoint; or the form-encoded content of a POST request to the authorization
-endpoint (Section 3.1.2.1 of <span>[<a href="#OIDC" class="cite xref">OIDC</a>]</span>), the pushed authorization request
-endpoint (<span><a href="https://rfc-editor.org/rfc/rfc9126#section-2.1" class="relref">Section 2.1</a> of [<a href="#RFC9126" class="cite xref">RFC9126</a>]</span>), or the token endpoint (for example,
-<span><a href="https://rfc-editor.org/rfc/rfc6749#section-4.1.3" class="relref">Section 4.1.3</a> of [<a href="#RFC6749" class="cite xref">RFC6749</a>]</span>). A copy elsewhere, such as in the query
-component of a POST request, is neither used nor counted. An extension that
-defines the parameter at another endpoint states the location there.<a href="#section-5.1.2-1" class="pilcrow">¶</a></p>
-<p id="section-5.1.2-2">When an authorization request uses a Request Object or a <code>request_uri</code>, the
-copy used depends on how the authorization server builds the request:<a href="#section-5.1.2-2" class="pilcrow">¶</a></p>
+<p id="section-5.1.2-1">An authorization server processes the parameter in three steps:<a href="#section-5.1.2-1" class="pilcrow">¶</a></p>
+<ol start="1" type="1" class="normal type-1" id="section-5.1.2-2">
+<li id="section-5.1.2-2.1">
+              <p id="section-5.1.2-2.1.1">Select the source. A request's parameters are those in the location its
+endpoint uses for the request method: the query component of a GET request
+to the authorization endpoint; or the form-encoded content of a POST request
+to the authorization endpoint (Section 3.1.2.1 of <span>[<a href="#OIDC" class="cite xref">OIDC</a>]</span>), the pushed
+authorization request endpoint (<span><a href="https://rfc-editor.org/rfc/rfc9126#section-2.1" class="relref">Section 2.1</a> of [<a href="#RFC9126" class="cite xref">RFC9126</a>]</span>), or the token
+endpoint (for example, <span><a href="https://rfc-editor.org/rfc/rfc6749#section-4.1.3" class="relref">Section 4.1.3</a> of [<a href="#RFC6749" class="cite xref">RFC6749</a>]</span>). A copy elsewhere, such
+as in the query component of a POST request, is neither used nor counted. An
+extension that defines the parameter at another endpoint states the location
+there. When an authorization request uses a Request Object or a
+<code>request_uri</code>, <a href="#param-assembly" class="auto internal xref">Section 5.1.3</a> selects the copy. For a pushed request
+carrying a Request Object, read <code>client_capabilities</code> from that object as
+specified in <span><a href="https://rfc-editor.org/rfc/rfc9126#section-3" class="relref">Section 3</a> of [<a href="#RFC9126" class="cite xref">RFC9126</a>]</span>.<a href="#section-5.1.2-2.1.1" class="pilcrow">¶</a></p>
+</li>
+            <li id="section-5.1.2-2.2">
+              <p id="section-5.1.2-2.2.1">Count occurrences. The parameter is not repeatable: a client sends its list
+as one space-delimited value. An authorization server counts occurrences
+among the parameters that step 1 selects, before discarding empty values. If
+<code>client_capabilities</code> occurs more than once among the selected parameters,
+the authorization server <span class="bcp14">MUST</span> reject the request with the <code>invalid_request</code>
+error code (Sections 4.1.2.1 and 5.2 of <span>[<a href="#RFC6749" class="cite xref">RFC6749</a>]</span>). Rejecting a repetition
+keeps a server that would use the first copy and one that would use the last
+from deriving opposite sets from one request; an invalid value, by contrast,
+is not rejected.<a href="#section-5.1.2-2.2.1" class="pilcrow">¶</a></p>
+<p id="section-5.1.2-2.2.2">
+For example, <code>client_capabilities=&amp;client_capabilities=b</code> is a repetition.<a href="#section-5.1.2-2.2.2" class="pilcrow">¶</a></p>
+</li>
+            <li id="section-5.1.2-2.3">
+              <p id="section-5.1.2-2.3.1">Interpret the value. The <code>capability-list</code> production (<a href="#values" class="auto internal xref">Section 3</a>) is
+applied to the value after <code>application/x-www-form-urlencoded</code> decoding;
+inside a Request Object, the value is a JSON string containing a
+<code>capability-list</code>. The value then falls into one of three cases:<a href="#section-5.1.2-2.3.1" class="pilcrow">¶</a></p>
+<ul class="normal">
+<li class="normal" id="section-5.1.2-2.3.2.1">
+                  <p id="section-5.1.2-2.3.2.1.1">Empty: the value is treated as omitted, as <span>[<a href="#RFC6749" class="cite xref">RFC6749</a>]</span> requires, once
+repetition has been checked. An empty string in a Request Object is
+treated the same way.<a href="#section-5.1.2-2.3.2.1.1" class="pilcrow">¶</a></p>
+</li>
+                <li class="normal" id="section-5.1.2-2.3.2.2">
+                  <p id="section-5.1.2-2.3.2.2.1">Invalid: the value is non-empty and does not match the production,
+including when it has leading, trailing, or repeated spaces. A Request
+Object member of any JSON type other than a string, including <code>null</code>, is
+also invalid. A recipient <span class="bcp14">MUST</span> treat an invalid value as contributing no
+values and <span class="bcp14">MUST NOT</span> reject the request solely because the value is
+invalid, except as permitted by <a href="#limits" class="auto internal xref">Section 5.4</a>.<a href="#section-5.1.2-2.3.2.2.1" class="pilcrow">¶</a></p>
+</li>
+                <li class="normal" id="section-5.1.2-2.3.2.3">
+                  <p id="section-5.1.2-2.3.2.3.1">Valid: the value contributes its capability values (<a href="#precedence" class="auto internal xref">Section 5.3</a>).<a href="#section-5.1.2-2.3.2.3.1" class="pilcrow">¶</a></p>
+</li>
+              </ul>
+</li>
+          </ol>
+</section>
+</div>
+<div id="param-assembly">
+<section id="section-5.1.3">
+          <h4 id="name-request-objects-and-pushed-">
+<a href="#section-5.1.3" class="section-number selfRef">5.1.3. </a><a href="#name-request-objects-and-pushed-" class="section-name selfRef">Request Objects and Pushed Requests</a>
+          </h4>
+<p id="section-5.1.3-1">When an authorization request uses a Request Object or a <code>request_uri</code>, the
+copy used depends on how the authorization server builds the request:<a href="#section-5.1.3-1" class="pilcrow">¶</a></p>
 <span id="name-copy-used-with-a-request-ob"></span><table class="center" id="table-2">
             <caption>
 <a href="#table-2" class="selfRef">Table 2</a>:
@@ -1699,7 +1770,10 @@ copy used depends on how the authorization server builds the request:<a href="#s
               </tr>
             </tbody>
           </table>
-<p id="section-5.1.2-4">Where no copy is used, the parameter is absent for the purposes of
+<p id="section-5.1.3-3">Count all occurrences in the source selected by the table
+(<a href="#param-processing" class="auto internal xref">Section 5.1.2</a>). A copy inside a Request Object and another outside it
+therefore do not constitute a repetition.<a href="#section-5.1.3-3" class="pilcrow">¶</a></p>
+<p id="section-5.1.3-4">Where no copy is used, the parameter is absent for the purposes of
 <a href="#precedence" class="auto internal xref">Section 5.3</a>. An empty-string member selected under OpenID Connect assembly
 is then treated as omitted, so the effective set is empty. A client that needs
 its signal protected therefore puts the value inside the Request Object or
@@ -1708,55 +1782,13 @@ an empty effective set, because a client sends no empty value and a Request
 Object that omits <code>client_capabilities</code> leaves an outside value eligible. A
 client that needs an empty set protected sends a pushed authorization request
 instead, or a Request Object to an authorization server that uses only the
-parameters inside it.<a href="#section-5.1.2-4" class="pilcrow">¶</a></p>
-</section>
-</div>
-<div id="param-repetition">
-<section id="section-5.1.3">
-          <h4 id="name-repetition">
-<a href="#section-5.1.3" class="section-number selfRef">5.1.3. </a><a href="#name-repetition" class="section-name selfRef">Repetition</a>
-          </h4>
-<p id="section-5.1.3-1">The parameter is not repeatable: a client sends its list as one space-delimited
-value. An authorization server counts occurrences among the parameters that
-<a href="#param-source" class="auto internal xref">Section 5.1.2</a> selects, before discarding empty values. If
-<code>client_capabilities</code> occurs more than once among the selected parameters, the
-authorization server <span class="bcp14">MUST</span> reject the request with the <code>invalid_request</code> error
-code (Sections 4.1.2.1 and 5.2 of <span>[<a href="#RFC6749" class="cite xref">RFC6749</a>]</span>). Rejecting a repetition keeps a
-server that would use the first copy and one that would use the last from
-deriving opposite sets from one request; an invalid value, by contrast, is not
-rejected.<a href="#section-5.1.3-1" class="pilcrow">¶</a></p>
-<p id="section-5.1.3-2">For example, <code>client_capabilities=&amp;client_capabilities=b</code> is a repetition. A
-copy inside a Request Object and another outside it are not, because
-<a href="#param-source" class="auto internal xref">Section 5.1.2</a> decides which is used.<a href="#section-5.1.3-2" class="pilcrow">¶</a></p>
-</section>
-</div>
-<div id="param-value">
-<section id="section-5.1.4">
-          <h4 id="name-interpreting-the-value">
-<a href="#section-5.1.4" class="section-number selfRef">5.1.4. </a><a href="#name-interpreting-the-value" class="section-name selfRef">Interpreting the Value</a>
-          </h4>
-<p id="section-5.1.4-1">The <code>capability-list</code> production (<a href="#values" class="auto internal xref">Section 3</a>) is applied to the value after
-<code>application/x-www-form-urlencoded</code> decoding; inside a Request Object, the
-value is a JSON string containing a <code>capability-list</code>. The value then falls
-into one of three cases:<a href="#section-5.1.4-1" class="pilcrow">¶</a></p>
-<ul class="normal">
-<li class="normal" id="section-5.1.4-2.1">
-              <p id="section-5.1.4-2.1.1">Empty: the value is treated as omitted, as <span>[<a href="#RFC6749" class="cite xref">RFC6749</a>]</span> requires, once
-repetition has been checked. An empty string in a Request Object is treated
-the same way.<a href="#section-5.1.4-2.1.1" class="pilcrow">¶</a></p>
-</li>
-            <li class="normal" id="section-5.1.4-2.2">
-              <p id="section-5.1.4-2.2.1">Invalid: the value is non-empty and does not match the production, including
-when it has leading, trailing, or repeated spaces. A Request Object member of
-any JSON type other than a string, including <code>null</code>, is also invalid. A
-recipient <span class="bcp14">MUST</span> treat an invalid value as contributing no values and <span class="bcp14">MUST NOT</span>
-reject the request solely because the value is invalid, except as permitted
-by <a href="#limits" class="auto internal xref">Section 5.4</a>.<a href="#section-5.1.4-2.2.1" class="pilcrow">¶</a></p>
-</li>
-            <li class="normal" id="section-5.1.4-2.3">
-              <p id="section-5.1.4-2.3.1">Valid: the value contributes its capability values (<a href="#precedence" class="auto internal xref">Section 5.3</a>).<a href="#section-5.1.4-2.3.1" class="pilcrow">¶</a></p>
-</li>
-          </ul>
+parameters inside it.<a href="#section-5.1.3-4" class="pilcrow">¶</a></p>
+<p id="section-5.1.3-5">A pushed authorization request has no effective set of its own. The
+authorization server validates its <code>client_capabilities</code> value under
+<a href="#param-processing" class="auto internal xref">Section 5.1.2</a> and <a href="#limits" class="auto internal xref">Section 5.4</a> when it receives the pushed request, so a
+repeated parameter is rejected then, but the value is the request-level signal
+of the authorization request represented by the resulting <code>request_uri</code>, and of
+nothing else.<a href="#section-5.1.3-5" class="pilcrow">¶</a></p>
 </section>
 </div>
 </section>
@@ -1771,76 +1803,81 @@ response can process the behavior named by each value in the field: the sender
 alone, or the sender together with another component on whose behalf it acts,
 as when an agent making a resource request relays a challenge to a component
 that completes it.<a href="#section-5.2-1" class="pilcrow">¶</a></p>
-<p id="section-5.2-2">A client <span class="bcp14">MUST NOT</span> send the field on a request it initiates, except on a
-protected resource request as <a href="#carriers" class="auto internal xref">Section 5</a> defines it, such as a request to
-the OpenID Connect UserInfo endpoint <span>[<a href="#OIDC" class="cite xref">OIDC</a>]</span>. At a parameter endpoint, the
-client uses the request parameter instead (<a href="#param" class="auto internal xref">Section 5.1</a>), and an authorization
-server <span class="bcp14">MUST</span> ignore the field on any request to such an endpoint. The field
-plays no part in any other request to an authorization server either, even
-one authorized with an access token.<a href="#section-5.2-2" class="pilcrow">¶</a></p>
-<p id="section-5.2-3">The field's value is a Structured Fields List (<span><a href="https://rfc-editor.org/rfc/rfc9651#section-3.1" class="relref">Section 3.1</a> of [<a href="#RFC9651" class="cite xref">RFC9651</a>]</span>).
+<div id="field-sending">
+<section id="section-5.2.1">
+          <h4 id="name-sending-the-field">
+<a href="#section-5.2.1" class="section-number selfRef">5.2.1. </a><a href="#name-sending-the-field" class="section-name selfRef">Sending the Field</a>
+          </h4>
+<p id="section-5.2.1-1">A client <span class="bcp14">MUST NOT</span> send the field on a request it initiates, except on a
+protected resource request as <a href="#carriers" class="auto internal xref">Section 5</a> defines it.<a href="#section-5.2.1-1" class="pilcrow">¶</a></p>
+<p id="section-5.2.1-2">The field's value is a Structured Fields List (<span><a href="https://rfc-editor.org/rfc/rfc9651#section-3.1" class="relref">Section 3.1</a> of [<a href="#RFC9651" class="cite xref">RFC9651</a>]</span>).
 Each member <span class="bcp14">MUST</span> be an Item, without parameters, whose bare item is a Token
 containing a capability value as defined in <a href="#values" class="auto internal xref">Section 3</a>.
-<a href="#example-protected-resource" class="auto internal xref">Appendix A.2</a> shows the field on a payment request.<a href="#section-5.2-3" class="pilcrow">¶</a></p>
-<p id="section-5.2-4">A recipient <span class="bcp14">MUST</span> parse the field as a Structured Fields List. It <span class="bcp14">MUST</span> ignore
+<a href="#example-protected-resource" class="auto internal xref">Appendix A.2</a> shows the field on a payment request.<a href="#section-5.2.1-2" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="field-receiving">
+<section id="section-5.2.2">
+          <h4 id="name-receiving-the-field">
+<a href="#section-5.2.2" class="section-number selfRef">5.2.2. </a><a href="#name-receiving-the-field" class="section-name selfRef">Receiving the Field</a>
+          </h4>
+<p id="section-5.2.2-1">A recipient <span class="bcp14">MUST</span> parse the field as a Structured Fields List. It <span class="bcp14">MUST</span> ignore
 parameters on a member. The field is invalid if parsing fails, if any member is
 not a Token Item, or if any member's Token does not conform to the <code>capability</code>
 production in <a href="#values" class="auto internal xref">Section 3</a>. A Structured Fields Token can be well formed and
 still violate that production, as <code>*bad</code> does. A recipient <span class="bcp14">MUST</span> treat an
-invalid field as absent (<a href="#precedence" class="auto internal xref">Section 5.3</a>). Of the two responses
-to a parse failure that <span><a href="https://rfc-editor.org/rfc/rfc9651#section-4.2" class="relref">Section 4.2</a> of [<a href="#RFC9651" class="cite xref">RFC9651</a>]</span> allows, ignoring the field
-or treating the message as malformed, this specification takes the first, and
-applies it to invalid members as well.<a href="#section-5.2-4" class="pilcrow">¶</a></p>
-<p id="section-5.2-5">An empty List is treated as an absent field (<a href="#precedence" class="auto internal xref">Section 5.3</a>). Structured Fields
+invalid field as absent (<a href="#precedence" class="auto internal xref">Section 5.3</a>). Of the two responses to a parse
+failure that <span><a href="https://rfc-editor.org/rfc/rfc9651#section-4.2" class="relref">Section 4.2</a> of [<a href="#RFC9651" class="cite xref">RFC9651</a>]</span> allows, ignoring the field or treating
+the message as malformed, this specification takes the first, and applies it to
+invalid members as well.<a href="#section-5.2.2-1" class="pilcrow">¶</a></p>
+<p id="section-5.2.2-2">An empty List is treated as an absent field (<a href="#precedence" class="auto internal xref">Section 5.3</a>). Structured Fields
 serializes an empty List by omitting the field (<span><a href="https://rfc-editor.org/rfc/rfc9651#section-3.1" class="relref">Section 3.1</a> of [<a href="#RFC9651" class="cite xref">RFC9651</a>]</span>),
-and parses an empty field value as an empty List.<a href="#section-5.2-5" class="pilcrow">¶</a></p>
-<p id="section-5.2-6">A server <span class="bcp14">MUST</span> list <code>OAuth-Client-Capabilities</code> in the <code>Vary</code> field, or send
+and parses an empty field value as an empty List.<a href="#section-5.2.2-2" class="pilcrow">¶</a></p>
+<p id="section-5.2.2-3">An authorization server <span class="bcp14">MUST</span> ignore the field on any request to a parameter
+endpoint, where the client uses the request parameter instead (<a href="#param" class="auto internal xref">Section 5.1</a>).<a href="#section-5.2.2-3" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="field-caching">
+<section id="section-5.2.3">
+          <h4 id="name-caching-and-cors">
+<a href="#section-5.2.3" class="section-number selfRef">5.2.3. </a><a href="#name-caching-and-cors" class="section-name selfRef">Caching and CORS</a>
+          </h4>
+<p id="section-5.2.3-1">A server <span class="bcp14">MUST</span> list <code>OAuth-Client-Capabilities</code> in the <code>Vary</code> field, or send
 <code>Vary: *</code> (<span><a href="https://rfc-editor.org/rfc/rfc9110#section-12.5.5" class="relref">Section 12.5.5</a> of [<a href="#RFC9110" class="cite xref">RFC9110</a>]</span>), on every response whose status code,
 header fields, or content could have differed had the request carried, omitted,
 or changed the <code>OAuth-Client-Capabilities</code> field. This includes a response to a
-request that omits the field.<a href="#section-5.2-6" class="pilcrow">¶</a></p>
-<p id="section-5.2-7">A protected resource that advertises <code>client_capabilities_supported</code>
+request that omits the field.<a href="#section-5.2.3-1" class="pilcrow">¶</a></p>
+<p id="section-5.2.3-2">A protected resource that advertises <code>client_capabilities_supported</code>
 (<a href="#discovery" class="auto internal xref">Section 7</a>) <span class="bcp14">MUST</span> allow the <code>OAuth-Client-Capabilities</code> field in any CORS
 preflight that it would allow if the preflight did not name the field. This
 never requires it to allow an origin, method, or other header that it would not
-otherwise allow.<a href="#section-5.2-7" class="pilcrow">¶</a></p>
-<p id="section-5.2-8">A browser-based client <span class="bcp14">SHOULD NOT</span> send the field on a cross-origin request
+otherwise allow.<a href="#section-5.2.3-2" class="pilcrow">¶</a></p>
+<p id="section-5.2.3-3">A browser-based client <span class="bcp14">SHOULD NOT</span> send the field on a cross-origin request
 unless it knows that the protected resource allows the field, for example
-because the resource advertises <code>client_capabilities_supported</code>.<a href="#section-5.2-8" class="pilcrow">¶</a></p>
-<p id="section-5.2-9">These rules exist because the field is not a CORS-safelisted request header
+because the resource advertises <code>client_capabilities_supported</code>.<a href="#section-5.2.3-3" class="pilcrow">¶</a></p>
+<p id="section-5.2.3-4">These rules exist because the field is not a CORS-safelisted request header
 <span>[<a href="#FETCH" class="cite xref">FETCH</a>]</span>: a browser sends a cross-origin request that carries it only after a
 preflight that allows the field, and a <code>*</code> in <code>Access-Control-Allow-Headers</code>
-covers it only when the request's credentials mode is not <code>include</code>.<a href="#section-5.2-9" class="pilcrow">¶</a></p>
+covers it only when the request's credentials mode is not <code>include</code>.<a href="#section-5.2.3-4" class="pilcrow">¶</a></p>
+</section>
+</div>
 </section>
 </div>
 <div id="precedence">
 <section id="section-5.3">
-        <h3 id="name-determining-the-effective-c">
-<a href="#section-5.3" class="section-number selfRef">5.3. </a><a href="#name-determining-the-effective-c" class="section-name selfRef">Determining the Effective Capability Set</a>
+        <h3 id="name-values-in-the-effective-set">
+<a href="#section-5.3" class="section-number selfRef">5.3. </a><a href="#name-values-in-the-effective-set" class="section-name selfRef">Values in the Effective Set</a>
         </h3>
-<p id="section-5.3-1">The effective capability set is determined as follows:<a href="#section-5.3-1" class="pilcrow">¶</a></p>
-<ul class="normal">
-<li class="normal" id="section-5.3-2.1">
-            <p id="section-5.3-2.1.1">For a request to a parameter endpoint, other than a pushed authorization
-request (<a href="#signal-scope" class="auto internal xref">Section 5.5</a>), it contains the values of the request parameter
-that <a href="#param-source" class="auto internal xref">Section 5.1.2</a> selects.<a href="#section-5.3-2.1.1" class="pilcrow">¶</a></p>
-</li>
-          <li class="normal" id="section-5.3-2.2">
-            <p id="section-5.3-2.2.1">For a protected resource request, it contains the values of the field, plus
-each value that out-of-band knowledge, where an extension defines it,
-establishes for the request.<a href="#section-5.3-2.2.1" class="pilcrow">¶</a></p>
-</li>
-        </ul>
-<p id="section-5.3-3">A signal that is absent, empty, invalid (<a href="#param" class="auto internal xref">Section 5.1</a>, <a href="#field" class="auto internal xref">Section 5.2</a>), or over a limit
+<p id="section-5.3-1">A signal that is absent, empty, invalid (<a href="#param" class="auto internal xref">Section 5.1</a>, <a href="#field" class="auto internal xref">Section 5.2</a>), or over a limit
 (<a href="#limits" class="auto internal xref">Section 5.4</a>) contributes no values, so the effective set is then empty apart
-from any out-of-band values. No other source contributes values.<a href="#section-5.3-3" class="pilcrow">¶</a></p>
-<p id="section-5.3-4">A server acts on a value from a carrier only where the specification defining
+from any out-of-band values. No other source contributes values.<a href="#section-5.3-1" class="pilcrow">¶</a></p>
+<p id="section-5.3-2">A server acts on a value from a carrier only where the specification defining
 the value makes it meaningful in that carrier and at that endpoint, as its
 registration records (<a href="#iana-registry" class="auto internal xref">Section 11.1</a>). For an unregistered value, the
 agreement under which a deployment's parties recognize it (<a href="#naming" class="auto internal xref">Section 8.3</a>)
-identifies the carriers and endpoints in which it is meaningful. Elsewhere,
-the server treats the value as one it does not recognize (<a href="#values" class="auto internal xref">Section 3</a>).
-Out-of-band knowledge applies where the extension that defines it states.<a href="#section-5.3-4" class="pilcrow">¶</a></p>
+identifies the carriers and endpoints in which it is meaningful. Elsewhere, the
+server treats the value as one it does not recognize (<a href="#values" class="auto internal xref">Section 3</a>). Out-of-band
+knowledge applies where the extension that defines it states.<a href="#section-5.3-2" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="limits">
@@ -1853,8 +1890,10 @@ resources consumed while parsing a signal. Those limits <span class="bcp14">MUST
 otherwise-valid signal of at most 4096 octets and at most 64 members, counting
 members before duplicates or unrecognized values are removed; a recipient <span class="bcp14">MAY</span>
 accept larger signals.<a href="#section-5.4-1" class="pilcrow">¶</a></p>
-<p id="section-5.4-2">The octets counted are those of the carrier's value, excluding its name and the
-surrounding message:<a href="#section-5.4-2" class="pilcrow">¶</a></p>
+<p id="section-5.4-2">A client <span class="bcp14">SHOULD NOT</span> send a signal that exceeds 4096 octets or contains more
+than 64 members, measured as specified in this section.<a href="#section-5.4-2" class="pilcrow">¶</a></p>
+<p id="section-5.4-3">The octets counted are those of the carrier's value, excluding its name and the
+surrounding message:<a href="#section-5.4-3" class="pilcrow">¶</a></p>
 <span id="name-octets-counted-toward-a-lim"></span><table class="center" id="table-3">
           <caption>
 <a href="#table-3" class="selfRef">Table 3</a>:
@@ -1881,16 +1920,14 @@ surrounding message:<a href="#section-5.4-2" class="pilcrow">¶</a></p>
             </tr>
           </tbody>
         </table>
-<p id="section-5.4-4">Measuring decoded octets preserves the 4096-octet floor because decoding does
+<p id="section-5.4-5">Measuring decoded octets preserves the 4096-octet floor because decoding does
 not increase the length. The recipient still applies a finite limit to the
-encoded length.<a href="#section-5.4-4" class="pilcrow">¶</a></p>
-<p id="section-5.4-5">A server <span class="bcp14">MUST</span> either treat a signal that exceeds a limit as invalid, so it
+encoded length.<a href="#section-5.4-5" class="pilcrow">¶</a></p>
+<p id="section-5.4-6">A server <span class="bcp14">MUST</span> either treat a signal that exceeds a limit as invalid, so it
 contributes no values (<a href="#param" class="auto internal xref">Section 5.1</a>, <a href="#field" class="auto internal xref">Section 5.2</a>), or reject the request that
 carries the signal, using an error response appropriate to the endpoint or
 application protocol, such as <code>invalid_request</code> at an OAuth endpoint or an
-application-specific response from a protected resource.<a href="#section-5.4-5" class="pilcrow">¶</a></p>
-<p id="section-5.4-6">A client <span class="bcp14">SHOULD NOT</span> send a signal that exceeds 4096 octets or contains more
-than 64 members, measured as specified in this section.<a href="#section-5.4-6" class="pilcrow">¶</a></p>
+application-specific response from a protected resource.<a href="#section-5.4-6" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="signal-scope">
@@ -1901,16 +1938,10 @@ than 64 members, measured as specified in this section.<a href="#section-5.4-6" 
 <p id="section-5.5-1">A request-level signal applies only to its own request, not to later requests
 in the grant. A server <span class="bcp14">MUST NOT</span> promote the values of a request-level signal to
 durable client metadata or to out-of-band knowledge.<a href="#section-5.5-1" class="pilcrow">¶</a></p>
-<p id="section-5.5-2">A pushed authorization request has no effective set of its own. The
-authorization server validates its <code>client_capabilities</code> value under
-<a href="#param" class="auto internal xref">Section 5.1</a> and <a href="#limits" class="auto internal xref">Section 5.4</a> when it receives the pushed request, so a repeated
-parameter is rejected then, but the value is the request-level signal of the
-authorization request represented by the resulting <code>request_uri</code>, and of
-nothing else.<a href="#section-5.5-2" class="pilcrow">¶</a></p>
-<p id="section-5.5-3">A capability governing token endpoint behavior <span class="bcp14">MUST</span> be in the effective set
+<p id="section-5.5-2">A capability governing token endpoint behavior <span class="bcp14">MUST</span> be in the effective set
 for the token request that elicits the behavior; the authorization server
-<span class="bcp14">MUST NOT</span> infer it from an earlier request in the grant.<a href="#section-5.5-3" class="pilcrow">¶</a></p>
-<p id="section-5.5-4">A server <span class="bcp14">MUST NOT</span> reject a request solely because its effective capability set
+<span class="bcp14">MUST NOT</span> infer it from an earlier request in the grant.<a href="#section-5.5-2" class="pilcrow">¶</a></p>
+<p id="section-5.5-3">A server <span class="bcp14">MUST NOT</span> reject a request solely because its effective capability set
 lacks a value carried by an earlier request-level signal in the same grant.
 Such a request is processed under its own effective set, and the server can
 still refuse it when no path that meets the grant's requirements can complete
@@ -1920,13 +1951,13 @@ earlier signal and any record of it. A verification still pending that prevents
 completing the request without the behavior can justify refusal; a stored
 record that the client sent the value earlier cannot. The prohibition on
 rejection does not limit an extension's rule for a parameter of its own, such
-as Section 5.2 of <span>[<a href="#DTR" class="cite xref">DTR</a>]</span>.<a href="#section-5.5-4" class="pilcrow">¶</a></p>
-<p id="section-5.5-5">Nor does the prohibition apply to a request that continues a behavior an
+as Section 5.2 of <span>[<a href="#DTR" class="cite xref">DTR</a>]</span>.<a href="#section-5.5-3" class="pilcrow">¶</a></p>
+<p id="section-5.5-4">Nor does the prohibition apply to a request that continues a behavior an
 earlier request elicited, such as a poll of an issued deferral code; that
 request follows the rules for the behavior it continues. Each follow-on
 request, such as a poll or a retry after a challenge, has its own effective
 set, and the extension states whether the follow-on request has to carry that
-behavior's value (<a href="#extension-contents" class="auto internal xref">Section 8.2</a>).<a href="#section-5.5-5" class="pilcrow">¶</a></p>
+behavior's value (<a href="#extension-contents" class="auto internal xref">Section 8.2</a>).<a href="#section-5.5-4" class="pilcrow">¶</a></p>
 </section>
 </div>
 </section>
@@ -2769,7 +2800,7 @@ WWW-Authenticate: DPoP error="transaction_authorization_required",
 <p id="appendix-A.2-8">The resource could return the same challenge to a request without the field
 if it knew out of band that the client supports challenges (Section 4.1 of
 <span>[<a href="#TXN-CHALLENGE" class="cite xref">TXN-CHALLENGE</a>]</span>), since that knowledge also puts the value in the effective
-set (<a href="#precedence" class="auto internal xref">Section 5.3</a>). With neither, it does not return the challenge.<a href="#appendix-A.2-8" class="pilcrow">¶</a></p>
+set (<a href="#carriers" class="auto internal xref">Section 5</a>). With neither, it does not return the challenge.<a href="#appendix-A.2-8" class="pilcrow">¶</a></p>
 <p id="appendix-A.2-9">Approval remains required in every case. Without the value, the resource
 refuses the request unless another path meets that requirement
 (<a href="#server-behavior" class="auto internal xref">Section 6</a>); when it challenges, it accepts the payment only with an

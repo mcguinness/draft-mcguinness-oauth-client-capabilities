@@ -69,11 +69,13 @@ Table of Contents
    5.  Carriers
      5.1.  Request Parameter
        5.1.1.  Sending the Parameter
-       5.1.2.  Selecting the Copy That Applies
-       5.1.3.  Repetition
-       5.1.4.  Interpreting the Value
+       5.1.2.  Processing the Parameter
+       5.1.3.  Request Objects and Pushed Requests
      5.2.  HTTP Field
-     5.3.  Determining the Effective Capability Set
+       5.2.1.  Sending the Field
+       5.2.2.  Receiving the Field
+       5.2.3.  Caching and CORS
+     5.3.  Values in the Effective Set
      5.4.  Limits
      5.5.  Scope of a Signal
    6.  Server Behavior
@@ -197,8 +199,8 @@ Table of Contents
       processing the value names.
 
    Effective capability set:  The capability set that applies to a
-      request, determined as in Section 5.3.  Also called the effective
-      set.
+      request, determined as in Section 5 and Section 5.3.  Also called
+      the effective set.
 
    Parameter endpoint:  An endpoint for whose requests Section 5 assigns
       the client_capabilities request parameter as the carrier.
@@ -307,49 +309,56 @@ Table of Contents
 5.  Carriers
 
    The kind of request decides which carrier conveys its request-level
-   signal:
+   signal, the client_capabilities request parameter or the OAuth-
+   Client-Capabilities HTTP field, and what its effective capability set
+   contains:
 
-    +=====================================+===========================+
-    | Request                             | Request-level signal      |
-    +=====================================+===========================+
-    | Authorization or token request, or  | client_capabilities       |
-    | a request to another endpoint where | request parameter         |
-    | the server implements an extension  | (Section 5.1)             |
-    | that defines the parameter          |                           |
-    +-------------------------------------+---------------------------+
-    | Pushed authorization request        | client_capabilities       |
-    |                                     | request parameter,        |
-    |                                     | validated when pushed and |
-    |                                     | used for the              |
-    |                                     | authorization request     |
-    |                                     | that the request_uri      |
-    |                                     | represents (Section 5.5)  |
-    +-------------------------------------+---------------------------+
-    | Protected resource request,         | OAuth-Client-Capabilities |
-    | including one to UserInfo           | field (Section 5.2)       |
-    +-------------------------------------+---------------------------+
-    | Other authorization server request, | None: such a request has  |
-    | such as introspection [RFC7662],    | no effective set          |
-    | revocation [RFC7009], registration  |                           |
-    | [RFC7591], client configuration     |                           |
-    | [RFC7592], or device authorization  |                           |
-    | [RFC8628], at an endpoint where the |                           |
-    | server implements no extension that |                           |
-    | defines the parameter, even when    |                           |
-    | authorized with an access token     |                           |
-    +-------------------------------------+---------------------------+
+   +====================+===========+==================================+
+   | Request            | Carrier   | Effective capability set         |
+   +====================+===========+==================================+
+   | Authorization or   | Request   | Values of the parameter          |
+   | token request      | parameter | that Section 5.1.2 selects       |
+   |                    | (Section  |                                  |
+   |                    | 5.1)      |                                  |
+   +--------------------+-----------+----------------------------------+
+   | Pushed             | Request   | No effective set of its          |
+   | authorization      | parameter | own: the value is validated      |
+   | request            |           | when pushed and used for         |
+   |                    |           | the authorization request        |
+   |                    |           | that the request_uri             |
+   |                    |           | represents (Section 5.1.3)       |
+   +--------------------+-----------+----------------------------------+
+   | Request to another | Request   | Values of the parameter          |
+   | endpoint where the | parameter | that Section 5.1.2 selects       |
+   | server implements  |           |                                  |
+   | an extension that  |           |                                  |
+   | defines the        |           |                                  |
+   | parameter          |           |                                  |
+   +--------------------+-----------+----------------------------------+
+   | Protected resource | HTTP      | Values of the field, plus        |
+   | request, including | field     | any that out-of-band             |
+   | one to UserInfo    | (Section  | knowledge, where an              |
+   |                    | 5.2)      | extension defines it,            |
+   |                    |           | establishes for the request      |
+   +--------------------+-----------+----------------------------------+
+   | Other              | None      | No effective set                 |
+   | authorization      |           |                                  |
+   | server request     |           |                                  |
+   +--------------------+-----------+----------------------------------+
 
-                    Table 1: Carrier by kind of request
+      Table 1: Carrier and effective capability set by kind of request
 
    A protected resource request accesses protected data or invokes a
    protected operation at a protected resource, including one that an
    authorization server hosts, such as UserInfo.  A request to an
    authorization server endpoint at which a client or another party
-   performs an OAuth operation, such as obtaining, inspecting, or
-   revoking a grant or token, or managing a registration, is in the last
-   row unless that endpoint is a parameter endpoint.  This holds even if
-   the endpoint's specification calls it a protected resource, as
-   Section 2 of [RFC7592] does for client configuration.
+   performs an OAuth operation, such as introspection [RFC7662],
+   revocation [RFC7009], registration [RFC7591], client configuration,
+   or device authorization [RFC8628], is in the last row, even when
+   authorized with an access token, unless that endpoint is a parameter
+   endpoint.  This holds even if the endpoint's specification calls it a
+   protected resource, as Section 2 of [RFC7592] does for client
+   configuration.
 
 5.1.  Request Parameter
 
@@ -383,17 +392,62 @@ Table of Contents
    A pushed authorization request keeps a long list out of the
    authorization request URI and off the user agent (Section 10).
 
-5.1.2.  Selecting the Copy That Applies
+5.1.2.  Processing the Parameter
 
-   A request's parameters are those in the location its endpoint uses
-   for the request method: the query component of a GET request to the
-   authorization endpoint; or the form-encoded content of a POST request
-   to the authorization endpoint (Section 3.1.2.1 of [OIDC]), the pushed
-   authorization request endpoint (Section 2.1 of [RFC9126]), or the
-   token endpoint (for example, Section 4.1.3 of [RFC6749]).  A copy
-   elsewhere, such as in the query component of a POST request, is
-   neither used nor counted.  An extension that defines the parameter at
-   another endpoint states the location there.
+   An authorization server processes the parameter in three steps:
+
+   1.  Select the source.  A request's parameters are those in the
+       location its endpoint uses for the request method: the query
+       component of a GET request to the authorization endpoint; or the
+       form-encoded content of a POST request to the authorization
+       endpoint (Section 3.1.2.1 of [OIDC]), the pushed authorization
+       request endpoint (Section 2.1 of [RFC9126]), or the token
+       endpoint (for example, Section 4.1.3 of [RFC6749]).  A copy
+       elsewhere, such as in the query component of a POST request, is
+       neither used nor counted.  An extension that defines the
+       parameter at another endpoint states the location there.  When an
+       authorization request uses a Request Object or a request_uri,
+       Section 5.1.3 selects the copy.  For a pushed request carrying a
+       Request Object, read client_capabilities from that object as
+       specified in Section 3 of [RFC9126].
+
+   2.  Count occurrences.  The parameter is not repeatable: a client
+       sends its list as one space-delimited value.  An authorization
+       server counts occurrences among the parameters that step 1
+       selects, before discarding empty values.  If client_capabilities
+       occurs more than once among the selected parameters, the
+       authorization server MUST reject the request with the
+       invalid_request error code (Sections 4.1.2.1 and 5.2 of
+       [RFC6749]).  Rejecting a repetition keeps a server that would use
+       the first copy and one that would use the last from deriving
+       opposite sets from one request; an invalid value, by contrast, is
+       not rejected.
+
+       For example, client_capabilities=&client_capabilities=b is a
+       repetition.
+
+   3.  Interpret the value.  The capability-list production (Section 3)
+       is applied to the value after application/x-www-form-urlencoded
+       decoding; inside a Request Object, the value is a JSON string
+       containing a capability-list.  The value then falls into one of
+       three cases:
+
+       *  Empty: the value is treated as omitted, as [RFC6749] requires,
+          once repetition has been checked.  An empty string in a
+          Request Object is treated the same way.
+
+       *  Invalid: the value is non-empty and does not match the
+          production, including when it has leading, trailing, or
+          repeated spaces.  A Request Object member of any JSON type
+          other than a string, including null, is also invalid.  A
+          recipient MUST treat an invalid value as contributing no
+          values and MUST NOT reject the request solely because the
+          value is invalid, except as permitted by Section 5.4.
+
+       *  Valid: the value contributes its capability values
+          (Section 5.3).
+
+5.1.3.  Request Objects and Pushed Requests
 
    When an authorization request uses a Request Object or a request_uri,
    the copy used depends on how the authorization server builds the
@@ -421,6 +475,10 @@ Table of Contents
 
         Table 2: Copy used with a Request Object or pushed request
 
+   Count all occurrences in the source selected by the table
+   (Section 5.1.2).  A copy inside a Request Object and another outside
+   it therefore do not constitute a repetition.
+
    Where no copy is used, the parameter is absent for the purposes of
    Section 5.3.  An empty-string member selected under OpenID Connect
    assembly is then treated as omitted, so the effective set is empty.
@@ -433,43 +491,12 @@ Table of Contents
    instead, or a Request Object to an authorization server that uses
    only the parameters inside it.
 
-5.1.3.  Repetition
-
-   The parameter is not repeatable: a client sends its list as one
-   space-delimited value.  An authorization server counts occurrences
-   among the parameters that Section 5.1.2 selects, before discarding
-   empty values.  If client_capabilities occurs more than once among the
-   selected parameters, the authorization server MUST reject the request
-   with the invalid_request error code (Sections 4.1.2.1 and 5.2 of
-   [RFC6749]).  Rejecting a repetition keeps a server that would use the
-   first copy and one that would use the last from deriving opposite
-   sets from one request; an invalid value, by contrast, is not
-   rejected.
-
-   For example, client_capabilities=&client_capabilities=b is a
-   repetition.  A copy inside a Request Object and another outside it
-   are not, because Section 5.1.2 decides which is used.
-
-5.1.4.  Interpreting the Value
-
-   The capability-list production (Section 3) is applied to the value
-   after application/x-www-form-urlencoded decoding; inside a Request
-   Object, the value is a JSON string containing a capability-list.  The
-   value then falls into one of three cases:
-
-   *  Empty: the value is treated as omitted, as [RFC6749] requires,
-      once repetition has been checked.  An empty string in a Request
-      Object is treated the same way.
-
-   *  Invalid: the value is non-empty and does not match the production,
-      including when it has leading, trailing, or repeated spaces.  A
-      Request Object member of any JSON type other than a string,
-      including null, is also invalid.  A recipient MUST treat an
-      invalid value as contributing no values and MUST NOT reject the
-      request solely because the value is invalid, except as permitted
-      by Section 5.4.
-
-   *  Valid: the value contributes its capability values (Section 5.3).
+   A pushed authorization request has no effective set of its own.  The
+   authorization server validates its client_capabilities value under
+   Section 5.1.2 and Section 5.4 when it receives the pushed request, so
+   a repeated parameter is rejected then, but the value is the request-
+   level signal of the authorization request represented by the
+   resulting request_uri, and of nothing else.
 
 5.2.  HTTP Field
 
@@ -479,19 +506,17 @@ Table of Contents
    component on whose behalf it acts, as when an agent making a resource
    request relays a challenge to a component that completes it.
 
+5.2.1.  Sending the Field
+
    A client MUST NOT send the field on a request it initiates, except on
-   a protected resource request as Section 5 defines it, such as a
-   request to the OpenID Connect UserInfo endpoint [OIDC].  At a
-   parameter endpoint, the client uses the request parameter instead
-   (Section 5.1), and an authorization server MUST ignore the field on
-   any request to such an endpoint.  The field plays no part in any
-   other request to an authorization server either, even one authorized
-   with an access token.
+   a protected resource request as Section 5 defines it.
 
    The field's value is a Structured Fields List (Section 3.1 of
    [RFC9651]).  Each member MUST be an Item, without parameters, whose
    bare item is a Token containing a capability value as defined in
    Section 3.  Appendix A.2 shows the field on a payment request.
+
+5.2.2.  Receiving the Field
 
    A recipient MUST parse the field as a Structured Fields List.  It
    MUST ignore parameters on a member.  The field is invalid if parsing
@@ -508,6 +533,12 @@ Table of Contents
    Structured Fields serializes an empty List by omitting the field
    (Section 3.1 of [RFC9651]), and parses an empty field value as an
    empty List.
+
+   An authorization server MUST ignore the field on any request to a
+   parameter endpoint, where the client uses the request parameter
+   instead (Section 5.1).
+
+5.2.3.  Caching and CORS
 
    A server MUST list OAuth-Client-Capabilities in the Vary field, or
    send Vary: * (Section 12.5.5 of [RFC9110]), on every response whose
@@ -532,17 +563,7 @@ Table of Contents
    Control-Allow-Headers covers it only when the request's credentials
    mode is not include.
 
-5.3.  Determining the Effective Capability Set
-
-   The effective capability set is determined as follows:
-
-   *  For a request to a parameter endpoint, other than a pushed
-      authorization request (Section 5.5), it contains the values of the
-      request parameter that Section 5.1.2 selects.
-
-   *  For a protected resource request, it contains the values of the
-      field, plus each value that out-of-band knowledge, where an
-      extension defines it, establishes for the request.
+5.3.  Values in the Effective Set
 
    A signal that is absent, empty, invalid (Section 5.1, Section 5.2),
    or over a limit (Section 5.4) contributes no values, so the effective
@@ -565,6 +586,9 @@ Table of Contents
    MUST admit any otherwise-valid signal of at most 4096 octets and at
    most 64 members, counting members before duplicates or unrecognized
    values are removed; a recipient MAY accept larger signals.
+
+   A client SHOULD NOT send a signal that exceeds 4096 octets or
+   contains more than 64 members, measured as specified in this section.
 
    The octets counted are those of the carrier's value, excluding its
    name and the surrounding message:
@@ -597,22 +621,12 @@ Table of Contents
    an OAuth endpoint or an application-specific response from a
    protected resource.
 
-   A client SHOULD NOT send a signal that exceeds 4096 octets or
-   contains more than 64 members, measured as specified in this section.
-
 5.5.  Scope of a Signal
 
    A request-level signal applies only to its own request, not to later
    requests in the grant.  A server MUST NOT promote the values of a
    request-level signal to durable client metadata or to out-of-band
    knowledge.
-
-   A pushed authorization request has no effective set of its own.  The
-   authorization server validates its client_capabilities value under
-   Section 5.1 and Section 5.4 when it receives the pushed request, so a
-   repeated parameter is rejected then, but the value is the request-
-   level signal of the authorization request represented by the
-   resulting request_uri, and of nothing else.
 
    A capability governing token endpoint behavior MUST be in the
    effective set for the token request that elicits the behavior; the
@@ -1306,7 +1320,7 @@ A.2.  Challenge at a Protected Resource
    The resource could return the same challenge to a request without the
    field if it knew out of band that the client supports challenges
    (Section 4.1 of [TXN-CHALLENGE]), since that knowledge also puts the
-   value in the effective set (Section 5.3).  With neither, it does not
+   value in the effective set (Section 5).  With neither, it does not
    return the challenge.
 
    Approval remains required in every case.  Without the value, the
