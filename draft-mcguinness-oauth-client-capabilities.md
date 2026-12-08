@@ -479,10 +479,6 @@ Using only the request parameter at a parameter endpoint gives each request
 one unambiguous effective set, and allows Request Object or pushed-request
 protections where those apply.
 
-The field's value is a Structured Fields List ({{Section 3.1 of RFC9651}}). Each
-member MUST be an Item, without parameters, whose bare item is a Token
-containing a capability value as defined in {{values}}:
-
 ~~~ http-message
 GET /transfers/42 HTTP/1.1
 Host: api.example.com
@@ -491,18 +487,24 @@ OAuth-Client-Capabilities: txn-challenge
 ~~~
 {: title="Signaling a capability on a protected resource request"}
 
-A recipient MUST parse the field as a Structured Fields
-List. The field is invalid if parsing fails, if any member is not a Token Item,
-or if any member's Token does not conform to the `capability` production in
-{{values}}. A Structured Fields Token can be well formed and still violate that
-production, as `*bad` does. A recipient MUST treat an invalid field as absent.
-It contributes no values, though out-of-band knowledge that an extension
-defines still applies ({{precedence}}). Of the two responses to a parse
-failure that {{Section 4.2 of RFC9651}} allows, ignoring the field or treating
-the message as malformed, this specification takes the first, and applies it
-to invalid members as well.
+The field's value is a Structured Fields List ({{Section 3.1 of RFC9651}}). Each
+member MUST be an Item, without parameters, whose bare item is a Token
+containing a capability value as defined in {{values}}.
 
-A recipient MUST ignore parameters.
+A recipient MUST parse the field as a Structured Fields List. It MUST ignore
+parameters on a member. The field is invalid if parsing fails, if any member is
+not a Token Item, or if any member's Token does not conform to the `capability`
+production in {{values}}. A Structured Fields Token can be well formed and
+still violate that production, as `*bad` does. A recipient MUST treat an
+invalid field as absent. It contributes no values, though out-of-band knowledge
+that an extension defines still applies ({{precedence}}). Of the two responses
+to a parse failure that {{Section 4.2 of RFC9651}} allows, ignoring the field
+or treating the message as malformed, this specification takes the first, and
+applies it to invalid members as well.
+
+An empty List is treated as an absent field ({{precedence}}). Structured Fields
+serializes an empty List by omitting the field ({{Section 3.1 of RFC9651}}),
+and parses an empty field value as an empty List.
 
 A server MUST list `OAuth-Client-Capabilities` in the `Vary` field, or send
 `Vary: *` ({{Section 12.5.5 of RFC9110}}), on every response whose status code,
@@ -510,15 +512,11 @@ header fields, or content could have differed had the request carried, omitted,
 or changed the `OAuth-Client-Capabilities` field. This includes a response to a
 request that omits the field.
 
-An empty List is treated as an absent field ({{precedence}}). Structured Fields
-serializes an empty List by omitting the field ({{Section 3.1 of RFC9651}}),
-and parses an empty field value as an empty List.
-
 A protected resource that advertises `client_capabilities_supported`
 ({{discovery}}) MUST allow the `OAuth-Client-Capabilities` field in any CORS
 preflight that it would allow if the preflight did not name the field. This
-never requires it to
-allow an origin, method, or other header that it would not otherwise allow.
+never requires it to allow an origin, method, or other header that it would
+not otherwise allow.
 A browser-based client SHOULD NOT send the field on a cross-origin request
 unless it knows that the protected resource allows the field, for example
 because the resource advertises `client_capabilities_supported`.
