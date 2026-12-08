@@ -78,16 +78,17 @@ capability is absent.
 
 # Introduction {#intro}
 
-Some OAuth 2.0 {{RFC6749}} extensions change what a client receives in response
-to an otherwise ordinary request, and a client that cannot process the new
-response fails. Such an extension has its server use the new behavior only when
-it knows the client can process it, and defines its own signal for the client
-to say so.
-Under {{DTR}}, an authorization server defers a token response only when the
-`completion_mode` request parameter includes `deferred`; under
-{{TXN-CHALLENGE}}, a protected resource returns a transaction authorization
-challenge only when `Accept-Txn-Challenge` is true or support is known out of
-band.
+An authorization server implementing {{DTR}} has to decide whether a client can
+poll for a deferred token response, and a protected resource implementing
+{{TXN-CHALLENGE}} has to decide whether a client can complete a transaction
+authorization challenge. Each of these OAuth 2.0 {{RFC6749}} extensions changes
+what a client receives in response to an otherwise ordinary request, and a
+client that cannot process the new response fails. Each therefore has its
+server use the new behavior only when it receives an indication that the
+client can process it, and defines its own signal for that: the authorization
+server defers a token response only when the `completion_mode` request
+parameter includes `deferred`, and the protected resource returns a challenge
+only when `Accept-Txn-Challenge` is true or support is known out of band.
 
 This document defines one vocabulary that such extensions can share, instead of
 each defining its own parameter or field, registrations, and metadata. A client
@@ -100,9 +101,8 @@ signals capability values, short tokens drawn from a single registry
 - the `OAuth-Client-Capabilities` HTTP field, on protected resource requests
   ({{field}}).
 
-The values that apply to a request form its effective capability set
-({{precedence}}). A server can advertise the values it recognizes
-({{discovery}}) and is never obliged to act on one. Under the invariants in
+A server can advertise the values it recognizes ({{discovery}}) and is never
+obliged to act on one. Under the invariants in
 {{invariants}}, which every registered value has to meet, a signal that is
 absent, removed, added, or untrue leaves the protocol no less secure.
 
