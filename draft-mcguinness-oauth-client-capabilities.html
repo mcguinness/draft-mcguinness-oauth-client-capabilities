@@ -1719,13 +1719,12 @@ parameters inside it.<a href="#section-5.1.2-4" class="pilcrow">¶</a></p>
 <p id="section-5.1.3-1">The parameter is not repeatable: a client sends its list as one space-delimited
 value. An authorization server counts occurrences among the parameters that
 <a href="#param-source" class="auto internal xref">Section 5.1.2</a> selects, before discarding empty values. If
-<code>client_capabilities</code> occurs more than once among them, the request is
-malformed, as Sections 3.1 and 3.2 of <span>[<a href="#RFC6749" class="cite xref">RFC6749</a>]</span> provide for that
-specification's own parameters, and the authorization server <span class="bcp14">MUST</span> reject it
-with the <code>invalid_request</code> error code (Sections 4.1.2.1 and 5.2 of
-<span>[<a href="#RFC6749" class="cite xref">RFC6749</a>]</span>). Rejecting a repetition keeps a server that would use the first
-copy and one that would use the last from deriving opposite sets from one
-request; an invalid value, by contrast, is not rejected.<a href="#section-5.1.3-1" class="pilcrow">¶</a></p>
+<code>client_capabilities</code> occurs more than once among the selected parameters, the
+authorization server <span class="bcp14">MUST</span> reject the request with the <code>invalid_request</code> error
+code (Sections 4.1.2.1 and 5.2 of <span>[<a href="#RFC6749" class="cite xref">RFC6749</a>]</span>). Rejecting a repetition keeps a
+server that would use the first copy and one that would use the last from
+deriving opposite sets from one request; an invalid value, by contrast, is not
+rejected.<a href="#section-5.1.3-1" class="pilcrow">¶</a></p>
 <p id="section-5.1.3-2">For example, <code>client_capabilities=&amp;client_capabilities=b</code> is a repetition. A
 copy inside a Request Object and another outside it are not, because
 <a href="#param-source" class="auto internal xref">Section 5.1.2</a> decides which is used.<a href="#section-5.1.3-2" class="pilcrow">¶</a></p>
@@ -2047,9 +2046,9 @@ advertised client behaviors to the server.<a href="#section-8.1-5.6.1" class="pi
 </dd>
         <dd class="break"></dd>
 </dl>
-<p id="section-8.1-6">This specification provides no delivery guarantee, and an extension <span class="bcp14">MUST NOT</span>
-rely on a capability signal or on <code>client_capabilities_supported</code> to supply
-one; <a href="#server-behavior" class="auto internal xref">Section 6</a> leaves delivery to the server.<a href="#section-8.1-6" class="pilcrow">¶</a></p>
+<p id="section-8.1-6">An extension <span class="bcp14">MUST NOT</span> assume that a server will exercise a behavior merely
+because the client signals the corresponding capability or the server
+advertises it (<a href="#server-behavior" class="auto internal xref">Section 6</a>).<a href="#section-8.1-6" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="extension-contents">
