@@ -957,11 +957,13 @@ Specification Document(s):
 Designated experts evaluating a registration request should:
 
 - confirm that the value satisfies CAP-1 through CAP-3 in {{invariants}} and is
-  justified on one of the grounds in {{eligibility}}, that the specification
-  meets the requirements this document places on extensions, including those in
-  {{param}}, {{server-behavior}}, {{selection}}, and {{extension-contents}},
-  and that its registered absent-signal behavior is at least as conservative
-  as what the server would apply had the value never been defined;
+  justified on one of the grounds in {{eligibility}};
+- confirm that the specification meets the requirements this document places
+  on extensions, including those in {{param}}, {{server-behavior}},
+  {{selection}}, and {{extension-contents}};
+- confirm that the registered absent-signal behavior is at least as
+  conservative as what the server would apply had the value never been
+  defined;
 - confirm that the specification defines the optional behavior enabled and
   identifies every applicable carrier and endpoint;
 - confirm that the value encodes no information about an end user or a specific
