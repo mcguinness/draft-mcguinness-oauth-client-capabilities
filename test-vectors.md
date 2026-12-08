@@ -78,10 +78,11 @@ with a value outside it, is not allowed there; it is still not used.
 | `client_capabilities=b&client_capabilities=c` | `request_uri` | None: the pushed request is rejected with `invalid_request` |
 *Pushed authorization request test vectors*
 
-A request-level signal applies only to its own request ("Scope of a
-Signal"). In the rows below, `b` enables a behavior at the token endpoint. The last two rows apply the test in that
-section: given the same grant state and request, would the server still
-refuse if it disregarded the earlier signal and any record of it?
+A request-level signal applies only to its own request ("Scope of a Signal").
+In the rows below, `b` enables a behavior at the token endpoint. The last two
+rows apply the test in that section: the server can refuse only if, given the
+same request and grant state, it would still refuse after disregarding the
+earlier signal and any record of it.
 
 | Authorization request | Grant state at the token request | Token request | Result |
 |---|---|---|---|
