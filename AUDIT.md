@@ -306,7 +306,7 @@ properties show why one would serve CIMD clients poorly.
   could process the enabled behavior or override the declaration. For CIMD
   that is not an edge case; instances that differ are the norm for any
   software deployed more than once, which is the population the draft's
-  Clients Without Prior Registration section holds up as its motivation. A
+  introduction holds up as its motivation. A
   metadata carrier would thus usually be the wrong choice for precisely the
   clients that motivate the mechanism.
 - **Stale by construction.** An authorization server "MAY cache the client

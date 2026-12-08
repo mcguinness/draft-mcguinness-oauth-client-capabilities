@@ -94,8 +94,10 @@ signals capability values, short tokens drawn from a single registry
 - the `OAuth-Client-Capabilities` HTTP field, on protected resource requests
   ({{field}}).
 
-A server can advertise the values it recognizes ({{discovery}}) and is never
-obliged to act on one. Under the invariants in
+Because the signal travels on each request, a client can signal capabilities
+without prior client registration, and releases that share a client identifier
+can signal different capabilities ({{example-deferred-response}}). A server can advertise the values
+it recognizes ({{discovery}}) and is never obliged to act on one. Under the invariants in
 {{invariants}}, which every registered value has to meet, a signal that is
 absent, removed, added, or untrue leaves the protocol no less secure.
 
@@ -115,15 +117,6 @@ parameter only at the token endpoint. Whether any extension needs it at the
 authorization endpoint, to change the authorization response, is an open
 question.
 
-## Clients Without Prior Registration {#open-world}
-
-Classic OAuth establishes client behavior at registration {{RFC7591}}.
-Clients can signal capabilities without prior client registration, including a
-client identified by a published metadata document {{CIMD}} and other clients
-unknown to an authorization server in advance. Releases that share a client
-identifier can signal different capabilities on individual requests
-({{staged-rollout}}).
-
 ## Scope {#scope}
 
 This specification defines carriers and a vocabulary. It defines no capability
@@ -134,7 +127,7 @@ could adopt it as {{existing-drafts}} proposes.
 Two uses are out of scope. Capability values do not carry deployment-local
 feature flags or rollout cohort membership: a value names what a client can
 process, though a client can use its own cohorts to decide what to send
-({{staged-rollout}}). Nor do capability values signal conformance to a
+({{example-deferred-response}}). Nor do capability values signal conformance to a
 requirement, since a claim of conformance cannot be verified and can be
 omitted by anyone who would violate the requirement.
 
@@ -611,7 +604,7 @@ Path selection:
   the operation completes, not merely make an already-workable path more
   convenient.
 
-An eligible capability can support staged rollout ({{staged-rollout}}). A need
+An eligible capability can support staged rollout ({{example-deferred-response}}). A need
 for staged rollout does not by itself make a behavior eligible.
 
 Some behaviors fit another mechanism better. Three questions identify them:
@@ -791,7 +784,7 @@ A capability set can help distinguish clients and so contributes to
 fingerprinting. The marginal disclosure to an authorization server is smaller,
 since it already receives a `client_id` that often identifies the software, but
 a capability set can still add information. A set that changes during a staged
-rollout ({{staged-rollout}}) can also identify a release or rollout cohort.
+rollout ({{example-deferred-response}}) can also identify a release or rollout cohort.
 Restricting request-level signals to the values a server lists ({{discovery}})
 limits what a client discloses.
 
@@ -1028,6 +1021,12 @@ deferral: the authorization server completes it synchronously, or returns an
 error under the grant's rules (Section 5.3 of {{DTR}}). Omitting the value
 rules out deferral, not failure.
 
+Because the signal is per request, a client identified by a published metadata
+document {{CIMD}} can stage this behavior: an updated release signals the value
+to one authorization server and sends others nothing new, older releases that
+share the client identifier continue as before, and the updated release can
+stop signaling on its next request.
+
 ## Challenge at a Protected Resource {#example-protected-resource}
 
 In this example, a payment at the resource requires transaction-specific
@@ -1090,17 +1089,6 @@ resource challenges, it accepts the payment only with an access token bound to
 the challenged transaction (Section 6.2 of {{TXN-CHALLENGE}}). Nor does it rely
 on the signal being true ({{cap-3}}): a sender that signals the value without
 any way to complete the challenge only leaves the payment unapproved.
-
-## Staged Rollout {#staged-rollout}
-
-A client identified by a published metadata document {{CIMD}} stages optional
-behavior on the request. Suppose an updated release can accept a deferred token
-response ({{example-deferred-response}}):
-
-1. The updated release signals the illustrative `accept-deferred-response` to
-   one authorization server and sends other authorization servers nothing new.
-2. Older releases, which share the client identifier, continue as before.
-3. The updated release can stop signaling on its next request.
 
 ## Illustrative Registry Entry {#example-registration}
 
