@@ -1314,28 +1314,23 @@ available.
 ## Open Issues {#open-issues}
 {: removeinrfc="true"}
 
-- Should a server report which capabilities it acted upon, as {{RFC7240}} does
-  with `Preference-Applied`? The current answer is no because the response
-  reveals the behavior; implementation experience might show a debugging need.
-- `OAuth-Client-Capabilities` matches the naming of `OAuth-Client-Attestation`
-  {{ABCA}}. `Accept-OAuth-Capabilities` would match the `Accept-*` family. The
-  former is preferred because the field declares client behavior rather than
-  negotiating content, but the choice is not settled.
-- Whether the HTTP carrier should be a single registered `Prefer` preference
-  rather than a dedicated field ({{why-not-prefer}}).
-- Whether to define a client metadata default for a registered client whose
-  instances can all process a behavior but whose requests cannot all carry the
-  parameter, such as refresh requests from a shared OAuth library. A default
-  would need a per-request override, including one that leaves the effective
-  set empty, and a way to separate the capabilities of client software from
-  those of a running instance.
+Each issue links to its discussion in the repository's issue tracker.
+
+- Should a server report which capabilities it acted on, as `Preference-Applied`
+  {{RFC7240}} does? The current answer is no, because the response shows
+  whether the server exercised the behavior. See [#33](https://github.com/mcguinness/draft-mcguinness-oauth-client-capabilities/issues/33).
+- Should the HTTP field be named `Accept-OAuth-Capabilities`, after the
+  `Accept-*` family, rather than `OAuth-Client-Capabilities`, after
+  `OAuth-Client-Attestation` {{ABCA}}? See [#34](https://github.com/mcguinness/draft-mcguinness-oauth-client-capabilities/issues/34).
+- Should the HTTP carrier be a registered `Prefer` preference rather than a
+  dedicated field ({{why-not-prefer}})? See [#35](https://github.com/mcguinness/draft-mcguinness-oauth-client-capabilities/issues/35).
+- Should a registered client be able to declare a default capability set in its
+  client metadata, for requests that cannot carry the parameter, such as
+  refresh requests from a shared OAuth library? See [#36](https://github.com/mcguinness/draft-mcguinness-oauth-client-capabilities/issues/36).
 - Which extension needs a per-request signal at the authorization endpoint,
-  and what in the authorization response changes as a result? The motivating
-  exchanges, a token request and a protected resource request, are direct
-  requests, where a registered `Prefer` preference could also carry the
-  signal ({{why-not-prefer}}). An answer would decide whether a later
-  revision keeps the parameter at the authorization and pushed authorization
-  request endpoints.
+  and what in the authorization response changes as a result? Without one, a
+  later revision may drop the parameter at the authorization and pushed
+  authorization request endpoints. See [#37](https://github.com/mcguinness/draft-mcguinness-oauth-client-capabilities/issues/37).
 
 # Acknowledgments
 {:numbered="false"}
