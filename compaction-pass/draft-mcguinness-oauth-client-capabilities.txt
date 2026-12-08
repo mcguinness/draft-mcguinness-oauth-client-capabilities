@@ -395,24 +395,27 @@ Table of Contents
    the copy used depends on how the authorization server builds the
    request:
 
-   +=============================+====================+================+
-   | Request built               | Copy used          | Copy outside   |
-   +=============================+====================+================+
-   | From a Request Object       | The member inside, | Not used       |
-   | (Section 6.3 of [RFC9101])  | if any             |                |
-   +-----------------------------+--------------------+----------------+
-   | From a pushed               | The pushed value,  | Not used, even |
-   | authorization request's     | if any             | under OpenID   |
-   | request_uri (Section 4 of   |                    | Connect        |
-   | [RFC9126])                  |                    | assembly       |
-   +-----------------------------+--------------------+----------------+
-   | By OpenID Connect assembly  | The member inside, | Used only if   |
-   | from a Request Object and   | if any, including  | the Request    |
-   | the outside parameters      | one whose value is | Object has no  |
-   | (Section 6.3.3 of [OIDC])   | the empty string   | member         |
-   +-----------------------------+--------------------+----------------+
+   +===========================+================+=====================+
+   | Request built             | Copy used      | Copy outside        |
+   +===========================+================+=====================+
+   | From a Request Object     | The member     | Not used            |
+   | (Section 6.3 of           | inside, if any |                     |
+   | [RFC9101])                |                |                     |
+   +---------------------------+----------------+---------------------+
+   | From a pushed             | The pushed     | Not used, even      |
+   | authorization request's   | value, if any  | under OpenID        |
+   | request_uri (Section 4 of |                | Connect assembly    |
+   | [RFC9126])                |                |                     |
+   +---------------------------+----------------+---------------------+
+   | By OpenID Connect         | The member     | Used only if the    |
+   | assembly from a Request   | inside, if     | Request Object      |
+   | Object and the outside    | any, including | omits               |
+   | parameters (Section 6.3.3 | one whose      | client_capabilities |
+   | of [OIDC])                | value is the   |                     |
+   |                           | empty string   |                     |
+   +---------------------------+----------------+---------------------+
 
-         Table 2: Copy used with a Request Object or pushed request
+        Table 2: Copy used with a Request Object or pushed request
 
    Where no copy is used, the parameter is absent for the purposes of
    Section 5.3.  An empty-string member selected under OpenID Connect
@@ -420,11 +423,11 @@ Table of Contents
    A client that needs its signal protected therefore puts the value
    inside the Request Object or pushed request.  Under OpenID Connect
    assembly, a Request Object cannot protect an empty effective set,
-   because a client sends no empty value and a Request Object without
-   the member leaves an outside value eligible.  A client that needs an
-   empty set protected sends a pushed authorization request instead, or
-   a Request Object to an authorization server that uses only the
-   parameters inside it.
+   because a client sends no empty value and a Request Object that omits
+   client_capabilities leaves an outside value eligible.  A client that
+   needs an empty set protected sends a pushed authorization request
+   instead, or a Request Object to an authorization server that uses
+   only the parameters inside it.
 
 5.1.3.  Repetition
 
@@ -448,16 +451,22 @@ Table of Contents
 
    The capability-list production (Section 3) is applied to the value
    after application/x-www-form-urlencoded decoding; inside a Request
-   Object, the value is a JSON string containing a capability-list.  An
-   empty value is treated as omitted, as [RFC6749] requires, once
-   repetition has been checked; so is an empty string in a Request
-   Object.  A non-empty value that does not match the production,
-   including one with leading, trailing, or repeated spaces, is invalid,
-   as is a Request Object member of any JSON type other than a string,
-   including null.  A recipient MUST treat an invalid value as
-   contributing no values and MUST NOT reject the request solely because
-   the value is invalid, except as permitted by Section 5.4.  A valid
-   value contributes its capability values (Section 5.3).
+   Object, the value is a JSON string containing a capability-list.  The
+   value then has one of three outcomes:
+
+   *  Empty: the value is treated as omitted, as [RFC6749] requires,
+      once repetition has been checked.  An empty string in a Request
+      Object is treated the same way.
+
+   *  Invalid: the value is non-empty and does not match the production,
+      including when it has leading, trailing, or repeated spaces.  A
+      Request Object member of any JSON type other than a string,
+      including null, is also invalid.  A recipient MUST treat an
+      invalid value as contributing no values and MUST NOT reject the
+      request solely because the value is invalid, except as permitted
+      by Section 5.4.
+
+   *  Valid: the value contributes its capability values (Section 5.3).
 
 5.2.  HTTP Field
 
@@ -952,7 +961,10 @@ Table of Contents
       been defined;
 
    *  confirm that the value encodes no information about an end user or
-      a specific device (Section 10); and
+      a specific device (Section 10);
+
+   *  consider the interoperability and operational effects of false
+      assertions and signal removal; and
 
    *  reject values that duplicate the semantics of an existing
       registration, differ from one only in letter case, or name a

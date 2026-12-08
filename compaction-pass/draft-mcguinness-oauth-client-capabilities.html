@@ -1696,7 +1696,8 @@ copy used depends on how the authorization server builds the request:<a href="#s
               <tr>
                 <td class="text-left" rowspan="1" colspan="1">By OpenID Connect assembly from a Request Object and the outside parameters (Section 6.3.3 of <span>[<a href="#OIDC" class="cite xref">OIDC</a>]</span>)</td>
                 <td class="text-left" rowspan="1" colspan="1">The member inside, if any, including one whose value is the empty string</td>
-                <td class="text-left" rowspan="1" colspan="1">Used only if the Request Object has no member</td>
+                <td class="text-left" rowspan="1" colspan="1">Used only if the Request Object omits <code>client_capabilities</code>
+</td>
               </tr>
             </tbody>
           </table>
@@ -1706,10 +1707,10 @@ is then treated as omitted, so the effective set is empty. A client that needs
 its signal protected therefore puts the value inside the Request Object or
 pushed request. Under OpenID Connect assembly, a Request Object cannot protect
 an empty effective set, because a client sends no empty value and a Request
-Object without the member leaves an outside value eligible. A client that
-needs an empty set protected sends a pushed authorization request instead, or
-a Request Object to an authorization server that uses only the parameters
-inside it.<a href="#section-5.1.2-4" class="pilcrow">¶</a></p>
+Object that omits <code>client_capabilities</code> leaves an outside value eligible. A
+client that needs an empty set protected sends a pushed authorization request
+instead, or a Request Object to an authorization server that uses only the
+parameters inside it.<a href="#section-5.1.2-4" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="param-repetition">
@@ -1739,15 +1740,26 @@ copy inside a Request Object and another outside it are not, because
           </h4>
 <p id="section-5.1.4-1">The <code>capability-list</code> production (<a href="#values" class="auto internal xref">Section 3</a>) is applied to the value after
 <code>application/x-www-form-urlencoded</code> decoding; inside a Request Object, the
-value is a JSON string containing a <code>capability-list</code>. An empty value is
-treated as omitted, as <span>[<a href="#RFC6749" class="cite xref">RFC6749</a>]</span> requires, once repetition has been checked;
-so is an empty string in a Request Object. A non-empty value that does not
-match the production, including one with leading, trailing, or repeated spaces,
-is invalid, as is a Request Object member of any JSON type other than a string,
-including <code>null</code>. A recipient <span class="bcp14">MUST</span> treat an invalid value as contributing no
-values and <span class="bcp14">MUST NOT</span> reject the request solely because the value is invalid,
-except as permitted by <a href="#limits" class="auto internal xref">Section 5.4</a>. A valid value contributes its capability
-values (<a href="#precedence" class="auto internal xref">Section 5.3</a>).<a href="#section-5.1.4-1" class="pilcrow">¶</a></p>
+value is a JSON string containing a <code>capability-list</code>. The value then has one
+of three outcomes:<a href="#section-5.1.4-1" class="pilcrow">¶</a></p>
+<ul class="normal">
+<li class="normal" id="section-5.1.4-2.1">
+              <p id="section-5.1.4-2.1.1">Empty: the value is treated as omitted, as <span>[<a href="#RFC6749" class="cite xref">RFC6749</a>]</span> requires, once
+repetition has been checked. An empty string in a Request Object is treated
+the same way.<a href="#section-5.1.4-2.1.1" class="pilcrow">¶</a></p>
+</li>
+            <li class="normal" id="section-5.1.4-2.2">
+              <p id="section-5.1.4-2.2.1">Invalid: the value is non-empty and does not match the production, including
+when it has leading, trailing, or repeated spaces. A Request Object member of
+any JSON type other than a string, including <code>null</code>, is also invalid. A
+recipient <span class="bcp14">MUST</span> treat an invalid value as contributing no values and <span class="bcp14">MUST NOT</span>
+reject the request solely because the value is invalid, except as permitted
+by <a href="#limits" class="auto internal xref">Section 5.4</a>.<a href="#section-5.1.4-2.2.1" class="pilcrow">¶</a></p>
+</li>
+            <li class="normal" id="section-5.1.4-2.3">
+              <p id="section-5.1.4-2.3.1">Valid: the value contributes its capability values (<a href="#precedence" class="auto internal xref">Section 5.3</a>).<a href="#section-5.1.4-2.3.1" class="pilcrow">¶</a></p>
+</li>
+          </ul>
 </section>
 </div>
 </section>
@@ -2324,12 +2336,16 @@ defined;<a href="#section-11.1-5.3.1" class="pilcrow">¶</a></p>
 </li>
           <li class="normal" id="section-11.1-5.4">
             <p id="section-11.1-5.4.1">confirm that the value encodes no information about an end user or a specific
-device (<a href="#privacy-considerations" class="auto internal xref">Section 10</a>); and<a href="#section-11.1-5.4.1" class="pilcrow">¶</a></p>
+device (<a href="#privacy-considerations" class="auto internal xref">Section 10</a>);<a href="#section-11.1-5.4.1" class="pilcrow">¶</a></p>
 </li>
           <li class="normal" id="section-11.1-5.5">
-            <p id="section-11.1-5.5.1">reject values that duplicate the semantics of an existing registration, differ
+            <p id="section-11.1-5.5.1">consider the interoperability and operational effects of false assertions
+and signal removal; and<a href="#section-11.1-5.5.1" class="pilcrow">¶</a></p>
+</li>
+          <li class="normal" id="section-11.1-5.6">
+            <p id="section-11.1-5.6.1">reject values that duplicate the semantics of an existing registration, differ
 from one only in letter case, or name a document revision rather than a
-behavior.<a href="#section-11.1-5.5.1" class="pilcrow">¶</a></p>
+behavior.<a href="#section-11.1-5.6.1" class="pilcrow">¶</a></p>
 </li>
         </ul>
 <p id="section-11.1-6">The designated experts should presume that a registration is acceptable when
