@@ -233,9 +233,9 @@ structure.
 
 A server cannot verify that a client implements what it signals, and a party
 other than the client can add, remove, or send a signal
-({{unverified-signals}}, {{downgrade}}). The following three constraints keep that from
-weakening security. They are normative and apply to every registered capability
-value and to every use of the carriers in {{carriers}}. Meeting them is part of
+({{unverified-signals}}, {{downgrade}}). The following three constraints keep
+that from weakening security. They are normative and apply to every registered
+capability value and to every use of the carriers in {{carriers}}. Meeting them is part of
 the admission criterion for the registry ({{eligibility}}).
 
 ## CAP-1: Security Requirements Are Independent of Capability Signals {#cap-1}
@@ -256,16 +256,14 @@ or not the value is present, including stricter validation of the client's own
 requests, because removing the value would remove the check. A behavior that a
 capability enables can carry checks of its own, such as sender-constraining an
 artifact that only that behavior issues. A server MUST apply those checks
-whenever it exercises the behavior. The value can decide whether the server
-exercises the behavior, but it cannot waive those checks. Absence of a value
-never weakens security.
+whenever it exercises the behavior.
 
 ## CAP-2: Capability Signals Do Not Authorize {#cap-2}
 
 A capability MUST NOT establish what a client is permitted to obtain or be
-accepted as evidence in an authorization decision. A capability describes what
-a client is able to process. Servers MUST NOT grant scope, relax consent
-requirements, or extend token lifetimes on the basis of a signaled capability.
+accepted as evidence in an authorization decision. Servers MUST NOT grant
+scope, relax consent requirements, or extend token lifetimes on the basis of a
+signaled capability.
 
 ## CAP-3: Servers Do Not Rely on Capability Signals Being True {#cap-3}
 
