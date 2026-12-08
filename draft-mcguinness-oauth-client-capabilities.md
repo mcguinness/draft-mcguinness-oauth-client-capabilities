@@ -512,8 +512,8 @@ Nor does the prohibition apply to a request that continues a behavior an
 earlier request elicited, such as a poll of an issued deferral code; that
 request follows the rules for the behavior it continues. Each follow-on
 request, such as a poll or a retry after a challenge, has its own effective
-set, and the extension states whether the follow-on request has to carry the
-value ({{extension-contents}}).
+set, and the extension states whether the follow-on request has to carry that
+behavior's value ({{extension-contents}}).
 
 # Server Behavior {#server-behavior}
 
