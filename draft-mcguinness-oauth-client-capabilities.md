@@ -1042,13 +1042,11 @@ This specification registers no capability values. The
 corresponding to behaviors described in {{existing-drafts}}. Line breaks in
 form-encoded request bodies and in field values are for display only.
 
-## Worked Adoption {#worked-adoption}
+## Deferred Token Response {#example-deferred-response}
 
-This example follows one adoption of the deferred-response behavior in
-{{existing-drafts}}, from discovery to the deferred response.
-The deferred response, and the behavior when the value is absent (Section 5.3
-of {{DTR}}), are those {{DTR}} defines; this specification changes only how
-the client signals that it can process the response.
+This example adopts the deferred-response behavior as {{existing-drafts}}
+proposes and changes only how the client opts in; the deferral, polling, and
+behavior when the value is absent are those {{DTR}} defines.
 
 The authorization server advertises the value in its metadata {{RFC8414}}
 ({{discovery}}):
@@ -1175,7 +1173,7 @@ complete the challenge only leaves the payment unapproved.
 
 A client identified by a published metadata document {{CIMD}} stages optional
 behavior on the request. Suppose an updated release can accept a deferred token
-response ({{worked-adoption}}):
+response ({{example-deferred-response}}):
 
 1. The updated release signals the illustrative `accept-deferred-response` to
    one authorization server and sends other authorization servers nothing new.
