@@ -124,16 +124,12 @@ question.
 
 ## Clients Without Prior Registration {#open-world}
 
-Classic OAuth establishes client behavior at registration {{RFC7591}}. A client
-identified by a published metadata document {{CIMD}}, like other clients
-unknown to an authorization server in advance, has no registration step. Its
-request carries the capability, as every client's does under this
-specification. A capability declared in such a document
-would apply to every instance that uses the URL, and a change would reach each
-authorization server only as that server refreshes its cached copy. Such a
-change could not be staged one release or one authorization server at a time,
-and rolling it back would wait out the same caches; a signal on the request
-avoids both ({{staged-rollout}}).
+Classic OAuth establishes client behavior at registration {{RFC7591}}.
+Clients can signal capabilities without prior client registration, including a
+client identified by a published metadata document {{CIMD}} and other clients
+unknown to an authorization server in advance. Releases that share a client
+identifier can signal different capabilities on individual requests
+({{staged-rollout}}).
 
 ## Scope {#scope}
 
@@ -1191,19 +1187,23 @@ complete the challenge only leaves the payment unapproved.
 
 A client identified by a published metadata document {{CIMD}} stages optional
 behavior on the request. Suppose an updated release can accept a deferred token
-response ({{worked-adoption}}). The updated release signals the illustrative
-`accept-deferred-response` to one authorization server, sends other
-authorization servers nothing new, and leaves older releases unaffected. It
-enables or stops the behavior per request and per authorization server. Had
-the document declared the value, the change would have reached every
-authorization server at once, as each refreshed its cached copy
-({{open-world}}).
+response ({{worked-adoption}}):
 
-This works only for optional behavior. A metadata field that requires a
-behavior applies at every authorization server that supports it: once
-`dpop_bound_access_tokens` is true, such a server rejects token requests
-without DPoP {{RFC9449}}. Such a field cannot be a capability ({{invariants}}),
-and staging a change to it remains a problem for client metadata itself.
+1. The updated release signals the illustrative `accept-deferred-response` to
+   one authorization server and sends other authorization servers nothing new.
+2. Older releases, which share the client identifier, continue as before.
+3. The updated release can stop signaling on its next request.
+
+Had the metadata document declared the value, the change would have applied to
+every instance that uses the URL, and would have reached each authorization
+server only as that server refreshed its cached copy. It could not have been
+staged one release or one authorization server at a time, and rolling it back
+would have waited out the same caches.
+
+This works only for optional behavior: a metadata field that requires a
+behavior, as `dpop_bound_access_tokens` requires DPoP {{RFC9449}}, cannot be a
+capability ({{cap-1}}), and staging a change to it remains a problem for client
+metadata itself.
 
 ## Illustrative Registry Entry {#example-registration}
 
