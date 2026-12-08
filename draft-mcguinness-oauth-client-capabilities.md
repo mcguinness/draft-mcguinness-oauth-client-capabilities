@@ -110,7 +110,7 @@ share.
 
 At the token endpoint, which the client calls directly, the parameter is still
 the carrier: OAuth endpoints are extended through registered request
-parameters, as {{DTR}} does. The mappings in {{existing-drafts}} use the
+parameters, as in {{DTR}}. The mappings in {{existing-drafts}} use the
 parameter only at the token endpoint. Whether any extension needs it at the
 authorization endpoint, to change the authorization response, is an open
 question.
