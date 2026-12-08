@@ -616,21 +616,24 @@ that the originating request elicited ({{extension-contents}}).
 
 # Server Behavior {#server-behavior}
 
+A server can decline to exercise a capability that it recognizes, advertises
+({{discovery}}), or receives. Neither signaling a capability nor advertising it
+entitles a client to the corresponding behavior, and a client cannot require
+support by sending a capability, as a SIP `Require` header field {{RFC3261}}
+can.
+
 An unrecognized capability value never causes a server to reject a request
-({{syntax}}). This does not prevent an extension from refusing a request when
-the effective capability set provides no usable processing path
-({{selection}}), or a server from rejecting an oversized signal ({{limits}}) or
-a repeated request parameter ({{param-repetition}}).
+({{syntax}}). The processing rules state when a server can reject an oversized
+signal ({{limits}}) and when it rejects a repeated request parameter
+({{param-repetition}}).
 
-Neither signaling a capability nor advertising it ({{discovery}}) entitles a
-client to the corresponding behavior. A server retains discretion over whether
-to exercise optional behavior.
-
-This specification does not define an error for an absent capability and does
-not give any capability mandatory-to-understand semantics; see {{no-require}}.
-An extension MAY define an error for a case in which the server cannot proceed
+This specification does not define an error for an absent capability. An
+extension MAY define an error for a case in which the server cannot proceed
 without a particular client-side behavior. The error reports the extension's
-condition; it does not turn the signal into an authorization input.
+condition; it does not turn the signal into an authorization input, and CAP-1
+still prevents the absence of a value from weakening security. An extension
+can also refuse a request when the effective capability set provides no usable
+processing path ({{selection}}).
 
 ## Selecting Among Alternatives {#selection}
 
@@ -1312,16 +1315,6 @@ request carried it ({{Section 2 of RFC7240}}), so caches would key on every
 preference a client sends rather than only on its capabilities. The list would
 also be a quoted string parsed by the `capability-list` rule in {{values}}, not
 a Structured Fields List ({{field}}).
-
-## Absence of Mandatory-to-Understand Semantics {#no-require}
-
-SIP {{RFC3261}} pairs `Supported` with `Require`, letting a client insist an
-extension be understood or the request fail. This specification omits the
-analogue: `Require` answers a different question, whether the client insists
-the server implement something, while a capability states that the client can
-process behavior the server remains free not to exercise. Extensions needing
-hard failure define their own errors; CAP-1 still prevents removal from
-weakening security.
 
 ## Trade-offs {#tradeoffs}
 
