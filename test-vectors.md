@@ -99,7 +99,7 @@ Without out-of-band knowledge:
 | Field value | Effective set | Rule |
 |---|---|---|
 | (absent) | (empty) | |
-| (empty field value) | (empty) | An empty List is treated as absent |
+| (empty field value) | (empty) | An empty List contributes no field values |
 | `b, c` | b, c | |
 | `b, b` | b | Duplicates are ignored |
 | `b` on one field line and `c` on another | b, c | Field lines are combined |
@@ -120,7 +120,7 @@ When the server knows out of band that the client supports `a`:
 | Field value | Effective set | Rule |
 |---|---|---|
 | (absent) | a | Out-of-band knowledge applies |
-| (empty field value) | a | Treated as absent |
+| (empty field value) | a | The empty List contributes no field values; the independently established `a` still applies |
 | `b` | a, b | Out-of-band knowledge adds to the field's values |
 | `x` | a, and x, not recognized | Out-of-band knowledge adds to the field's values |
 | `t`, where `t` is registered only for the request parameter | a, and t, not acted on | Out-of-band knowledge adds to the field's values |
