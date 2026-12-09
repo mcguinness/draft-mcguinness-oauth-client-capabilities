@@ -292,35 +292,28 @@ resource, as {{Section 2 of RFC7592}} does for client configuration.
 
 ## Request Parameter {#param}
 
-client_capabilities:
-: OPTIONAL. A space-delimited list of capability values, as defined in
-  {{values}}.
+`client_capabilities` is an OPTIONAL, space-delimited list of capability values
+({{values}}). {{example-deferred-response}} shows a token request carrying the
+parameter.
 
 ### Sending the Parameter {#param-sending}
 
-The parameter is defined for use at the authorization endpoint and token
-endpoint. A pushed authorization request can carry this parameter as specified
-by {{RFC9126}}. The parameter can appear inside a Request Object {{RFC9101}}.
-An extension MAY define its use at another endpoint that accepts OAuth request
-parameters. It MUST NOT do so unless that endpoint's specification also
-requires unrecognized request parameters to be ignored, as
-{{Section 3.1 of RFC8628}} does at the device authorization endpoint.
-{{example-deferred-response}} shows the parameter on a token request.
+A client MAY send `client_capabilities` to the authorization, pushed
+authorization request, or token endpoint without first establishing that the
+server supports the parameter or recognizes its values. The authorization and
+token endpoints ignore unrecognized request parameters (Sections 3.1 and 3.2 of
+{{RFC6749}}), and the pushed authorization request endpoint validates a pushed
+request as the authorization endpoint would ({{Section 2.1 of RFC9126}}).
 
-A client MAY send `client_capabilities` at the authorization, pushed
-authorization request, or token endpoint of any authorization server, without
-prior knowledge of whether the server implements this specification or
-recognizes the values. Sections 3.1 and 3.2 of {{RFC6749}} require an
-authorization server to ignore unrecognized request parameters at the
-authorization and token endpoints, and {{Section 2.1 of RFC9126}} has it
-validate a pushed request as it would an authorization request. No
-negotiation handshake is defined.
+The client sends its values in one occurrence of the parameter. It MUST NOT
+send an empty value. A client with no capabilities to signal omits the
+parameter.
 
-The parameter MUST NOT be sent with an empty value. A client that wants an
-empty effective set omits the parameter.
-
-A pushed authorization request keeps a long list out of the authorization
-request URI and off the user agent ({{privacy-considerations}}).
+An extension MAY define the parameter at another endpoint that accepts OAuth
+request parameters. It MUST NOT do so unless the endpoint specification
+requires the server to ignore unrecognized request parameters, as
+{{Section 3.1 of RFC8628}} does at the device authorization endpoint. The
+extension specifies where the parameter appears.
 
 ### Processing the Parameter {#param-processing}
 
