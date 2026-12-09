@@ -433,10 +433,6 @@ failure that {{Section 4.2 of RFC9651}} allows, ignoring the field or treating
 the message as malformed, this specification takes the first, and applies it to
 invalid members as well.
 
-An empty List is treated as an absent field ({{precedence}}). Structured Fields
-serializes an empty List by omitting the field ({{Section 3.1 of RFC9651}}),
-and parses an empty field value as an empty List.
-
 An authorization server MUST ignore the field on any request to a parameter
 endpoint, where the client uses the request parameter instead ({{param}}).
 
