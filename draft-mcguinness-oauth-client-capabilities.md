@@ -655,7 +655,7 @@ Other values and existing signals:
   decide which prevails.
 
 Fallback:
-: Because capability signals may be removed by an adversary, an extension MUST
+: Because capability signals can be removed by an adversary, an extension MUST
   define a safe absent-signal fallback. The absent-signal fallback has to be at
   least as conservative as what the server would do had the capability value
   never been defined (CAP-1). The registration records the fallback
