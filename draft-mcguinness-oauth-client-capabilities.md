@@ -649,16 +649,18 @@ Other values and existing signals:
 
 Fallback:
 : Because capability signals may be removed by an adversary, an extension MUST
-  define a safe absent-signal fallback. An extension that cannot describe a
-  fallback at least as conservative as the pre-extension behavior has not
-  satisfied CAP-1. The registration records the fallback ({{iana-registry}}).
+  define a safe absent-signal fallback. The absent-signal fallback has to be at
+  least as conservative as what the server would do had the capability value
+  never been defined (CAP-1). The registration records the fallback
+  ({{iana-registry}}).
 
   If the enabled behavior is how a server obtains something it requires, the
   fallback is another path that meets the requirement ({{server-behavior}}), or
   refusal when none is available, and never proceeding without it. An extension
-  can specify refusal as its own fallback. A server can still take another path
-  that meets the requirement unless the extension requires the server to refuse
-  the current request.
+  can list refusal as a fallback. If it requires refusal for the current
+  request, the server refuses even when another path could meet the
+  requirement. Otherwise, the server can take any path that meets the
+  requirement.
 
 Cost of false assertions:
 : Acting on a falsely asserted capability can consume server, downstream, and
