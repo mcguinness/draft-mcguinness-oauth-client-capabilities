@@ -403,11 +403,9 @@ nothing else.
 
 ## HTTP Field {#field}
 
-The `OAuth-Client-Capabilities` field asserts that whatever processes the
-response can process the behavior named by each value in the field: the sender
-alone, or the sender together with another component on whose behalf it acts,
-as when an agent making a resource request relays a challenge to a component
-that completes it.
+The `OAuth-Client-Capabilities` field asserts that the sender can process each
+signaled behavior, alone or with another component. For example, an agent can
+relay a challenge to the component that completes it.
 
 ### Sending the Field {#field-sending}
 
