@@ -412,7 +412,9 @@ that completes it.
 ### Sending the Field {#field-sending}
 
 A client MUST NOT send the field on a request it initiates, except on a
-protected resource request as {{carriers}} defines it.
+protected resource request as {{carriers}} defines it. See {{field-caching}}
+for cross-origin browser requests and {{privacy-considerations}} for forwarding
+the field across origins.
 
 The field's value is a Structured Fields List ({{Section 3.1 of RFC9651}}).
 Each member MUST be an Item, without parameters, whose bare item is a Token
