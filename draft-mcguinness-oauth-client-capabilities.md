@@ -263,9 +263,9 @@ validation, or other evidence required by the behavior it enables.
 
 # Carriers {#carriers}
 
-The kind of request decides which carrier conveys its request-level signal, the
-`client_capabilities` request parameter or the `OAuth-Client-Capabilities` HTTP
-field, and what its effective capability set contains:
+The two carriers are the `client_capabilities` request parameter and the
+`OAuth-Client-Capabilities` HTTP field. {{carrier-table}} shows which carrier
+applies to each request and how the effective capability set is determined.
 
 | Request | Carrier | Effective capability set |
 |---|---|---|
@@ -274,7 +274,7 @@ field, and what its effective capability set contains:
 | Request to another endpoint where the server implements an extension that defines the parameter | Request parameter | Values of the parameter that {{param-processing}} selects |
 | Protected resource request, including one to UserInfo | HTTP field ({{field}}) | Values of the field, plus any that out-of-band knowledge, where an extension defines it, establishes for the request |
 | Other authorization server request | None | No effective set |
-{: title="Carrier and effective capability set by kind of request"}
+{: #carrier-table title="Carrier and effective capability set by kind of request"}
 
 A protected resource request accesses protected data or invokes a protected
 operation at a protected resource, including one that an authorization server
