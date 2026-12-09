@@ -1804,11 +1804,9 @@ nothing else.<a href="#section-5.1.3-5" class="pilcrow">¶</a></p>
         <h3 id="name-http-field">
 <a href="#section-5.2" class="section-number selfRef">5.2. </a><a href="#name-http-field" class="section-name selfRef">HTTP Field</a>
         </h3>
-<p id="section-5.2-1">The <code>OAuth-Client-Capabilities</code> field asserts that whatever processes the
-response can process the behavior named by each value in the field: the sender
-alone, or the sender together with another component on whose behalf it acts,
-as when an agent making a resource request relays a challenge to a component
-that completes it.<a href="#section-5.2-1" class="pilcrow">¶</a></p>
+<p id="section-5.2-1">The <code>OAuth-Client-Capabilities</code> field asserts that the sender can process each
+signaled behavior, alone or with another component. For example, an agent can
+relay a challenge to the component that completes it.<a href="#section-5.2-1" class="pilcrow">¶</a></p>
 <div id="field-sending">
 <section id="section-5.2.1">
           <h4 id="name-sending-the-field">
@@ -1832,17 +1830,10 @@ containing a capability value as defined in <a href="#values" class="auto intern
 <p id="section-5.2.2-1">A recipient <span class="bcp14">MUST</span> parse the field as a Structured Fields List. It <span class="bcp14">MUST</span> ignore
 parameters on a member. The field is invalid if parsing fails, if any member is
 not a Token Item, or if any member's Token does not conform to the <code>capability</code>
-production in <a href="#values" class="auto internal xref">Section 3</a>. A Structured Fields Token can be well formed and
-still violate that production, as <code>*bad</code> does. A recipient <span class="bcp14">MUST</span> treat an
-invalid field as absent (<a href="#precedence" class="auto internal xref">Section 5.3</a>). Of the two responses to a parse
-failure that <span><a href="https://rfc-editor.org/rfc/rfc9651#section-4.2" class="relref">Section 4.2</a> of [<a href="#RFC9651" class="cite xref">RFC9651</a>]</span> allows, ignoring the field or treating
-the message as malformed, this specification takes the first, and applies it to
-invalid members as well.<a href="#section-5.2.2-1" class="pilcrow">¶</a></p>
-<p id="section-5.2.2-2">An empty List is treated as an absent field (<a href="#precedence" class="auto internal xref">Section 5.3</a>). Structured Fields
-serializes an empty List by omitting the field (<span><a href="https://rfc-editor.org/rfc/rfc9651#section-3.1" class="relref">Section 3.1</a> of [<a href="#RFC9651" class="cite xref">RFC9651</a>]</span>),
-and parses an empty field value as an empty List.<a href="#section-5.2.2-2" class="pilcrow">¶</a></p>
-<p id="section-5.2.2-3">An authorization server <span class="bcp14">MUST</span> ignore the field on any request to a parameter
-endpoint, where the client uses the request parameter instead (<a href="#param" class="auto internal xref">Section 5.1</a>).<a href="#section-5.2.2-3" class="pilcrow">¶</a></p>
+production in <a href="#values" class="auto internal xref">Section 3</a>. A recipient <span class="bcp14">MUST</span> treat an invalid field as absent
+(<a href="#precedence" class="auto internal xref">Section 5.3</a>). <a href="#limits" class="auto internal xref">Section 5.4</a> governs signals that exceed a limit.<a href="#section-5.2.2-1" class="pilcrow">¶</a></p>
+<p id="section-5.2.2-2">An authorization server <span class="bcp14">MUST</span> ignore the field on any request to a parameter
+endpoint, where the client uses the request parameter instead (<a href="#param" class="auto internal xref">Section 5.1</a>).<a href="#section-5.2.2-2" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="field-caching">

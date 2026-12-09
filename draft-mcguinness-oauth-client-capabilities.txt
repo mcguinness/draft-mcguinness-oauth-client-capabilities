@@ -503,11 +503,10 @@ Table of Contents
 
 5.2.  HTTP Field
 
-   The OAuth-Client-Capabilities field asserts that whatever processes
-   the response can process the behavior named by each value in the
-   field: the sender alone, or the sender together with another
-   component on whose behalf it acts, as when an agent making a resource
-   request relays a challenge to a component that completes it.
+   The OAuth-Client-Capabilities field asserts that the sender can
+   process each signaled behavior, alone or with another component.  For
+   example, an agent can relay a challenge to the component that
+   completes it.
 
 5.2.1.  Sending the Field
 
@@ -527,17 +526,8 @@ Table of Contents
    MUST ignore parameters on a member.  The field is invalid if parsing
    fails, if any member is not a Token Item, or if any member's Token
    does not conform to the capability production in Section 3.  A
-   Structured Fields Token can be well formed and still violate that
-   production, as *bad does.  A recipient MUST treat an invalid field as
-   absent (Section 5.3).  Of the two responses to a parse failure that
-   Section 4.2 of [RFC9651] allows, ignoring the field or treating the
-   message as malformed, this specification takes the first, and applies
-   it to invalid members as well.
-
-   An empty List is treated as an absent field (Section 5.3).
-   Structured Fields serializes an empty List by omitting the field
-   (Section 3.1 of [RFC9651]), and parses an empty field value as an
-   empty List.
+   recipient MUST treat an invalid field as absent (Section 5.3).
+   Section 5.4 governs signals that exceed a limit.
 
    An authorization server MUST ignore the field on any request to a
    parameter endpoint, where the client uses the request parameter
