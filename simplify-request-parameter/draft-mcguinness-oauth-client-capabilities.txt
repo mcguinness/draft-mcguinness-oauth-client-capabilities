@@ -380,8 +380,8 @@ Table of Contents
    authorization endpoint would (Section 2.1 of [RFC9126]).
 
    The client sends its values in one occurrence of the parameter.  It
-   MUST NOT send an empty value.  To signal no capabilities, it omits
-   the parameter.
+   MUST NOT send an empty value.  A client with no capabilities to
+   signal omits the parameter.
 
    An extension MAY define the parameter at another endpoint that
    accepts OAuth request parameters.  It MUST NOT do so unless the
@@ -399,9 +399,11 @@ Table of Contents
        authorization endpoint (Section 3.1.2.1 of [OIDC]), the pushed
        authorization request endpoint (Section 2.1 of [RFC9126]), or the
        token endpoint (for example, Section 4.1.3 of [RFC6749]), use the
-       form body.  For a request using a Request Object or a
-       request_uri, apply Section 5.1.3.  Where an extension defines use
-       of the parameter, use the location the extension specifies.
+       form body.  A copy anywhere else, such as in the query component
+       of a POST request, is neither used nor counted.  For a request
+       using a Request Object or a request_uri, apply Section 5.1.3.
+       Where an extension defines the parameter at another endpoint, use
+       the location the extension specifies.
 
    2.  Count occurrences in the selected source, including empty ones.
        If client_capabilities occurs more than once among the selected
@@ -412,9 +414,10 @@ Table of Contents
        rule prevents servers that take different copies from deriving
        different sets.
 
-   3.  Interpret the value.  For a form parameter, apply the capability-
-       list production (Section 3) after form decoding.  For a Request
-       Object member, apply it to the decoded JSON string.
+   3.  Interpret the value.  Outside a Request Object, apply the
+       capability-list production (Section 3) after application/x-www-
+       form-urlencoded decoding.  Inside one, apply it to the decoded
+       JSON string.
 
        *  Empty or absent: an empty string is treated as omitted.  An
           omitted parameter contributes no values.
@@ -431,37 +434,40 @@ Table of Contents
 
 5.1.3.  Request Objects and Pushed Requests
 
-   +=============================+=====================================+
-   | How the request is          | Source of client_capabilities       |
-   | processed                   |                                     |
-   +=============================+=====================================+
-   | Request Object under        | Use only the Request Object.        |
-   | Section 6.3 of [RFC9101]    |                                     |
-   +-----------------------------+-------------------------------------+
-   | OpenID Connect assembly     | Use the Request Object if it        |
-   | (Section 6.3.3 of [OIDC])   | contains a client_capabilities      |
-   |                             | member, including "".               |
-   |                             | Otherwise, use the outside          |
-   |                             | request parameters.                 |
-   +-----------------------------+-------------------------------------+
-   | Pushed request carrying a   | At push time, read the              |
-   | Request Object (Section 3   | parameter from the Request          |
-   | of [RFC9126])               | Object.                             |
-   +-----------------------------+-------------------------------------+
-   | Authorization request using | Use only the pushed                 |
-   | a request_uri issued by the | parameters, including under         |
-   | pushed authorization        | OpenID Connect assembly.            |
-   | request endpoint (Section 4 |                                     |
-   | of [RFC9126])               |                                     |
-   +-----------------------------+-------------------------------------+
+    +=======================+========================================+
+    | How the request is    | Source of client_capabilities          |
+    | processed             |                                        |
+    +=======================+========================================+
+    | Request Object under  | Use only the Request Object.           |
+    | Section 6.3 of        |                                        |
+    | [RFC9101]             |                                        |
+    +-----------------------+----------------------------------------+
+    | OpenID Connect        | If the Request Object contains         |
+    | assembly              | client_capabilities, use that member.  |
+    | (Section 6.3.3 of     | An empty string contributes no values. |
+    | [OIDC])               | Use the outside request parameters     |
+    |                       | only when the member is absent.        |
+    +-----------------------+----------------------------------------+
+    | Pushed request        | At push time, use only the Request     |
+    | carrying a Request    | Object.                                |
+    | Object (Section 3 of  |                                        |
+    | [RFC9126])            |                                        |
+    +-----------------------+----------------------------------------+
+    | Authorization request | Use only the value selected at push    |
+    | using a request_uri   | time, if any, including under OpenID   |
+    | issued by the pushed  | Connect assembly.                      |
+    | authorization request |                                        |
+    | endpoint (Section 4   |                                        |
+    | of [RFC9126])         |                                        |
+    +-----------------------+----------------------------------------+
 
-        Table 2: Source used with a Request Object or pushed request
+       Table 2: Source used with a Request Object or pushed request
 
    The server validates a pushed parameter under Section 5.1.2 and
    Section 5.4 when it receives the push.  The pushed request has no
-   effective capability set of its own.  Its value is the request-level
-   signal of the authorization request represented by the resulting
-   request_uri, and of nothing else.
+   effective capability set of its own.  The pushed value is the
+   request-level signal of the authorization request represented by the
+   resulting request_uri, and of nothing else.
 
    A client that needs its signal protected puts the value inside the
    Request Object or pushed request (Section 9.2).  To protect an empty

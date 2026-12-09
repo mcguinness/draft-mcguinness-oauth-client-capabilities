@@ -1657,7 +1657,8 @@ token endpoints ignore unrecognized request parameters (Sections 3.1 and 3.2 of
 <span>[<a href="#RFC6749" class="cite xref">RFC6749</a>]</span>), and the pushed authorization request endpoint validates a pushed
 request as the authorization endpoint would (<span><a href="https://rfc-editor.org/rfc/rfc9126#section-2.1" class="relref">Section 2.1</a> of [<a href="#RFC9126" class="cite xref">RFC9126</a>]</span>).<a href="#section-5.1.1-1" class="pilcrow">¶</a></p>
 <p id="section-5.1.1-2">The client sends its values in one occurrence of the parameter. It <span class="bcp14">MUST NOT</span>
-send an empty value. To signal no capabilities, it omits the parameter.<a href="#section-5.1.1-2" class="pilcrow">¶</a></p>
+send an empty value. A client with no capabilities to signal omits the
+parameter.<a href="#section-5.1.1-2" class="pilcrow">¶</a></p>
 <p id="section-5.1.1-3">An extension <span class="bcp14">MAY</span> define the parameter at another endpoint that accepts OAuth
 request parameters. It <span class="bcp14">MUST NOT</span> do so unless the endpoint specification
 requires the server to ignore unrecognized request parameters, as
@@ -1677,10 +1678,11 @@ extension specifies where the parameter appears.<a href="#section-5.1.1-3" class
 query component. For a POST request to the authorization endpoint (Section
 3.1.2.1 of <span>[<a href="#OIDC" class="cite xref">OIDC</a>]</span>), the pushed authorization request endpoint
 (<span><a href="https://rfc-editor.org/rfc/rfc9126#section-2.1" class="relref">Section 2.1</a> of [<a href="#RFC9126" class="cite xref">RFC9126</a>]</span>), or the token endpoint (for example,
-<span><a href="https://rfc-editor.org/rfc/rfc6749#section-4.1.3" class="relref">Section 4.1.3</a> of [<a href="#RFC6749" class="cite xref">RFC6749</a>]</span>), use the form body. For a request using a
-Request Object or a <code>request_uri</code>, apply <a href="#param-assembly" class="auto internal xref">Section 5.1.3</a>. Where an
-extension defines use of the parameter, use the location the extension
-specifies.<a href="#section-5.1.2-2.1.1" class="pilcrow">¶</a></p>
+<span><a href="https://rfc-editor.org/rfc/rfc6749#section-4.1.3" class="relref">Section 4.1.3</a> of [<a href="#RFC6749" class="cite xref">RFC6749</a>]</span>), use the form body. A copy anywhere else, such
+as in the query component of a POST request, is neither used nor counted.
+For a request using a Request Object or a <code>request_uri</code>, apply
+<a href="#param-assembly" class="auto internal xref">Section 5.1.3</a>. Where an extension defines the parameter at another
+endpoint, use the location the extension specifies.<a href="#section-5.1.2-2.1.1" class="pilcrow">¶</a></p>
 </li>
             <li id="section-5.1.2-2.2">
               <p id="section-5.1.2-2.2.1">Count occurrences in the selected source, including empty ones. If
@@ -1691,9 +1693,9 @@ error code (Sections 4.1.2.1 and 5.2 of <span>[<a href="#RFC6749" class="cite xr
 prevents servers that take different copies from deriving different sets.<a href="#section-5.1.2-2.2.1" class="pilcrow">¶</a></p>
 </li>
             <li id="section-5.1.2-2.3">
-              <p id="section-5.1.2-2.3.1">Interpret the value. For a form parameter, apply the <code>capability-list</code>
-production (<a href="#values" class="auto internal xref">Section 3</a>) after form decoding. For a Request Object member,
-apply it to the decoded JSON string.<a href="#section-5.1.2-2.3.1" class="pilcrow">¶</a></p>
+              <p id="section-5.1.2-2.3.1">Interpret the value. Outside a Request Object, apply the <code>capability-list</code>
+production (<a href="#values" class="auto internal xref">Section 3</a>) after <code>application/x-www-form-urlencoded</code> decoding.
+Inside one, apply it to the decoded JSON string.<a href="#section-5.1.2-2.3.1" class="pilcrow">¶</a></p>
 <ul class="normal">
 <li class="normal" id="section-5.1.2-2.3.2.1">
                   <p id="section-5.1.2-2.3.2.1.1">Empty or absent: an empty string is treated as omitted. An omitted
@@ -1738,21 +1740,21 @@ permitted by <a href="#limits" class="auto internal xref">Section 5.4</a>.<a hre
               </tr>
               <tr>
                 <td class="text-left" rowspan="1" colspan="1">OpenID Connect assembly (Section 6.3.3 of <span>[<a href="#OIDC" class="cite xref">OIDC</a>]</span>)</td>
-                <td class="text-left" rowspan="1" colspan="1">Use the Request Object if it contains a <code>client_capabilities</code> member, including <code>""</code>. Otherwise, use the outside request parameters.</td>
+                <td class="text-left" rowspan="1" colspan="1">If the Request Object contains <code>client_capabilities</code>, use that member. An empty string contributes no values. Use the outside request parameters only when the member is absent.</td>
               </tr>
               <tr>
                 <td class="text-left" rowspan="1" colspan="1">Pushed request carrying a Request Object (<span><a href="https://rfc-editor.org/rfc/rfc9126#section-3" class="relref">Section 3</a> of [<a href="#RFC9126" class="cite xref">RFC9126</a>]</span>)</td>
-                <td class="text-left" rowspan="1" colspan="1">At push time, read the parameter from the Request Object.</td>
+                <td class="text-left" rowspan="1" colspan="1">At push time, use only the Request Object.</td>
               </tr>
               <tr>
                 <td class="text-left" rowspan="1" colspan="1">Authorization request using a <code>request_uri</code> issued by the pushed authorization request endpoint (<span><a href="https://rfc-editor.org/rfc/rfc9126#section-4" class="relref">Section 4</a> of [<a href="#RFC9126" class="cite xref">RFC9126</a>]</span>)</td>
-                <td class="text-left" rowspan="1" colspan="1">Use only the pushed parameters, including under OpenID Connect assembly.</td>
+                <td class="text-left" rowspan="1" colspan="1">Use only the value selected at push time, if any, including under OpenID Connect assembly.</td>
               </tr>
             </tbody>
           </table>
 <p id="section-5.1.3-2">The server validates a pushed parameter under <a href="#param-processing" class="auto internal xref">Section 5.1.2</a> and
 <a href="#limits" class="auto internal xref">Section 5.4</a> when it receives the push. The pushed request has no effective
-capability set of its own. Its value is the request-level signal of the
+capability set of its own. The pushed value is the request-level signal of the
 authorization request represented by the resulting <code>request_uri</code>, and of
 nothing else.<a href="#section-5.1.3-2" class="pilcrow">¶</a></p>
 <p id="section-5.1.3-3">A client that needs its signal protected puts the value inside the Request
