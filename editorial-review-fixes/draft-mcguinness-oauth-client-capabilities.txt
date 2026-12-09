@@ -212,9 +212,10 @@ Table of Contents
 
    Out-of-band knowledge:  A protected resource has out-of-band
       knowledge when it learns, by a means defined by an extension, that
-      the component handling its response can process a behavior.  The
-      resource obtains this knowledge independently of the request-level
-      signal.  The knowledge need not identify the OAuth client.
+      a behavior can be processed by the components handling the
+      response, individually or together.  The resource obtains this
+      knowledge independently of the request-level signal.  The
+      knowledge need not identify the OAuth client.
 
    Terms not otherwise defined are used as in [RFC6749] and [RFC9110].
 
@@ -614,9 +615,9 @@ Table of Contents
 
                   Table 3: Octets counted toward a limit
 
-   A server that measures decoded octets instead still admits every
-   value within the 4096-octet floor, because decoding does not increase
-   the length.  It still applies a finite limit to the encoded length.
+   Measuring decoded octets instead preserves the 4096-octet length
+   floor because decoding does not increase the length.  The server
+   still applies a finite limit to the encoded length.
 
    A server MUST either treat a signal that exceeds a limit as invalid,
    so it contributes no values (Section 5.1.2, Section 5.2.2), or reject

@@ -1460,9 +1460,10 @@ to a parameter endpoint, or the HTTP field on a protected resource request
 <dt id="section-2-2.15">Out-of-band knowledge:</dt>
         <dd style="margin-left: 1.5em" id="section-2-2.16">
           <p id="section-2-2.16.1">A protected resource has out-of-band knowledge when it learns, by a means
-defined by an extension, that the component handling its response can process
-a behavior. The resource obtains this knowledge independently of the
-request-level signal. The knowledge need not identify the OAuth client.<a href="#section-2-2.16.1" class="pilcrow">¶</a></p>
+defined by an extension, that a behavior can be processed by the components
+handling the response, individually or together. The resource obtains this
+knowledge independently of the request-level signal. The knowledge need not
+identify the OAuth client.<a href="#section-2-2.16.1" class="pilcrow">¶</a></p>
 </dd>
       <dd class="break"></dd>
 </dl>
@@ -1928,9 +1929,9 @@ surrounding message:<a href="#section-5.4-3" class="pilcrow">¶</a></p>
             </tr>
           </tbody>
         </table>
-<p id="section-5.4-5">A server that measures decoded octets instead still admits every value within
-the 4096-octet floor, because decoding does not increase the length. It still
-applies a finite limit to the encoded length.<a href="#section-5.4-5" class="pilcrow">¶</a></p>
+<p id="section-5.4-5">Measuring decoded octets instead preserves the 4096-octet length floor because
+decoding does not increase the length. The server still applies a finite limit
+to the encoded length.<a href="#section-5.4-5" class="pilcrow">¶</a></p>
 <p id="section-5.4-6">A server <span class="bcp14">MUST</span> either treat a signal that exceeds a limit as invalid, so it
 contributes no values (<a href="#param-processing" class="auto internal xref">Section 5.1.2</a>, <a href="#field-receiving" class="auto internal xref">Section 5.2.2</a>), or reject
 the request that carries the signal, using an error response appropriate to the
