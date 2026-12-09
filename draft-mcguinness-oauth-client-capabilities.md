@@ -319,46 +319,35 @@ extension specifies where the parameter appears.
 
 An authorization server processes the parameter in three steps:
 
-1. Select the source. A request's parameters are those in the location its
-   endpoint uses for the request method: the query component of a GET request
-   to the authorization endpoint; or the form-encoded content of a POST request
-   to the authorization endpoint (Section 3.1.2.1 of {{OIDC}}), the pushed
-   authorization request endpoint ({{Section 2.1 of RFC9126}}), or the token
-   endpoint (for example, {{Section 4.1.3 of RFC6749}}). A copy elsewhere, such
-   as in the query component of a POST request, is neither used nor counted. An
-   extension that defines the parameter at another endpoint states the location
-   there. When an authorization request uses a Request Object or a
-   `request_uri`, {{param-assembly}} selects the source. When a pushed request
-   carries a Request Object, the authorization server reads
-   `client_capabilities` from that object ({{Section 3 of RFC9126}}).
+1. Select the source. For a GET request to the authorization endpoint, use the
+   query component. For a POST request to the authorization endpoint (Section
+   3.1.2.1 of {{OIDC}}), the pushed authorization request endpoint
+   ({{Section 2.1 of RFC9126}}), or the token endpoint (for example,
+   {{Section 4.1.3 of RFC6749}}), use the form body. A copy anywhere else, such
+   as in the query component of a POST request, is neither used nor counted.
+   For a request using a Request Object or a `request_uri`, apply
+   {{param-assembly}}. Where an extension defines the parameter at another
+   endpoint, use the location the extension specifies.
 
-2. Count occurrences. The parameter is not repeatable: a client sends its list
-   as one space-delimited value. An authorization server counts occurrences
-   among the parameters that step 1 selects, before discarding empty values. If
+2. Count occurrences in the selected source, including empty ones. If
    `client_capabilities` occurs more than once among the selected parameters,
    the authorization server MUST reject the request with the `invalid_request`
-   error code (Sections 4.1.2.1 and 5.2 of {{RFC6749}}). Rejecting a repetition
-   keeps a server that would use the first copy and one that would use the last
-   from deriving different sets from one request; an invalid value, by
-   contrast, is not rejected.
+   error code (Sections 4.1.2.1 and 5.2 of {{RFC6749}}). For example,
+   `client_capabilities=&client_capabilities=b` is a repetition. This rule
+   prevents servers that take different copies from deriving different sets.
 
-   For example, `client_capabilities=&client_capabilities=b` is a repetition.
+3. Interpret the value. Outside a Request Object, apply the `capability-list`
+   production ({{values}}) after `application/x-www-form-urlencoded` decoding.
+   Inside one, apply it to the decoded JSON string.
 
-3. Interpret the value. The `capability-list` production ({{values}}) is
-   applied to the value after `application/x-www-form-urlencoded` decoding;
-   inside a Request Object, the value is a JSON string containing a
-   `capability-list`. The value then falls into one of three cases:
-
-   - Empty: the value is treated as omitted, as {{RFC6749}} requires, once
-     repetition has been checked. An empty string in a Request Object is
-     treated the same way.
-   - Invalid: the value is non-empty and does not match the production,
-     including when it has leading, trailing, or repeated spaces. A Request
-     Object member of any JSON type other than a string, including `null`, is
-     also invalid. A recipient MUST treat an invalid value as contributing no
-     values and MUST NOT reject the request solely because the value is
-     invalid, except as permitted by {{limits}}.
-   - Valid: the value contributes its capability values ({{carriers}}).
+   - Empty or absent: an empty string is treated as omitted. An omitted
+     parameter contributes no values.
+   - Invalid: a non-empty string that fails the grammar is invalid, as is a
+     Request Object member of any other JSON type, including `null`. A
+     recipient MUST treat an invalid value as contributing no values and
+     MUST NOT reject the request solely because the value is invalid, except as
+     permitted by {{limits}}.
+   - Valid: the parameter contributes the values in the list ({{carriers}}).
 
 ### Request Objects and Pushed Requests {#param-assembly}
 
