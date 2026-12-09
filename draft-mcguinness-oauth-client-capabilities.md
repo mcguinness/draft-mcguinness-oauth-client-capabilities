@@ -652,7 +652,7 @@ Other values and existing signals:
   defines its own signal for the behavior, how the two coexist: how a server
   advertises which signal it recognizes, and what a server that recognizes both
   does with a request whose signals disagree. This specification does not
-  decide that precedence.
+  decide which prevails.
 
 Fallback:
 : Because capability signals may be removed by an adversary, an extension MUST
