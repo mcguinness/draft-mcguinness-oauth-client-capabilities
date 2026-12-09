@@ -17,7 +17,7 @@ Values are shown after form decoding.
 
 | Parameter value | Effective set | Rule |
 |---|---|---|
-| (omitted) | (empty) | Nothing else contributes values at a parameter endpoint |
+| (omitted) | (empty) | No other source contributes values at a parameter endpoint |
 | (empty value) | (empty) | An empty value is treated as omitted |
 | `b c` | b, c | |
 | `c b b` | b, c | Order and duplicates are ignored |
@@ -143,9 +143,9 @@ Authorization with an access token does not change the kind.
 | Request to a resource server with an access token | Protected resource request | b |
 | `POST /payments` that initiates a payment, with an access token | Protected resource request | b |
 | Token request (the client must not send the field) | Request to a parameter endpoint; the field is ignored | (empty) |
-| Introspection request authorized with a bearer token (the client must not send the field) | Other; the field plays no part | No effective set |
-| Registration request with an initial access token (the client must not send the field) | Other; the field plays no part | No effective set |
-| Client configuration request with a registration access token (the client must not send the field) | Other; the field plays no part | No effective set |
+| Introspection request authorized with a bearer token (the client must not send the field) | Other: no carrier | No effective set |
+| Registration request with an initial access token (the client must not send the field) | Other: no carrier | No effective set |
+| Client configuration request with a registration access token (the client must not send the field) | Other: no carrier | No effective set |
 *Request classification test vectors*
 
 ## Discovery
