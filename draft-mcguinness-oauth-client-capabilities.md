@@ -105,9 +105,11 @@ Because the signal travels on each request, a client can signal capabilities
 without prior client registration, and releases that share a client identifier
 can signal different capabilities ({{example-deferred-response}}). A server can
 advertise the values it recognizes ({{discovery}}) and is never obliged to act
-on one. Under the invariants in {{invariants}}, which every registered value
-has to meet, a signal that is absent, removed, added, or untrue leaves the
-protocol no less secure.
+on one. Each value's extension defines the behavior it enables and what a
+server does when the value is absent ({{extension-guidance}}). Under the
+invariants in {{invariants}}, which every registered value has to meet, a
+signal that is absent, removed, added, or untrue leaves the protocol no less
+secure.
 
 ## Two Request Carriers {#asymmetry}
 
