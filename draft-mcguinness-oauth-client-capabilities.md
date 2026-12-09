@@ -346,8 +346,8 @@ An authorization server processes the parameter in three steps:
    the authorization server MUST reject the request with the `invalid_request`
    error code (Sections 4.1.2.1 and 5.2 of {{RFC6749}}). Rejecting a repetition
    keeps a server that would use the first copy and one that would use the last
-   from deriving opposite sets from one request; an invalid value, by contrast,
-   is not rejected.
+   from deriving different sets from one request; an invalid value, by
+   contrast, is not rejected.
 
    For example, `client_capabilities=&client_capabilities=b` is a repetition.
 
