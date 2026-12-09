@@ -160,8 +160,8 @@ Recognize:
   recognizes a value when it implements the client processing the value names.
 
 Effective capability set:
-: The capability set that applies to a request, determined as in
-  {{carriers}} and {{precedence}}. Also called the effective set.
+: The capability set that applies to a request, determined as in {{carriers}}.
+  Also called the effective set.
 
 Parameter endpoint:
 : An endpoint for whose requests {{carriers}} assigns the `client_capabilities`
@@ -361,7 +361,7 @@ An authorization server processes the parameter in three steps:
      also invalid. A recipient MUST treat an invalid value as contributing no
      values and MUST NOT reject the request solely because the value is
      invalid, except as permitted by {{limits}}.
-   - Valid: the value contributes its capability values ({{precedence}}).
+   - Valid: the value contributes its capability values ({{carriers}}).
 
 ### Request Objects and Pushed Requests {#param-assembly}
 
@@ -459,9 +459,10 @@ covers it only when the request's credentials mode is not `include`.
 
 ## Values in the Effective Set {#precedence}
 
-A signal that is absent, empty, invalid ({{param}}, {{field}}), or over a limit
-({{limits}}) contributes no values, so the effective set is then empty apart
-from any out-of-band values. No other source contributes values.
+A signal that is absent, empty, invalid ({{param-processing}},
+{{field-receiving}}), or over a limit ({{limits}}) contributes no values, so
+the effective set is then empty apart from any out-of-band values. No other
+source contributes values.
 
 A server acts on a value from a carrier only where the specification defining
 the value makes it meaningful in that carrier and at that endpoint, as its
@@ -497,10 +498,10 @@ not increase the length. The recipient still applies a finite limit to the
 encoded length.
 
 A server MUST either treat a signal that exceeds a limit as invalid, so it
-contributes no values ({{param}}, {{field}}), or reject the request that
-carries the signal, using an error response appropriate to the endpoint or
-application protocol, such as `invalid_request` at an OAuth endpoint or an
-application-specific response from a protected resource.
+contributes no values ({{param-processing}}, {{field-receiving}}), or reject
+the request that carries the signal, using an error response appropriate to the
+endpoint or application protocol, such as `invalid_request` at an OAuth
+endpoint or an application-specific response from a protected resource.
 
 ## Scope of a Signal {#signal-scope}
 
@@ -576,8 +577,8 @@ and MUST be ignored in its entirety.
 A client that has a server's `client_capabilities_supported` SHOULD include in
 a request-level signal to that server only values that appear in the list. A
 client that does not have the list MAY signal values without retrieving it
-first, except as {{field}} limits for browser-based clients; a server that does
-not recognize a value ignores it.
+first, except as {{field-caching}} limits for browser-based clients; a server
+that does not recognize a value ignores it.
 
 # Requirements for Extension Specifications {#extension-guidance}
 
@@ -1054,7 +1055,7 @@ Content-Length: 61
 
 The resource elects to return the challenge defined in Section 4.2 of
 {{TXN-CHALLENGE}}. The response could have differed without the field, so it
-lists the field in `Vary` ({{field}}):
+lists the field in `Vary` ({{field-caching}}):
 
 ~~~ http-message
 HTTP/1.1 401 Unauthorized
