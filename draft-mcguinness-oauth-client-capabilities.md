@@ -335,9 +335,9 @@ An authorization server processes the parameter in three steps:
    as in the query component of a POST request, is neither used nor counted. An
    extension that defines the parameter at another endpoint states the location
    there. When an authorization request uses a Request Object or a
-   `request_uri`, {{param-assembly}} selects the copy. For a pushed request
-   carrying a Request Object, read `client_capabilities` from that object as
-   specified in {{Section 3 of RFC9126}}.
+   `request_uri`, {{param-assembly}} selects the source. When a pushed request
+   carries a Request Object, the authorization server reads
+   `client_capabilities` from that object ({{Section 3 of RFC9126}}).
 
 2. Count occurrences. The parameter is not repeatable: a client sends its list
    as one space-delimited value. An authorization server counts occurrences
@@ -370,18 +370,18 @@ An authorization server processes the parameter in three steps:
 ### Request Objects and Pushed Requests {#param-assembly}
 
 When an authorization request uses a Request Object or a `request_uri`, the
-copy used depends on how the authorization server builds the request:
+source used depends on how the authorization server builds the request:
 
-| Request built | Copy used | Copy outside |
+| Request built | Source used | Outside parameters |
 |---|---|---|
 | From a Request Object ({{Section 6.3 of RFC9101}}) | The member inside, if any | Not used |
 | From a pushed authorization request's `request_uri` ({{Section 4 of RFC9126}}) | The pushed value, if any | Not used, even under OpenID Connect assembly |
 | By OpenID Connect assembly from a Request Object and the outside parameters (Section 6.3.3 of {{OIDC}}) | The member inside, if any, including one whose value is the empty string | Used only if the Request Object omits `client_capabilities` |
-{: title="Copy used with a Request Object or pushed request"}
+{: title="Source used with a Request Object or pushed request"}
 
-Count all occurrences in the source selected by the table
-({{param-processing}}). A copy inside a Request Object and another outside it
-therefore do not constitute a repetition.
+Only occurrences from the selected source count toward the repetition check in
+{{param-processing}}. A copy inside the Request Object and one outside it
+therefore count as at most one occurrence.
 
 Where no copy is used, the parameter is absent for the purposes of
 {{precedence}}. An empty-string member selected under OpenID Connect assembly
