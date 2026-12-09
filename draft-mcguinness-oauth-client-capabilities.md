@@ -362,37 +362,26 @@ An authorization server processes the parameter in three steps:
 
 ### Request Objects and Pushed Requests {#param-assembly}
 
-When an authorization request uses a Request Object or a `request_uri`, the
-source used depends on how the authorization server builds the request:
-
-| Request built | Source used | Outside parameters |
-|---|---|---|
-| From a Request Object ({{Section 6.3 of RFC9101}}) | The member inside, if any | Not used |
-| From a pushed authorization request's `request_uri` ({{Section 4 of RFC9126}}) | The pushed value, if any | Not used, even under OpenID Connect assembly |
-| By OpenID Connect assembly from a Request Object and the outside parameters (Section 6.3.3 of {{OIDC}}) | The member inside, if any, including one whose value is the empty string | Used only if the Request Object omits `client_capabilities` |
+| How the request is processed | Source of `client_capabilities` |
+|---|---|
+| Request Object under {{Section 6.3 of RFC9101}} | Use only the Request Object. |
+| OpenID Connect assembly (Section 6.3.3 of {{OIDC}}) | If the Request Object contains `client_capabilities`, use that member. An empty string contributes no values. Use the outside request parameters only when the member is absent. |
+| Pushed request carrying a Request Object ({{Section 3 of RFC9126}}) | At push time, use only the Request Object. |
+| Authorization request using a `request_uri` issued by the pushed authorization request endpoint ({{Section 4 of RFC9126}}) | Use only the value selected at push time, if any, including under OpenID Connect assembly. |
 {: title="Source used with a Request Object or pushed request"}
 
-Only occurrences from the selected source count toward the repetition check in
-{{param-processing}}. A copy inside the Request Object and one outside it
-therefore count as at most one occurrence.
-
-Where no copy is used, the parameter is absent for the purposes of
-{{precedence}}. An empty-string member selected under OpenID Connect assembly
-is then treated as omitted, so the effective set is empty. A client that needs
-its signal protected therefore puts the value inside the Request Object or
-pushed request. Under OpenID Connect assembly, a Request Object cannot protect
-an empty effective set, because a client sends no empty value and a Request
-Object that omits `client_capabilities` leaves an outside value eligible. A
-client that needs an empty set protected sends a pushed authorization request
-instead, or a Request Object to an authorization server that uses only the
-parameters inside it.
-
-A pushed authorization request has no effective set of its own. The
-authorization server validates its `client_capabilities` value under
-{{param-processing}} and {{limits}} when it receives the pushed request, so a
-repeated parameter is rejected then, but the value is the request-level signal
-of the authorization request represented by the resulting `request_uri`, and of
+The server validates a pushed parameter under {{param-processing}} and
+{{limits}} when it receives the push. The pushed request has no effective
+capability set of its own. The pushed value is the request-level signal of the
+authorization request represented by the resulting `request_uri`, and of
 nothing else.
+
+A client that needs its signal protected puts the value inside the Request
+Object or pushed request ({{downgrade}}). To protect an empty set, it omits the
+parameter from a pushed request, or from a Request Object processed under
+{{Section 6.3 of RFC9101}}. Under OpenID Connect assembly, omission from the
+object leaves the outside parameters eligible, and a client does not send an
+empty value instead ({{param-sending}}).
 
 ## HTTP Field {#field}
 
