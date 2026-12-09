@@ -1144,7 +1144,7 @@ This appendix is informative.
 
 ## Survey of Existing Mechanisms {#survey}
 
-OAuth has static client declarations {{RFC7591}}, extensible server metadata
+OAuth has static client metadata {{RFC7591}}, extensible server metadata
 {{RFC8414}} {{RFC9728}}, and per-extension signals; before this specification
 it had no generic client capability parameter, field, or registry
 {{IANA-OAUTH}}. The registry proposed in {{DTR}} defines values for the
