@@ -426,12 +426,8 @@ containing a capability value as defined in {{values}}.
 A recipient MUST parse the field as a Structured Fields List. It MUST ignore
 parameters on a member. The field is invalid if parsing fails, if any member is
 not a Token Item, or if any member's Token does not conform to the `capability`
-production in {{values}}. A Structured Fields Token can be well formed and
-still violate that production, as `*bad` does. A recipient MUST treat an
-invalid field as absent ({{precedence}}). Of the two responses to a parse
-failure that {{Section 4.2 of RFC9651}} allows, ignoring the field or treating
-the message as malformed, this specification takes the first, and applies it to
-invalid members as well.
+production in {{values}}. A recipient MUST treat an invalid field as absent
+({{precedence}}). {{limits}} governs signals that exceed a limit.
 
 An authorization server MUST ignore the field on any request to a parameter
 endpoint, where the client uses the request parameter instead ({{param}}).
