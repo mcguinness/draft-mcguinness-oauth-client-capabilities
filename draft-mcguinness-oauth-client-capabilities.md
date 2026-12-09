@@ -452,7 +452,7 @@ A browser-based client SHOULD NOT send the field on a cross-origin request
 unless it knows that the protected resource allows the field, for example
 because the resource advertises `client_capabilities_supported`.
 
-These rules exist because the field is not a CORS-safelisted request header
+The CORS rules exist because the field is not a CORS-safelisted request header
 {{FETCH}}: a browser sends a cross-origin request that carries it only after a
 preflight that allows the field, and a `*` in `Access-Control-Allow-Headers`
 covers it only when the request's credentials mode is not `include`.
