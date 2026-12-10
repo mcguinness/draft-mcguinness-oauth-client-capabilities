@@ -277,7 +277,7 @@ applies to each request and how the effective capability set is determined.
 | Authorization or token request | Request parameter ({{param}}) | Values of the parameter that {{param-processing}} selects |
 | Pushed authorization request | Request parameter | No effective set of its own: the value is validated when pushed and used for the authorization request that the `request_uri` represents ({{param-assembly}}) |
 | Request to another endpoint where the server implements an extension that defines the parameter | Request parameter | Values of the parameter that {{param-processing}} selects |
-| Protected resource request, including one to UserInfo | HTTP field ({{field}}) | Values of the field, plus any that out-of-band knowledge, where an extension defines it, establishes for the request |
+| Protected resource request, including one to UserInfo (Section 5.3 of {{OIDC}}) | HTTP field ({{field}}) | Values of the field, plus any that out-of-band knowledge, where an extension defines it, establishes for the request |
 | Other authorization server request | None | No effective set |
 {: #carrier-table title="Carrier and effective capability set by kind of request"}
 
