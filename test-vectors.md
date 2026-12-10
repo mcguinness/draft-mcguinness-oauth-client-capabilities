@@ -133,8 +133,8 @@ When the server knows out of band that the client supports `a`:
 
 Unless a row says otherwise, each request carries
 `OAuth-Client-Capabilities: b` and no `client_capabilities` parameter, and no
-out-of-band knowledge applies. The kind of request decides which carrier counts
-(the kinds of request in "Carriers").
+out-of-band knowledge applies. Table 1 in "Carriers" shows which carrier
+applies to each kind of request.
 Authorization with an access token does not change the kind.
 
 | Request | Kind | Effective set |

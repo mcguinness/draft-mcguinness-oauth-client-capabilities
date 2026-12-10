@@ -171,16 +171,19 @@ Parameter endpoint:
   request parameter as the carrier.
 
 Request-level signal:
-: The signal carried on the request itself: the request parameter on a request
-  to a parameter endpoint, or the HTTP field on a protected resource request
-  ({{carriers}}).
+: The capability values signaled for a particular request through the request
+  parameter or HTTP field specified in {{carriers}}. For an authorization
+  request represented by a `request_uri` issued by the pushed authorization
+  request endpoint, the signal is the parameter value selected at push time,
+  if any ({{param-assembly}}).
 
 Out-of-band knowledge:
 : A protected resource has out-of-band knowledge when it learns, by a means
   defined by an extension, that a behavior can be processed by the components
-  handling the response, individually or together. The resource obtains this
-  knowledge independently of the request-level signal. The knowledge need not
-  identify the OAuth client.
+  handling the response, individually or together. An extension can specify
+  deployment configuration as that means. The resource obtains this knowledge
+  independently of the request-level signal. The knowledge need not identify
+  the OAuth client.
 
 Terms not otherwise defined are used as in {{RFC6749}} and {{RFC9110}}.
 
@@ -713,9 +716,11 @@ that relays a challenge or repeatedly triggers approval prompts.
 ## Downgrade {#downgrade}
 
 On the front channel, the user agent or another intermediary can modify an
-unprotected request parameter. Injection can produce a response the client
-cannot process, or steer the grant onto a path that a later request cannot
-complete; removal can deny optional functionality. The invariants
+unprotected request parameter. An HTTP intermediary forwarding a protected
+resource request can likewise remove or inject the `OAuth-Client-Capabilities`
+field. Injection can produce a response the client cannot process, or steer
+the grant onto a path that a later request cannot complete; removal can deny
+optional functionality. The invariants
 ({{invariants}}) and each extension's safe fallback ({{extension-contents}})
 keep either from weakening security.
 
@@ -756,9 +761,11 @@ learns the software from the `client_id` already. Restricting request-level
 signals to the values a server lists ({{discovery}}) limits what a client
 discloses.
 
-An authorization request sent on the front channel exposes its capability set
-to the user agent. When signaling a capability set in an authorization request,
-a client that considers the set sensitive SHOULD use a pushed authorization
+An authorization request that conveys the capability set unencrypted on the
+front channel exposes it to the user agent. If the set appears in the request
+URL, browser history and access logs can record it. When signaling a
+capability set in an authorization request, a client that considers the set
+sensitive SHOULD use a pushed authorization
 request {{RFC9126}} or an encrypted Request Object {{RFC9101}}. A signed but
 unencrypted Request Object provides integrity, not confidentiality.
 
