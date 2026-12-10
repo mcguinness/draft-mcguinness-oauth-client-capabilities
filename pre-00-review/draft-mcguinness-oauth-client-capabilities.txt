@@ -403,10 +403,12 @@ Table of Contents
        endpoint (Section 2.1 of [RFC9126]), or the token endpoint (for
        example, Section 4.1.3 of [RFC6749]), use the form body.  A copy
        anywhere else, such as in the query component of a POST request,
-       is neither used nor counted.  For a request using a Request
-       Object or a request_uri, apply Section 5.1.3.  Where an extension
-       defines the parameter at another endpoint, use the location the
-       extension specifies.
+       is neither used nor counted.  When a request uses a Request
+       Object, the authorization server processes duplicate claim names
+       as specified in Section 4 of [RFC7519] before selecting the
+       source.  For a request using a Request Object or a request_uri,
+       apply Section 5.1.3.  Where an extension defines the parameter at
+       another endpoint, use the location the extension specifies.
 
    2.  Count occurrences in the selected source, including empty ones.
        If client_capabilities occurs more than once among the selected
@@ -416,9 +418,7 @@ Table of Contents
        authorization request endpoint).  For example,
        client_capabilities=&client_capabilities=b is a repetition.  This
        rule prevents servers that take different copies from deriving
-       different sets.  For a Request Object, the authorization server
-       processes duplicate claim names under Section 4 of [RFC7519]
-       before applying this step to the resulting Claims Set.
+       different sets.
 
    3.  Interpret the value.  Outside a Request Object, apply the
        capability-list production (Section 3) after application/x-www-

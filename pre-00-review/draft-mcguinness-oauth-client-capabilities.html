@@ -1682,9 +1682,12 @@ query component. For a POST request to the authorization endpoint
 authorization request endpoint (<span><a href="https://rfc-editor.org/rfc/rfc9126#section-2.1" class="relref">Section 2.1</a> of [<a href="#RFC9126" class="cite xref">RFC9126</a>]</span>), or the token
 endpoint (for example, <span><a href="https://rfc-editor.org/rfc/rfc6749#section-4.1.3" class="relref">Section 4.1.3</a> of [<a href="#RFC6749" class="cite xref">RFC6749</a>]</span>), use the form body. A
 copy anywhere else, such as in the query component of a POST request, is
-neither used nor counted. For a request using a Request Object or a
-<code>request_uri</code>, apply <a href="#param-assembly" class="auto internal xref">Section 5.1.3</a>. Where an extension defines the
-parameter at another endpoint, use the location the extension specifies.<a href="#section-5.1.2-2.1.1" class="pilcrow">¶</a></p>
+neither used nor counted. When a request uses a Request Object, the
+authorization server processes duplicate claim names as specified in
+<span><a href="https://rfc-editor.org/rfc/rfc7519#section-4" class="relref">Section 4</a> of [<a href="#RFC7519" class="cite xref">RFC7519</a>]</span> before selecting the source. For a request using a
+Request Object or a <code>request_uri</code>, apply <a href="#param-assembly" class="auto internal xref">Section 5.1.3</a>. Where an
+extension defines the parameter at another endpoint, use the location the
+extension specifies.<a href="#section-5.1.2-2.1.1" class="pilcrow">¶</a></p>
 </li>
             <li id="section-5.1.2-2.2">
               <p id="section-5.1.2-2.2.1">Count occurrences in the selected source, including empty ones. If
@@ -1694,9 +1697,7 @@ error code (Sections 4.1.2.1 and 5.2 of <span>[<a href="#RFC6749" class="cite xr
 <span><a href="https://rfc-editor.org/rfc/rfc9126#section-2.3" class="relref">Section 2.3</a> of [<a href="#RFC9126" class="cite xref">RFC9126</a>]</span> for the pushed authorization request endpoint).
 For example, <code>client_capabilities=&amp;client_capabilities=b</code> is a repetition.
 This rule prevents servers that take different copies from deriving
-different sets. For a Request Object, the authorization server processes
-duplicate claim names under <span><a href="https://rfc-editor.org/rfc/rfc7519#section-4" class="relref">Section 4</a> of [<a href="#RFC7519" class="cite xref">RFC7519</a>]</span> before applying this
-step to the resulting Claims Set.<a href="#section-5.1.2-2.2.1" class="pilcrow">¶</a></p>
+different sets.<a href="#section-5.1.2-2.2.1" class="pilcrow">¶</a></p>
 </li>
             <li id="section-5.1.2-2.3">
               <p id="section-5.1.2-2.3.1">Interpret the value. Outside a Request Object, apply the <code>capability-list</code>
