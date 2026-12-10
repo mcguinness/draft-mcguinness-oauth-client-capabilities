@@ -171,11 +171,12 @@ Parameter endpoint:
   request parameter as the carrier.
 
 Request-level signal:
-: The capability values signaled for a particular request through the request
-  parameter or HTTP field specified in {{carriers}}. For an authorization
-  request represented by a `request_uri` issued by the pushed authorization
-  request endpoint, the signal is the parameter value selected at push time,
-  if any ({{param-assembly}}).
+: The capability values signaled for a particular request through the carrier
+  that {{carrier-table}} assigns to it: the request parameter for a request to
+  a parameter endpoint, or the HTTP field for a protected resource request. For
+  an authorization request represented by a `request_uri` issued by the pushed
+  authorization request endpoint, the signal is the parameter value selected at
+  push time, if any ({{param-assembly}}).
 
 Out-of-band knowledge:
 : A protected resource has out-of-band knowledge when it learns, by a means
