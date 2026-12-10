@@ -323,16 +323,17 @@ extension specifies where the parameter appears.
 An authorization server processes the parameter in three steps:
 
 1. Select the source. For a GET request to the authorization endpoint, use the
-   query component. For a POST request to the authorization endpoint (Section
-   3.1.2.1 of {{OIDC}}), the pushed authorization request endpoint
-   ({{Section 2.1 of RFC9126}}), or the token endpoint (for example,
-   {{Section 4.1.3 of RFC6749}}), use the form body. A copy anywhere else, such
-   as in the query component of a POST request, is neither used nor counted.
-   When a request uses a Request Object, the authorization server processes
-   duplicate claim names as specified in {{Section 4 of RFC7519}} before
-   selecting the source. For a request using a Request Object or a
-   `request_uri`, apply {{param-assembly}}. Where an extension defines the
-   parameter at another endpoint, use the location the extension specifies.
+   query component. For a POST request to the authorization endpoint
+   ({{Section 3.1 of RFC6749}} and Section 3.1.2.1 of {{OIDC}}), the pushed
+   authorization request endpoint ({{Section 2.1 of RFC9126}}), or the token
+   endpoint (for example, {{Section 4.1.3 of RFC6749}}), use the form body. A
+   copy anywhere else, such as in the query component of a POST request, is
+   neither used nor counted. When a request uses a Request Object, the
+   authorization server processes duplicate claim names as specified in
+   {{Section 4 of RFC7519}} before selecting the source. For a request using a
+   Request Object or a `request_uri`, apply {{param-assembly}}. Where an
+   extension defines the parameter at another endpoint, use the location the
+   extension specifies.
 
 2. Count occurrences in the selected source, including empty ones. If
    `client_capabilities` occurs more than once among the selected parameters,
