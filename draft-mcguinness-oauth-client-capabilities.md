@@ -338,9 +338,11 @@ An authorization server processes the parameter in three steps:
 2. Count occurrences in the selected source, including empty ones. If
    `client_capabilities` occurs more than once among the selected parameters,
    the authorization server MUST reject the request with the `invalid_request`
-   error code (Sections 4.1.2.1 and 5.2 of {{RFC6749}}). For example,
-   `client_capabilities=&client_capabilities=b` is a repetition. This rule
-   prevents servers that take different copies from deriving different sets.
+   error code (Sections 4.1.2.1 and 5.2 of {{RFC6749}}, and
+   {{Section 2.3 of RFC9126}} for the pushed authorization request endpoint).
+   For example, `client_capabilities=&client_capabilities=b` is a repetition.
+   This rule prevents servers that take different copies from deriving
+   different sets.
 
 3. Interpret the value. Outside a Request Object, apply the `capability-list`
    production ({{values}}) after `application/x-www-form-urlencoded` decoding.
