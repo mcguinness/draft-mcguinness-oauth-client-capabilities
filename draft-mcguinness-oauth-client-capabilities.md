@@ -596,10 +596,9 @@ make a behavior eligible.
 Some behaviors fit another mechanism better. Three questions identify them:
 
 Does the property need proof?
-: A property whose usefulness depends on its truth being established needs
-  proof, which a capability, being an assertion, cannot give; an extension that
-  needs to bind a capability to a key or trust it in a policy decision has
-  misclassified it.
+: A capability is an assertion and cannot prove a property. A property that an
+  extension needs to bind to a key or trust in a policy decision is not a
+  capability.
 
 Can server discovery establish the requirement?
 : If the client-side behavior can be made a requirement conditioned on
