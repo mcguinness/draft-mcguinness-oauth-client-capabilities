@@ -4,8 +4,8 @@
 
 Web Authorization Protocol                                 K. McGuinness
 Internet-Draft                                               Independent
-Intended status: Standards Track                         9 December 2026
-Expires: 12 June 2027
+Intended status: Standards Track                        10 December 2026
+Expires: 13 June 2027
 
 
                      OAuth 2.0 Client Capabilities
@@ -38,7 +38,7 @@ Status of This Memo
    time.  It is inappropriate to use Internet-Drafts as reference
    material or to cite them other than as "work in progress."
 
-   This Internet-Draft will expire on 12 June 2027.
+   This Internet-Draft will expire on 13 June 2027.
 
 Copyright Notice
 
@@ -341,8 +341,8 @@ Table of Contents
    | Protected resource | HTTP      | Values of the field, plus        |
    | request, including | field     | any that out-of-band             |
    | one to UserInfo    | (Section  | knowledge, where an              |
-   |                    | 5.2)      | extension defines it,            |
-   |                    |           | establishes for the request      |
+   | (Section 5.3 of    | 5.2)      | extension defines it,            |
+   | [OIDC])            |           | establishes for the request      |
    +--------------------+-----------+----------------------------------+
    | Other              | None      | No effective set                 |
    | authorization      |           |                                  |
@@ -377,7 +377,9 @@ Table of Contents
    authorization and token endpoints ignore unrecognized request
    parameters (Sections 3.1 and 3.2 of [RFC6749]), and the pushed
    authorization request endpoint validates a pushed request as the
-   authorization endpoint would (Section 2.1 of [RFC9126]).
+   authorization endpoint would (Section 2.1 of [RFC9126]).  A client
+   that has the server's client_capabilities_supported list chooses its
+   values as Section 7 describes.
 
    The client sends its values in one occurrence of the parameter.  It
    MUST NOT send an empty value.  A client with no capabilities to
@@ -396,20 +398,24 @@ Table of Contents
 
    1.  Select the source.  For a GET request to the authorization
        endpoint, use the query component.  For a POST request to the
-       authorization endpoint (Section 3.1.2.1 of [OIDC]), the pushed
-       authorization request endpoint (Section 2.1 of [RFC9126]), or the
-       token endpoint (for example, Section 4.1.3 of [RFC6749]), use the
-       form body.  A copy anywhere else, such as in the query component
-       of a POST request, is neither used nor counted.  For a request
-       using a Request Object or a request_uri, apply Section 5.1.3.
-       Where an extension defines the parameter at another endpoint, use
-       the location the extension specifies.
+       authorization endpoint (Section 3.1 of [RFC6749] and
+       Section 3.1.2.1 of [OIDC]), the pushed authorization request
+       endpoint (Section 2.1 of [RFC9126]), or the token endpoint (for
+       example, Section 4.1.3 of [RFC6749]), use the form body.  A copy
+       anywhere else, such as in the query component of a POST request,
+       is neither used nor counted.  When a request uses a Request
+       Object, the authorization server processes duplicate claim names
+       as specified in Section 4 of [RFC7519] before selecting the
+       source.  For a request using a Request Object or a request_uri,
+       apply Section 5.1.3.  Where an extension defines the parameter at
+       another endpoint, use the location the extension specifies.
 
    2.  Count occurrences in the selected source, including empty ones.
        If client_capabilities occurs more than once among the selected
        parameters, the authorization server MUST reject the request with
        the invalid_request error code (Sections 4.1.2.1 and 5.2 of
-       [RFC6749]).  For example,
+       [RFC6749], and Section 2.3 of [RFC9126] for the pushed
+       authorization request endpoint).  For example,
        client_capabilities=&client_capabilities=b is a repetition.  This
        rule prevents servers that take different copies from deriving
        different sets.
@@ -431,6 +437,9 @@ Table of Contents
 
        *  Valid: the parameter contributes the values in the list
           (Section 5).
+
+       An invalid value contributes no values, so the server can process
+       the request using the extension's absent-signal fallback.
 
 5.1.3.  Request Objects and Pushed Requests
 
@@ -519,9 +528,10 @@ Table of Contents
 
    A protected resource that advertises client_capabilities_supported
    (Section 7) MUST allow the OAuth-Client-Capabilities field in any
-   CORS preflight that it would allow if the preflight did not name the
-   field.  This never requires it to allow an origin, method, or other
-   header that it would not otherwise allow.
+   Cross-Origin Resource Sharing (CORS) preflight that it would allow if
+   the preflight did not name the field.  This never requires it to
+   allow an origin, method, or other header that it would not otherwise
+   allow.
 
    A browser-based client SHOULD NOT send the field on a cross-origin
    request unless it knows that the protected resource allows the field,
@@ -1051,6 +1061,10 @@ Table of Contents
    [RFC6749]  Hardt, D., Ed., "The OAuth 2.0 Authorization Framework",
               RFC 6749, DOI 10.17487/RFC6749, October 2012,
               <https://www.rfc-editor.org/rfc/rfc6749>.
+
+   [RFC7519]  Jones, M., Bradley, J., and N. Sakimura, "JSON Web Token
+              (JWT)", RFC 7519, DOI 10.17487/RFC7519, May 2015,
+              <https://www.rfc-editor.org/rfc/rfc7519>.
 
    [RFC8126]  Cotton, M., Leiba, B., and T. Narten, "Guidelines for
               Writing an IANA Considerations Section in RFCs", BCP 26,

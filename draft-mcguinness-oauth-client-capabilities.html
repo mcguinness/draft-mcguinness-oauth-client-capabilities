@@ -1054,7 +1054,7 @@ svg {
 </tr></thead>
 <tfoot><tr>
 <td class="left">McGuinness</td>
-<td class="center">Expires 12 June 2027</td>
+<td class="center">Expires 13 June 2027</td>
 <td class="right">[Page]</td>
 </tr></tfoot>
 </table>
@@ -1067,12 +1067,12 @@ svg {
 <dd class="internet-draft">draft-mcguinness-oauth-client-capabilities-latest</dd>
 <dt class="label-published">Published:</dt>
 <dd class="published">
-<time datetime="2026-12-09" class="published">9 December 2026</time>
+<time datetime="2026-12-10" class="published">10 December 2026</time>
     </dd>
 <dt class="label-intended-status">Intended Status:</dt>
 <dd class="intended-status">Standards Track</dd>
 <dt class="label-expires">Expires:</dt>
-<dd class="expires"><time datetime="2027-06-12">12 June 2027</time></dd>
+<dd class="expires"><time datetime="2027-06-13">13 June 2027</time></dd>
 <dt class="label-authors">Author:</dt>
 <dd class="authors">
 <div class="author">
@@ -1113,7 +1113,7 @@ capability is absent.<a href="#section-abstract-1" class="pilcrow">¶</a></p>
         time. It is inappropriate to use Internet-Drafts as reference
         material or to cite them other than as "work in progress."<a href="#section-boilerplate.1-3" class="pilcrow">¶</a></p>
 <p id="section-boilerplate.1-4">
-        This Internet-Draft will expire on 12 June 2027.<a href="#section-boilerplate.1-4" class="pilcrow">¶</a></p>
+        This Internet-Draft will expire on 13 June 2027.<a href="#section-boilerplate.1-4" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="copyright">
@@ -1616,7 +1616,7 @@ applies to each request and how the effective capability set is determined.<a hr
             <td class="text-left" rowspan="1" colspan="1">Values of the parameter that <a href="#param-processing" class="auto internal xref">Section 5.1.2</a> selects</td>
           </tr>
           <tr>
-            <td class="text-left" rowspan="1" colspan="1">Protected resource request, including one to UserInfo</td>
+            <td class="text-left" rowspan="1" colspan="1">Protected resource request, including one to UserInfo (Section 5.3 of <span>[<a href="#OIDC" class="cite xref">OIDC</a>]</span>)</td>
             <td class="text-left" rowspan="1" colspan="1">HTTP field (<a href="#field" class="auto internal xref">Section 5.2</a>)</td>
             <td class="text-left" rowspan="1" colspan="1">Values of the field, plus any that out-of-band knowledge, where an extension defines it, establishes for the request</td>
           </tr>
@@ -1655,7 +1655,9 @@ authorization request, or token endpoint without first establishing that the
 server supports the parameter or recognizes its values. The authorization and
 token endpoints ignore unrecognized request parameters (Sections 3.1 and 3.2 of
 <span>[<a href="#RFC6749" class="cite xref">RFC6749</a>]</span>), and the pushed authorization request endpoint validates a pushed
-request as the authorization endpoint would (<span><a href="https://rfc-editor.org/rfc/rfc9126#section-2.1" class="relref">Section 2.1</a> of [<a href="#RFC9126" class="cite xref">RFC9126</a>]</span>).<a href="#section-5.1.1-1" class="pilcrow">¶</a></p>
+request as the authorization endpoint would (<span><a href="https://rfc-editor.org/rfc/rfc9126#section-2.1" class="relref">Section 2.1</a> of [<a href="#RFC9126" class="cite xref">RFC9126</a>]</span>). A
+client that has the server's <code>client_capabilities_supported</code> list chooses its
+values as <a href="#discovery" class="auto internal xref">Section 7</a> describes.<a href="#section-5.1.1-1" class="pilcrow">¶</a></p>
 <p id="section-5.1.1-2">The client sends its values in one occurrence of the parameter. It <span class="bcp14">MUST NOT</span>
 send an empty value. A client with no capabilities to signal omits the
 parameter.<a href="#section-5.1.1-2" class="pilcrow">¶</a></p>
@@ -1675,22 +1677,27 @@ extension specifies where the parameter appears.<a href="#section-5.1.1-3" class
 <ol start="1" type="1" class="normal type-1" id="section-5.1.2-2">
 <li id="section-5.1.2-2.1">
               <p id="section-5.1.2-2.1.1">Select the source. For a GET request to the authorization endpoint, use the
-query component. For a POST request to the authorization endpoint (Section
-3.1.2.1 of <span>[<a href="#OIDC" class="cite xref">OIDC</a>]</span>), the pushed authorization request endpoint
-(<span><a href="https://rfc-editor.org/rfc/rfc9126#section-2.1" class="relref">Section 2.1</a> of [<a href="#RFC9126" class="cite xref">RFC9126</a>]</span>), or the token endpoint (for example,
-<span><a href="https://rfc-editor.org/rfc/rfc6749#section-4.1.3" class="relref">Section 4.1.3</a> of [<a href="#RFC6749" class="cite xref">RFC6749</a>]</span>), use the form body. A copy anywhere else, such
-as in the query component of a POST request, is neither used nor counted.
-For a request using a Request Object or a <code>request_uri</code>, apply
-<a href="#param-assembly" class="auto internal xref">Section 5.1.3</a>. Where an extension defines the parameter at another
-endpoint, use the location the extension specifies.<a href="#section-5.1.2-2.1.1" class="pilcrow">¶</a></p>
+query component. For a POST request to the authorization endpoint
+(<span><a href="https://rfc-editor.org/rfc/rfc6749#section-3.1" class="relref">Section 3.1</a> of [<a href="#RFC6749" class="cite xref">RFC6749</a>]</span> and Section 3.1.2.1 of <span>[<a href="#OIDC" class="cite xref">OIDC</a>]</span>), the pushed
+authorization request endpoint (<span><a href="https://rfc-editor.org/rfc/rfc9126#section-2.1" class="relref">Section 2.1</a> of [<a href="#RFC9126" class="cite xref">RFC9126</a>]</span>), or the token
+endpoint (for example, <span><a href="https://rfc-editor.org/rfc/rfc6749#section-4.1.3" class="relref">Section 4.1.3</a> of [<a href="#RFC6749" class="cite xref">RFC6749</a>]</span>), use the form body. A
+copy anywhere else, such as in the query component of a POST request, is
+neither used nor counted. When a request uses a Request Object, the
+authorization server processes duplicate claim names as specified in
+<span><a href="https://rfc-editor.org/rfc/rfc7519#section-4" class="relref">Section 4</a> of [<a href="#RFC7519" class="cite xref">RFC7519</a>]</span> before selecting the source. For a request using a
+Request Object or a <code>request_uri</code>, apply <a href="#param-assembly" class="auto internal xref">Section 5.1.3</a>. Where an
+extension defines the parameter at another endpoint, use the location the
+extension specifies.<a href="#section-5.1.2-2.1.1" class="pilcrow">¶</a></p>
 </li>
             <li id="section-5.1.2-2.2">
               <p id="section-5.1.2-2.2.1">Count occurrences in the selected source, including empty ones. If
 <code>client_capabilities</code> occurs more than once among the selected parameters,
 the authorization server <span class="bcp14">MUST</span> reject the request with the <code>invalid_request</code>
-error code (Sections 4.1.2.1 and 5.2 of <span>[<a href="#RFC6749" class="cite xref">RFC6749</a>]</span>). For example,
-<code>client_capabilities=&amp;client_capabilities=b</code> is a repetition. This rule
-prevents servers that take different copies from deriving different sets.<a href="#section-5.1.2-2.2.1" class="pilcrow">¶</a></p>
+error code (Sections 4.1.2.1 and 5.2 of <span>[<a href="#RFC6749" class="cite xref">RFC6749</a>]</span>, and
+<span><a href="https://rfc-editor.org/rfc/rfc9126#section-2.3" class="relref">Section 2.3</a> of [<a href="#RFC9126" class="cite xref">RFC9126</a>]</span> for the pushed authorization request endpoint).
+For example, <code>client_capabilities=&amp;client_capabilities=b</code> is a repetition.
+This rule prevents servers that take different copies from deriving
+different sets.<a href="#section-5.1.2-2.2.1" class="pilcrow">¶</a></p>
 </li>
             <li id="section-5.1.2-2.3">
               <p id="section-5.1.2-2.3.1">Interpret the value. Outside a Request Object, apply the <code>capability-list</code>
@@ -1712,6 +1719,9 @@ permitted by <a href="#limits" class="auto internal xref">Section 5.4</a>.<a hre
                   <p id="section-5.1.2-2.3.2.3.1">Valid: the parameter contributes the values in the list (<a href="#carriers" class="auto internal xref">Section 5</a>).<a href="#section-5.1.2-2.3.2.3.1" class="pilcrow">¶</a></p>
 </li>
               </ul>
+<p id="section-5.1.2-2.3.3">
+An invalid value contributes no values, so the server can process the
+request using the extension's absent-signal fallback.<a href="#section-5.1.2-2.3.3" class="pilcrow">¶</a></p>
 </li>
           </ol>
 </section>
@@ -1815,10 +1825,10 @@ header fields, or content could have differed had the request carried, omitted,
 or changed the <code>OAuth-Client-Capabilities</code> field. This includes a response to a
 request that omits the field.<a href="#section-5.2.3-1" class="pilcrow">¶</a></p>
 <p id="section-5.2.3-2">A protected resource that advertises <code>client_capabilities_supported</code>
-(<a href="#discovery" class="auto internal xref">Section 7</a>) <span class="bcp14">MUST</span> allow the <code>OAuth-Client-Capabilities</code> field in any CORS
-preflight that it would allow if the preflight did not name the field. This
-never requires it to allow an origin, method, or other header that it would not
-otherwise allow.<a href="#section-5.2.3-2" class="pilcrow">¶</a></p>
+(<a href="#discovery" class="auto internal xref">Section 7</a>) <span class="bcp14">MUST</span> allow the <code>OAuth-Client-Capabilities</code> field in any
+Cross-Origin Resource Sharing (CORS) preflight that it would allow if the
+preflight did not name the field. This never requires it to allow an origin,
+method, or other header that it would not otherwise allow.<a href="#section-5.2.3-2" class="pilcrow">¶</a></p>
 <p id="section-5.2.3-3">A browser-based client <span class="bcp14">SHOULD NOT</span> send the field on a cross-origin request
 unless it knows that the protected resource allows the field, for example
 because the resource advertises <code>client_capabilities_supported</code>.<a href="#section-5.2.3-3" class="pilcrow">¶</a></p>
@@ -2513,6 +2523,10 @@ upon<a href="#section-11.4-2.4.1" class="pilcrow">¶</a></p>
 <dt id="RFC6749">[RFC6749]</dt>
         <dd>
 <span class="refAuthor">Hardt, D., Ed.</span>, <span class="refTitle">"The OAuth 2.0 Authorization Framework"</span>, <span class="seriesInfo">RFC 6749</span>, <span class="seriesInfo">DOI 10.17487/RFC6749</span>, <time datetime="2012-10" class="refDate">October 2012</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc6749">https://www.rfc-editor.org/rfc/rfc6749</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="RFC7519">[RFC7519]</dt>
+        <dd>
+<span class="refAuthor">Jones, M.</span>, <span class="refAuthor">Bradley, J.</span>, and <span class="refAuthor">N. Sakimura</span>, <span class="refTitle">"JSON Web Token (JWT)"</span>, <span class="seriesInfo">RFC 7519</span>, <span class="seriesInfo">DOI 10.17487/RFC7519</span>, <time datetime="2015-05" class="refDate">May 2015</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc7519">https://www.rfc-editor.org/rfc/rfc7519</a>&gt;</span>. </dd>
 <dd class="break"></dd>
 <dt id="RFC8126">[RFC8126]</dt>
         <dd>
