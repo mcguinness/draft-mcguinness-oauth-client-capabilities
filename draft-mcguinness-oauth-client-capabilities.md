@@ -717,13 +717,13 @@ that relays a challenge or repeatedly triggers approval prompts.
 ## Downgrade {#downgrade}
 
 On the front channel, the user agent or another intermediary can modify an
-unprotected request parameter. An HTTP intermediary forwarding a protected
-resource request can likewise remove or inject the `OAuth-Client-Capabilities`
-field. Injection can produce a response the client cannot process, or steer
-the grant onto a path that a later request cannot complete; removal can deny
-optional functionality. The invariants
-({{invariants}}) and each extension's safe fallback ({{extension-contents}})
-keep either from weakening security.
+unprotected request parameter. Injection can produce a response the client
+cannot process, or steer the grant onto a path that a later request cannot
+complete; removal can deny optional functionality. An HTTP intermediary that
+can modify a protected resource request, such as one that terminates TLS, can
+likewise remove or inject the `OAuth-Client-Capabilities` field, with the same
+effects on the response. The invariants ({{invariants}}) and each extension's
+safe fallback ({{extension-contents}}) keep either from weakening security.
 
 A signed Request Object or a pushed authorization request protects a
 front-channel signal only where the authorization server enforces its use,
