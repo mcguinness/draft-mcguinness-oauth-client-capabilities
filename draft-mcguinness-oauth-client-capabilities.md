@@ -537,10 +537,9 @@ choice justifies a capability value.
 
 A server can also decline to exercise a capability that it recognizes,
 advertises ({{discovery}}), or receives. Neither signaling a capability nor
-advertising it entitles a client to the corresponding behavior, and a client
-cannot require support by sending a capability. {{precedence}} says where a
-value is meaningful, and {{signal-scope}} when a later request in a grant can
-be refused.
+advertising it entitles a client to the corresponding behavior. {{precedence}}
+says where a value is meaningful, and {{signal-scope}} when a later request in
+a grant can be refused.
 
 This specification does not define an error for an absent capability. An
 extension MAY define an error for a case in which the server cannot proceed
