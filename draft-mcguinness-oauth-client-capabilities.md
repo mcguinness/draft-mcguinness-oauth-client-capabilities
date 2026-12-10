@@ -357,6 +357,9 @@ An authorization server processes the parameter in three steps:
      permitted by {{limits}}.
    - Valid: the parameter contributes the values in the list ({{carriers}}).
 
+   An invalid value contributes no values, so the server can process the
+   request using the extension's absent-signal fallback.
+
 ### Request Objects and Pushed Requests {#param-assembly}
 
 | How the request is processed | Source of `client_capabilities` |
