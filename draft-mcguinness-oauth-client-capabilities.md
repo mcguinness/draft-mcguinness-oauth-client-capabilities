@@ -290,7 +290,7 @@ operation at a protected resource, including one that an authorization server
 hosts, such as UserInfo. A request to an authorization server endpoint at which
 a client or another party performs an OAuth operation, such as introspection
 {{RFC7662}}, revocation {{RFC7009}}, registration {{RFC7591}}, client
-configuration, or device authorization {{RFC8628}}, is in the last row, even
+configuration, or device authorization {{RFC8628}}, has no carrier, even
 when authorized with an access token, unless that endpoint is a parameter
 endpoint. This holds even if the endpoint's specification calls it a protected
 resource, as {{Section 2 of RFC7592}} does for client configuration.
