@@ -1705,8 +1705,8 @@ location the extension specifies.<a href="#section-5.1.2-2.1.2.4.1" class="pilcr
 </li>
               </ul>
 <p id="section-5.1.2-2.1.3">
-A copy anywhere else, such as in the query component of a POST request, is
-neither used nor counted.<a href="#section-5.1.2-2.1.3" class="pilcrow">¶</a></p>
+A copy anywhere else, such as in the query component of a POST request to
+the token endpoint, is neither used nor counted.<a href="#section-5.1.2-2.1.3" class="pilcrow">¶</a></p>
 </li>
             <li id="section-5.1.2-2.2">
               <p id="section-5.1.2-2.2.1">Count occurrences in the selected source, including empty ones. If
@@ -2153,10 +2153,10 @@ server may exercise after receiving the value, not a document:
 <code>accept-deferred-response</code> is a capability;
 <code>draft-ietf-oauth-deferred-token-response</code> is not. A specification <span class="bcp14">MAY</span> register
 more than one value where a client can usefully implement part of it.<a href="#section-8.3-1" class="pilcrow">¶</a></p>
-<p id="section-8.3-2">A new revision registers a new value if a client that signals the old value
-could receive a response it cannot process from a server implementing the
-other revision. The old value's change controller can mark it obsolete
-(<a href="#iana-registry" class="auto internal xref">Section 11.1</a>). A server <span class="bcp14">MAY</span> continue to recognize an obsolete
+<p id="section-8.3-2">A new revision registers a new value if, under the same signal, a client
+implementing either revision could receive a response it cannot process from a
+server implementing the other. The old value's change controller can mark it
+obsolete (<a href="#iana-registry" class="auto internal xref">Section 11.1</a>). A server <span class="bcp14">MAY</span> continue to recognize an obsolete
 value. A value <span class="bcp14">SHOULD NOT</span> carry a revision number, which is a document
 reference that means nothing once the draft is published. Where a revised
 behavior cannot be named, a bare sequence suffix, such as <code>txn-challenge-2</code>,

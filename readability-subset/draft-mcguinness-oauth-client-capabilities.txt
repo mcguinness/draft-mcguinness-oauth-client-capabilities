@@ -424,7 +424,7 @@ Table of Contents
           use the location the extension specifies.
 
        A copy anywhere else, such as in the query component of a POST
-       request, is neither used nor counted.
+       request to the token endpoint, is neither used nor counted.
 
    2.  Count occurrences in the selected source, including empty ones.
        If client_capabilities occurs more than once among the selected
@@ -805,14 +805,15 @@ Table of Contents
    deferred-token-response is not.  A specification MAY register more
    than one value where a client can usefully implement part of it.
 
-   A new revision registers a new value if a client that signals the old
-   value could receive a response it cannot process from a server
-   implementing the other revision.  The old value's change controller
-   can mark it obsolete (Section 11.1).  A server MAY continue to
-   recognize an obsolete value.  A value SHOULD NOT carry a revision
-   number, which is a document reference that means nothing once the
-   draft is published.  Where a revised behavior cannot be named, a bare
-   sequence suffix, such as txn-challenge-2, indexes variants.
+   A new revision registers a new value if, under the same signal, a
+   client implementing either revision could receive a response it
+   cannot process from a server implementing the other.  The old value's
+   change controller can mark it obsolete (Section 11.1).  A server MAY
+   continue to recognize an obsolete value.  A value SHOULD NOT carry a
+   revision number, which is a document reference that means nothing
+   once the draft is published.  Where a revised behavior cannot be
+   named, a bare sequence suffix, such as txn-challenge-2, indexes
+   variants.
 
    A protocol version is not a capability under any name, such as oauth-
    2.1, because a version changes how a server processes requests rather
