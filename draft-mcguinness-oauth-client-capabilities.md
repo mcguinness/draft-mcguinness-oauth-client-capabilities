@@ -202,7 +202,7 @@ capability-list   = capability *( SP capability )
 
 A value is valid both as a sequence of `NQCHAR` in a form-encoded OAuth
 parameter ({{Appendix A of RFC6749}}) and as an `sf-token` in a structured
-field, so it has the same unquoted form in both carriers, and its 512-character
+field, so it has the same unquoted form in both carriers. The 512-character
 limit is the Token length that every Structured Fields parser has to support
 ({{Section 3.3.4 of RFC9651}}).
 
