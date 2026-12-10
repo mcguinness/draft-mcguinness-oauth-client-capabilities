@@ -261,9 +261,11 @@ Table of Contents
    behavior as its own extension defines it, and nothing about how they
    combine (Section 8.2).
 
-   Capability values MUST NOT carry parameters.  The registry is a flat
-   vocabulary, and a value is opaque: the period and colon that the
-   syntax allows carry no structure.
+   A capability value MUST NOT encode an argument.  The registry is a
+   flat vocabulary.  Periods and colons carry no structure, so
+   timeout:30 is one opaque value.  In the HTTP field, a sender omits
+   Structured Fields parameters from each member (Section 5.2.1), and a
+   recipient ignores any parameters on a member (Section 5.2.2).
 
 4.  Capability Invariants
 

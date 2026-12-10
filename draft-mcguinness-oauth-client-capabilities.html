@@ -1518,9 +1518,11 @@ rejecting a request because of it.<a href="#section-3-5.4.1" class="pilcrow">¶<
 <p id="section-3-7">Signaling several values asserts that the client can process each behavior as
 its own extension defines it, and nothing about how they combine
 (<a href="#extension-contents" class="auto internal xref">Section 8.2</a>).<a href="#section-3-7" class="pilcrow">¶</a></p>
-<p id="section-3-8">Capability values <span class="bcp14">MUST NOT</span> carry parameters. The registry is a flat
-vocabulary, and a value is opaque: the period and colon that the syntax allows
-carry no structure.<a href="#section-3-8" class="pilcrow">¶</a></p>
+<p id="section-3-8">A capability value <span class="bcp14">MUST NOT</span> encode an argument. The registry is a flat
+vocabulary. Periods and colons carry no structure, so <code>timeout:30</code> is one
+opaque value. In the HTTP field, a sender omits Structured Fields parameters
+from each member (<a href="#field-sending" class="auto internal xref">Section 5.2.1</a>), and a recipient ignores any parameters
+on a member (<a href="#field-receiving" class="auto internal xref">Section 5.2.2</a>).<a href="#section-3-8" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="invariants">
