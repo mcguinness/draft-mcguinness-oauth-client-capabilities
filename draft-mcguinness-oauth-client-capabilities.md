@@ -388,8 +388,9 @@ A client that needs its signal protected puts the value inside the Request
 Object or pushed request ({{downgrade}}). To protect an empty set, it omits the
 parameter from a pushed request, or from a Request Object processed under
 {{Section 6.3 of RFC9101}}. Under OpenID Connect assembly, omission from the
-object leaves the outside parameters eligible, and a client does not send an
-empty value instead ({{param-sending}}).
+Request Object leaves the outside parameters eligible. A client using that
+assembly can protect an empty set by omitting the parameter from a pushed
+request.
 
 ## HTTP Field {#field}
 
