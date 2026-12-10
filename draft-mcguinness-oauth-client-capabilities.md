@@ -304,7 +304,9 @@ authorization request, or token endpoint without first establishing that the
 server supports the parameter or recognizes its values. The authorization and
 token endpoints ignore unrecognized request parameters (Sections 3.1 and 3.2 of
 {{RFC6749}}), and the pushed authorization request endpoint validates a pushed
-request as the authorization endpoint would ({{Section 2.1 of RFC9126}}).
+request as the authorization endpoint would ({{Section 2.1 of RFC9126}}). A
+client that has the server's `client_capabilities_supported` list chooses its
+values as {{discovery}} describes.
 
 The client sends its values in one occurrence of the parameter. It MUST NOT
 send an empty value. A client with no capabilities to signal omits the
