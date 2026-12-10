@@ -486,8 +486,9 @@ to the encoded length.
 A server MUST either treat a signal that exceeds a limit as invalid, so it
 contributes no values ({{param-processing}}, {{field-receiving}}), or reject
 the request that carries the signal, using an error response appropriate to the
-endpoint or application protocol, such as `invalid_request` at an OAuth
-endpoint or an application-specific response from a protected resource.
+endpoint or application protocol. A server that rejects the request can use,
+for example, `invalid_request` at an OAuth endpoint or an application-specific
+response from a protected resource.
 
 ## Scope of a Signal {#signal-scope}
 
