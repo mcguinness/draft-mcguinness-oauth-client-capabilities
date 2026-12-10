@@ -499,15 +499,17 @@ A server MUST NOT reject a request solely because its effective capability set
 lacks a value carried by an earlier request-level signal in the same grant.
 Such a request is processed under its own effective set, and the server can
 still refuse it when no path that meets the grant's requirements can complete
-({{server-behavior}}). The server can refuse such a request only if, given the
-same request and grant state, it would still refuse after disregarding the
-earlier signal and any record of it. A verification still pending that prevents
-completing the request without the behavior can justify refusal; a stored
-record that the client sent the value earlier cannot. The prohibition on
-rejection does not limit an extension's rule for a parameter of its own, such
-as Section 5.2 of {{DTR}}.
+({{server-behavior}}).
 
-Nor does the prohibition apply to a request that continues a behavior an
+The server can refuse such a request only if, given the same request and grant
+state, it would still refuse after disregarding the earlier signal and any
+record of it. A verification still pending that prevents completing the
+request without the behavior can justify refusal; a stored record that the
+client sent the value earlier cannot.
+
+The prohibition on rejection does not limit an extension's rule for a
+parameter of its own, such as Section 5.2 of {{DTR}}. Nor does the
+prohibition apply to a request that continues a behavior an
 earlier request elicited, such as a poll of an issued deferral code; that
 request follows the rules for the behavior it continues. Each follow-on
 request, such as a poll or a retry after a challenge, has its own effective
