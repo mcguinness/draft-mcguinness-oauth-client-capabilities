@@ -237,8 +237,8 @@ Table of Contents
 
    A value is valid both as a sequence of NQCHAR in a form-encoded OAuth
    parameter (Appendix A of [RFC6749]) and as an sf-token in a
-   structured field, so it has the same unquoted form in both carriers,
-   and its 512-character limit is the Token length that every Structured
+   structured field, so it has the same unquoted form in both carriers.
+   The 512-character limit is the Token length that every Structured
    Fields parser has to support (Section 3.3.4 of [RFC9651]).
 
    Capability values are case-sensitive.  Four rules apply wherever a
@@ -362,7 +362,7 @@ Table of Contents
    authorization server endpoint at which a client or another party
    performs an OAuth operation, such as introspection [RFC7662],
    revocation [RFC7009], registration [RFC7591], client configuration,
-   or device authorization [RFC8628], is in the last row, even when
+   or device authorization [RFC8628], has no carrier, even when
    authorized with an access token, unless that endpoint is a parameter
    endpoint.  This holds even if the endpoint's specification calls it a
    protected resource, as Section 2 of [RFC7592] does for client
@@ -401,19 +401,30 @@ Table of Contents
 
    An authorization server processes the parameter in three steps:
 
-   1.  Select the source.  For a GET request to the authorization
-       endpoint, use the query component.  For a POST request to the
-       authorization endpoint (Section 3.1 of [RFC6749] and
-       Section 3.1.2.1 of [OIDC]), the pushed authorization request
-       endpoint (Section 2.1 of [RFC9126]), or the token endpoint (for
-       example, Section 4.1.3 of [RFC6749]), use the form body.  A copy
-       anywhere else, such as in the query component of a POST request,
-       is neither used nor counted.  When a request uses a Request
-       Object, the authorization server processes duplicate claim names
-       as specified in Section 4 of [RFC7519] before selecting the
-       source.  For a request using a Request Object or a request_uri,
-       apply Section 5.1.3.  Where an extension defines the parameter at
-       another endpoint, use the location the extension specifies.
+   1.  Select the source:
+
+       *  For a request using a Request Object or a request_uri, apply
+          Section 5.1.3, which takes precedence over the remaining
+          rules.  When a request uses a Request Object, the
+          authorization server processes duplicate claim names as
+          specified in Section 4 of [RFC7519] before selecting the
+          source.  Where Section 5.1.3 uses the outside request
+          parameters, the remaining rules locate them.
+
+       *  For a GET request to the authorization endpoint, use the query
+          component.
+
+       *  For a POST request to the authorization endpoint (Section 3.1
+          of [RFC6749] and Section 3.1.2.1 of [OIDC]), the pushed
+          authorization request endpoint (Section 2.1 of [RFC9126]), or
+          the token endpoint (for example, Section 4.1.3 of [RFC6749]),
+          use the form body.
+
+       *  Where an extension defines the parameter at another endpoint,
+          use the location the extension specifies.
+
+       A copy anywhere else, such as in the query component of a POST
+       request to the token endpoint, is neither used nor counted.
 
    2.  Count occurrences in the selected source, including empty ones.
        If client_capabilities occurs more than once among the selected
@@ -438,13 +449,11 @@ Table of Contents
           including null.  A recipient MUST treat an invalid value as
           contributing no values and MUST NOT reject the request solely
           because the value is invalid, except as permitted by
-          Section 5.4.
+          Section 5.4.  The server can then use the extension's absent-
+          signal fallback.
 
        *  Valid: the parameter contributes the values in the list
           (Section 5).
-
-       An invalid value contributes no values, so the server can process
-       the request using the extension's absent-signal fallback.
 
 5.1.3.  Request Objects and Pushed Requests
 
@@ -487,9 +496,9 @@ Table of Contents
    Request Object or pushed request (Section 9.2).  To protect an empty
    set, it omits the parameter from a pushed request, or from a Request
    Object processed under Section 6.3 of [RFC9101].  Under OpenID
-   Connect assembly, omission from the object leaves the outside
-   parameters eligible, and a client does not send an empty value
-   instead (Section 5.1.1).
+   Connect assembly, omission from the Request Object leaves the outside
+   parameters eligible.  A client using that assembly can protect an
+   empty set by omitting the parameter from a pushed request.
 
 5.2.  HTTP Field
 
@@ -603,9 +612,10 @@ Table of Contents
    A server MUST either treat a signal that exceeds a limit as invalid,
    so it contributes no values (Section 5.1.2, Section 5.2.2), or reject
    the request that carries the signal, using an error response
-   appropriate to the endpoint or application protocol, such as
-   invalid_request at an OAuth endpoint or an application-specific
-   response from a protected resource.
+   appropriate to the endpoint or application protocol.  A server that
+   rejects the request can use, for example, invalid_request at an OAuth
+   endpoint or an application-specific response from a protected
+   resource.
 
 5.5.  Scope of a Signal
 
@@ -623,21 +633,23 @@ Table of Contents
    capability set lacks a value carried by an earlier request-level
    signal in the same grant.  Such a request is processed under its own
    effective set, and the server can still refuse it when no path that
-   meets the grant's requirements can complete (Section 6).  The server
-   can refuse such a request only if, given the same request and grant
-   state, it would still refuse after disregarding the earlier signal
-   and any record of it.  A verification still pending that prevents
-   completing the request without the behavior can justify refusal; a
-   stored record that the client sent the value earlier cannot.  The
-   prohibition on rejection does not limit an extension's rule for a
-   parameter of its own, such as Section 5.2 of [DTR].
+   meets the grant's requirements can complete (Section 6).
 
-   Nor does the prohibition apply to a request that continues a behavior
-   an earlier request elicited, such as a poll of an issued deferral
-   code; that request follows the rules for the behavior it continues.
-   Each follow-on request, such as a poll or a retry after a challenge,
-   has its own effective set, and the extension states whether the
-   follow-on request has to carry that behavior's value (Section 8.2).
+   The server can refuse such a request only if, given the same request
+   and grant state, it would still refuse after disregarding the earlier
+   signal and any record of it.  A verification still pending that
+   prevents completing the request without the behavior can justify
+   refusal; a stored record that the client sent the value earlier
+   cannot.
+
+   The prohibition on rejection does not limit an extension's rule for a
+   parameter of its own, such as Section 5.2 of [DTR].  Nor does the
+   prohibition apply to a request that continues a behavior an earlier
+   request elicited, such as a poll of an issued deferral code; that
+   request follows the rules for the behavior it continues.  Each
+   follow-on request, such as a poll or a retry after a challenge, has
+   its own effective set, and the extension states whether the follow-on
+   request has to carry that behavior's value (Section 8.2).
 
 6.  Server Behavior
 
@@ -656,8 +668,7 @@ Table of Contents
    A server can also decline to exercise a capability that it
    recognizes, advertises (Section 7), or receives.  Neither signaling a
    capability nor advertising it entitles a client to the corresponding
-   behavior, and a client cannot require support by sending a
-   capability.  Section 5.3 says where a value is meaningful, and
+   behavior.  Section 5.3 says where a value is meaningful, and
    Section 5.5 when a later request in a grant can be refused.
 
    This specification does not define an error for an absent capability.
@@ -680,9 +691,9 @@ Table of Contents
    that an authorization server hosts, such as UserInfo, is covered only
    by protected resource metadata of its own.
 
-   If the value is not an array, or any element is not a string or does
-   not conform to the capability production, the value of this member is
-   invalid and MUST be ignored in its entirety.
+   A value of this member that is not an array of strings that each
+   conform to the capability production is invalid and MUST be ignored
+   in its entirety.
 
    A client that has a server's client_capabilities_supported SHOULD
    include in a request-level signal to that server only values that
@@ -716,11 +727,9 @@ Table of Contents
    Some behaviors fit another mechanism better.  Three questions
    identify them:
 
-   Does the property need proof?  A property whose usefulness depends on
-      its truth being established needs proof, which a capability, being
-      an assertion, cannot give; an extension that needs to bind a
-      capability to a key or trust it in a policy decision has
-      misclassified it.
+   Does the property need proof?  A capability is an assertion and
+      cannot prove a property.  A property that an extension needs to
+      bind to a key or trust in a policy decision is not a capability.
 
    Can server discovery establish the requirement?  If the client-side
       behavior can be made a requirement conditioned on something the
@@ -796,15 +805,14 @@ Table of Contents
    deferred-token-response is not.  A specification MAY register more
    than one value where a client can usefully implement part of it.
 
-   A new revision of an extension registers a new value, rather than
-   reusing the old one, if reusing it would let a client implementing
-   either revision signal the value and then receive a response it
-   cannot process from a server implementing the other revision.  The
-   old value's change controller can mark it obsolete (Section 11.1).  A
-   server MAY continue to recognize an obsolete value.  A value SHOULD
-   NOT carry a revision number, which is a document reference that means
-   nothing once the draft is published.  Where a revised behavior cannot
-   be named, a bare sequence suffix, such as txn-challenge-2, indexes
+   A new revision registers a new value if, under the same signal, a
+   client implementing either revision could receive a response it
+   cannot process from a server implementing the other.  The old value's
+   change controller can mark it obsolete (Section 11.1).  A server MAY
+   continue to recognize an obsolete value.  A value SHOULD NOT carry a
+   revision number, which is a document reference that means nothing
+   once the draft is published.  Where a revised behavior cannot be
+   named, a bare sequence suffix, such as txn-challenge-2, indexes
    variants.
 
    A protocol version is not a capability under any name, such as oauth-
@@ -856,8 +864,8 @@ Table of Contents
    resource request, such as one that terminates TLS, can likewise
    remove or inject the OAuth-Client-Capabilities field, with the same
    effects on the response.  The invariants (Section 4) and each
-   extension's safe fallback (Section 8.2) keep either from weakening
-   security.
+   extension's safe fallback (Section 8.2) keep injection or removal
+   from weakening security.
 
    A signed Request Object or a pushed authorization request protects a
    front-channel signal only where the authorization server enforces its
@@ -907,17 +915,16 @@ Table of Contents
    Request Object [RFC9101].  A signed but unencrypted Request Object
    provides integrity, not confidentiality.
 
-   A client that follows a redirect can send the field to another
-   origin.  On a cross-origin redirect, Fetch removes Authorization but
-   leaves a field such as this one in place ([FETCH]), so a destination
-   that allows the field in its preflight receives the list the client
-   chose for the original resource.  A client that considers its list
-   sensitive, or chooses it per resource, SHOULD NOT let such a redirect
-   carry the field without re-evaluating it for the destination.  A
-   browser-based client of that kind cannot see where a redirect points,
-   because Fetch gives it only an opaque response for a redirect it does
-   not follow; it can instead use the "error" redirect mode, which fails
-   the request on any redirect ([FETCH]).
+   A client that follows a redirect can forward OAuth-Client-
+   Capabilities to another origin.  On a cross-origin redirect, Fetch
+   removes Authorization but leaves a field such as this one in place
+   ([FETCH]), so a destination that allows the field in its preflight
+   receives the list the client chose for the original resource.  A
+   client that considers its list sensitive, or chooses it per resource,
+   SHOULD NOT let such a redirect carry the field without re-evaluating
+   it for the destination.  With Fetch's "manual" redirect mode, a
+   browser-based client cannot inspect the redirect target.  It can use
+   "error" mode to fail the request on any redirect ([FETCH]).
 
    Capability values MUST NOT encode information about an end user or a
    specific device.  Extensions assess the fingerprinting effect of

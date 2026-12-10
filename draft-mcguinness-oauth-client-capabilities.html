@@ -1494,7 +1494,7 @@ capability-list   = capability *( SP capability )
         </figcaption></figure>
 <p id="section-3-3">A value is valid both as a sequence of <code>NQCHAR</code> in a form-encoded OAuth
 parameter (<span><a href="https://rfc-editor.org/rfc/rfc6749#appendix-A" class="relref">Appendix A</a> of [<a href="#RFC6749" class="cite xref">RFC6749</a>]</span>) and as an <code>sf-token</code> in a structured
-field, so it has the same unquoted form in both carriers, and its 512-character
+field, so it has the same unquoted form in both carriers. The 512-character
 limit is the Token length that every Structured Fields parser has to support
 (<span><a href="https://rfc-editor.org/rfc/rfc9651#section-3.3.4" class="relref">Section 3.3.4</a> of [<a href="#RFC9651" class="cite xref">RFC9651</a>]</span>).<a href="#section-3-3" class="pilcrow">¶</a></p>
 <p id="section-3-4">Capability values are case-sensitive. Four rules apply wherever a capability
@@ -1637,7 +1637,7 @@ operation at a protected resource, including one that an authorization server
 hosts, such as UserInfo. A request to an authorization server endpoint at which
 a client or another party performs an OAuth operation, such as introspection
 <span>[<a href="#RFC7662" class="cite xref">RFC7662</a>]</span>, revocation <span>[<a href="#RFC7009" class="cite xref">RFC7009</a>]</span>, registration <span>[<a href="#RFC7591" class="cite xref">RFC7591</a>]</span>, client
-configuration, or device authorization <span>[<a href="#RFC8628" class="cite xref">RFC8628</a>]</span>, is in the last row, even
+configuration, or device authorization <span>[<a href="#RFC8628" class="cite xref">RFC8628</a>]</span>, has no carrier, even
 when authorized with an access token, unless that endpoint is a parameter
 endpoint. This holds even if the endpoint's specification calls it a protected
 resource, as <span><a href="https://rfc-editor.org/rfc/rfc7592#section-2" class="relref">Section 2</a> of [<a href="#RFC7592" class="cite xref">RFC7592</a>]</span> does for client configuration.<a href="#section-5-3" class="pilcrow">¶</a></p>
@@ -1680,18 +1680,33 @@ extension specifies where the parameter appears.<a href="#section-5.1.1-3" class
 <p id="section-5.1.2-1">An authorization server processes the parameter in three steps:<a href="#section-5.1.2-1" class="pilcrow">¶</a></p>
 <ol start="1" type="1" class="normal type-1" id="section-5.1.2-2">
 <li id="section-5.1.2-2.1">
-              <p id="section-5.1.2-2.1.1">Select the source. For a GET request to the authorization endpoint, use the
-query component. For a POST request to the authorization endpoint
+              <p id="section-5.1.2-2.1.1">Select the source:<a href="#section-5.1.2-2.1.1" class="pilcrow">¶</a></p>
+<ul class="normal">
+<li class="normal" id="section-5.1.2-2.1.2.1">
+                  <p id="section-5.1.2-2.1.2.1.1">For a request using a Request Object or a <code>request_uri</code>, apply
+<a href="#param-assembly" class="auto internal xref">Section 5.1.3</a>, which takes precedence over the remaining rules. When
+a request uses a Request Object, the authorization server processes
+duplicate claim names as specified in <span><a href="https://rfc-editor.org/rfc/rfc7519#section-4" class="relref">Section 4</a> of [<a href="#RFC7519" class="cite xref">RFC7519</a>]</span> before
+selecting the source. Where <a href="#param-assembly" class="auto internal xref">Section 5.1.3</a> uses the outside request
+parameters, the remaining rules locate them.<a href="#section-5.1.2-2.1.2.1.1" class="pilcrow">¶</a></p>
+</li>
+                <li class="normal" id="section-5.1.2-2.1.2.2">
+                  <p id="section-5.1.2-2.1.2.2.1">For a GET request to the authorization endpoint, use the query component.<a href="#section-5.1.2-2.1.2.2.1" class="pilcrow">¶</a></p>
+</li>
+                <li class="normal" id="section-5.1.2-2.1.2.3">
+                  <p id="section-5.1.2-2.1.2.3.1">For a POST request to the authorization endpoint
 (<span><a href="https://rfc-editor.org/rfc/rfc6749#section-3.1" class="relref">Section 3.1</a> of [<a href="#RFC6749" class="cite xref">RFC6749</a>]</span> and Section 3.1.2.1 of <span>[<a href="#OIDC" class="cite xref">OIDC</a>]</span>), the pushed
 authorization request endpoint (<span><a href="https://rfc-editor.org/rfc/rfc9126#section-2.1" class="relref">Section 2.1</a> of [<a href="#RFC9126" class="cite xref">RFC9126</a>]</span>), or the token
-endpoint (for example, <span><a href="https://rfc-editor.org/rfc/rfc6749#section-4.1.3" class="relref">Section 4.1.3</a> of [<a href="#RFC6749" class="cite xref">RFC6749</a>]</span>), use the form body. A
-copy anywhere else, such as in the query component of a POST request, is
-neither used nor counted. When a request uses a Request Object, the
-authorization server processes duplicate claim names as specified in
-<span><a href="https://rfc-editor.org/rfc/rfc7519#section-4" class="relref">Section 4</a> of [<a href="#RFC7519" class="cite xref">RFC7519</a>]</span> before selecting the source. For a request using a
-Request Object or a <code>request_uri</code>, apply <a href="#param-assembly" class="auto internal xref">Section 5.1.3</a>. Where an
-extension defines the parameter at another endpoint, use the location the
-extension specifies.<a href="#section-5.1.2-2.1.1" class="pilcrow">¶</a></p>
+endpoint (for example, <span><a href="https://rfc-editor.org/rfc/rfc6749#section-4.1.3" class="relref">Section 4.1.3</a> of [<a href="#RFC6749" class="cite xref">RFC6749</a>]</span>), use the form body.<a href="#section-5.1.2-2.1.2.3.1" class="pilcrow">¶</a></p>
+</li>
+                <li class="normal" id="section-5.1.2-2.1.2.4">
+                  <p id="section-5.1.2-2.1.2.4.1">Where an extension defines the parameter at another endpoint, use the
+location the extension specifies.<a href="#section-5.1.2-2.1.2.4.1" class="pilcrow">¶</a></p>
+</li>
+              </ul>
+<p id="section-5.1.2-2.1.3">
+A copy anywhere else, such as in the query component of a POST request to
+the token endpoint, is neither used nor counted.<a href="#section-5.1.2-2.1.3" class="pilcrow">¶</a></p>
 </li>
             <li id="section-5.1.2-2.2">
               <p id="section-5.1.2-2.2.1">Count occurrences in the selected source, including empty ones. If
@@ -1717,15 +1732,13 @@ parameter contributes no values.<a href="#section-5.1.2-2.3.2.1.1" class="pilcro
 Request Object member of any other JSON type, including <code>null</code>. A
 recipient <span class="bcp14">MUST</span> treat an invalid value as contributing no values and
 <span class="bcp14">MUST NOT</span> reject the request solely because the value is invalid, except as
-permitted by <a href="#limits" class="auto internal xref">Section 5.4</a>.<a href="#section-5.1.2-2.3.2.2.1" class="pilcrow">¶</a></p>
+permitted by <a href="#limits" class="auto internal xref">Section 5.4</a>. The server can then use the extension's
+absent-signal fallback.<a href="#section-5.1.2-2.3.2.2.1" class="pilcrow">¶</a></p>
 </li>
                 <li class="normal" id="section-5.1.2-2.3.2.3">
                   <p id="section-5.1.2-2.3.2.3.1">Valid: the parameter contributes the values in the list (<a href="#carriers" class="auto internal xref">Section 5</a>).<a href="#section-5.1.2-2.3.2.3.1" class="pilcrow">¶</a></p>
 </li>
               </ul>
-<p id="section-5.1.2-2.3.3">
-An invalid value contributes no values, so the server can process the
-request using the extension's absent-signal fallback.<a href="#section-5.1.2-2.3.3" class="pilcrow">¶</a></p>
 </li>
           </ol>
 </section>
@@ -1775,8 +1788,9 @@ nothing else.<a href="#section-5.1.3-2" class="pilcrow">¶</a></p>
 Object or pushed request (<a href="#downgrade" class="auto internal xref">Section 9.2</a>). To protect an empty set, it omits the
 parameter from a pushed request, or from a Request Object processed under
 <span><a href="https://rfc-editor.org/rfc/rfc9101#section-6.3" class="relref">Section 6.3</a> of [<a href="#RFC9101" class="cite xref">RFC9101</a>]</span>. Under OpenID Connect assembly, omission from the
-object leaves the outside parameters eligible, and a client does not send an
-empty value instead (<a href="#param-sending" class="auto internal xref">Section 5.1.1</a>).<a href="#section-5.1.3-3" class="pilcrow">¶</a></p>
+Request Object leaves the outside parameters eligible. A client using that
+assembly can protect an empty set by omitting the parameter from a pushed
+request.<a href="#section-5.1.3-3" class="pilcrow">¶</a></p>
 </section>
 </div>
 </section>
@@ -1908,8 +1922,9 @@ to the encoded length.<a href="#section-5.4-5" class="pilcrow">¶</a></p>
 <p id="section-5.4-6">A server <span class="bcp14">MUST</span> either treat a signal that exceeds a limit as invalid, so it
 contributes no values (<a href="#param-processing" class="auto internal xref">Section 5.1.2</a>, <a href="#field-receiving" class="auto internal xref">Section 5.2.2</a>), or reject
 the request that carries the signal, using an error response appropriate to the
-endpoint or application protocol, such as <code>invalid_request</code> at an OAuth
-endpoint or an application-specific response from a protected resource.<a href="#section-5.4-6" class="pilcrow">¶</a></p>
+endpoint or application protocol. A server that rejects the request can use,
+for example, <code>invalid_request</code> at an OAuth endpoint or an application-specific
+response from a protected resource.<a href="#section-5.4-6" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="signal-scope">
@@ -1927,19 +1942,20 @@ for the token request that elicits the behavior; the authorization server
 lacks a value carried by an earlier request-level signal in the same grant.
 Such a request is processed under its own effective set, and the server can
 still refuse it when no path that meets the grant's requirements can complete
-(<a href="#server-behavior" class="auto internal xref">Section 6</a>). The server can refuse such a request only if, given the
-same request and grant state, it would still refuse after disregarding the
-earlier signal and any record of it. A verification still pending that prevents
-completing the request without the behavior can justify refusal; a stored
-record that the client sent the value earlier cannot. The prohibition on
-rejection does not limit an extension's rule for a parameter of its own, such
-as Section 5.2 of <span>[<a href="#DTR" class="cite xref">DTR</a>]</span>.<a href="#section-5.5-3" class="pilcrow">¶</a></p>
-<p id="section-5.5-4">Nor does the prohibition apply to a request that continues a behavior an
+(<a href="#server-behavior" class="auto internal xref">Section 6</a>).<a href="#section-5.5-3" class="pilcrow">¶</a></p>
+<p id="section-5.5-4">The server can refuse such a request only if, given the same request and grant
+state, it would still refuse after disregarding the earlier signal and any
+record of it. A verification still pending that prevents completing the
+request without the behavior can justify refusal; a stored record that the
+client sent the value earlier cannot.<a href="#section-5.5-4" class="pilcrow">¶</a></p>
+<p id="section-5.5-5">The prohibition on rejection does not limit an extension's rule for a
+parameter of its own, such as Section 5.2 of <span>[<a href="#DTR" class="cite xref">DTR</a>]</span>. Nor does the
+prohibition apply to a request that continues a behavior an
 earlier request elicited, such as a poll of an issued deferral code; that
 request follows the rules for the behavior it continues. Each follow-on
 request, such as a poll or a retry after a challenge, has its own effective
 set, and the extension states whether the follow-on request has to carry that
-behavior's value (<a href="#extension-contents" class="auto internal xref">Section 8.2</a>).<a href="#section-5.5-4" class="pilcrow">¶</a></p>
+behavior's value (<a href="#extension-contents" class="auto internal xref">Section 8.2</a>).<a href="#section-5.5-5" class="pilcrow">¶</a></p>
 </section>
 </div>
 </section>
@@ -1961,10 +1977,9 @@ reintroducing the downgrade CAP-1 prevents. <a href="#eligibility" class="auto i
 choice justifies a capability value.<a href="#section-6-1" class="pilcrow">¶</a></p>
 <p id="section-6-2">A server can also decline to exercise a capability that it recognizes,
 advertises (<a href="#discovery" class="auto internal xref">Section 7</a>), or receives. Neither signaling a capability nor
-advertising it entitles a client to the corresponding behavior, and a client
-cannot require support by sending a capability. <a href="#precedence" class="auto internal xref">Section 5.3</a> says where a
-value is meaningful, and <a href="#signal-scope" class="auto internal xref">Section 5.5</a> when a later request in a grant can
-be refused.<a href="#section-6-2" class="pilcrow">¶</a></p>
+advertising it entitles a client to the corresponding behavior. <a href="#precedence" class="auto internal xref">Section 5.3</a>
+says where a value is meaningful, and <a href="#signal-scope" class="auto internal xref">Section 5.5</a> when a later request in
+a grant can be refused.<a href="#section-6-2" class="pilcrow">¶</a></p>
 <p id="section-6-3">This specification does not define an error for an absent capability. An
 extension <span class="bcp14">MAY</span> define an error for a case in which the server cannot proceed
 without a particular client-side behavior. The error reports the extension's
@@ -1990,9 +2005,8 @@ and for protected resource metadata <span>[<a href="#RFC9728" class="cite xref">
 metadata, the list covers requests to the authorization server's parameter
 endpoints. A protected resource that an authorization server hosts, such as
 UserInfo, is covered only by protected resource metadata of its own.<a href="#section-7-2" class="pilcrow">¶</a></p>
-<p id="section-7-3">If the value is not an array, or any element is not a string or does not
-conform to the <code>capability</code> production, the value of this member is invalid
-and <span class="bcp14">MUST</span> be ignored in its entirety.<a href="#section-7-3" class="pilcrow">¶</a></p>
+<p id="section-7-3">A value of this member that is not an array of strings that each conform to
+the <code>capability</code> production is invalid and <span class="bcp14">MUST</span> be ignored in its entirety.<a href="#section-7-3" class="pilcrow">¶</a></p>
 <p id="section-7-4">A client that has a server's <code>client_capabilities_supported</code> <span class="bcp14">SHOULD</span> include in
 a request-level signal to that server only values that appear in the list. A
 client that does not have the list <span class="bcp14">MAY</span> signal values without retrieving it
@@ -2037,10 +2051,9 @@ make a behavior eligible.<a href="#section-8.1-3" class="pilcrow">¶</a></p>
 <span class="break"></span><dl class="dlParallel" id="section-8.1-5">
           <dt id="section-8.1-5.1">Does the property need proof?</dt>
           <dd style="margin-left: 1.5em" id="section-8.1-5.2">
-            <p id="section-8.1-5.2.1">A property whose usefulness depends on its truth being established needs
-proof, which a capability, being an assertion, cannot give; an extension that
-needs to bind a capability to a key or trust it in a policy decision has
-misclassified it.<a href="#section-8.1-5.2.1" class="pilcrow">¶</a></p>
+            <p id="section-8.1-5.2.1">A capability is an assertion and cannot prove a property. A property that an
+extension needs to bind to a key or trust in a policy decision is not a
+capability.<a href="#section-8.1-5.2.1" class="pilcrow">¶</a></p>
 </dd>
           <dd class="break"></dd>
 <dt id="section-8.1-5.3">Can server discovery establish the requirement?</dt>
@@ -2140,10 +2153,9 @@ server may exercise after receiving the value, not a document:
 <code>accept-deferred-response</code> is a capability;
 <code>draft-ietf-oauth-deferred-token-response</code> is not. A specification <span class="bcp14">MAY</span> register
 more than one value where a client can usefully implement part of it.<a href="#section-8.3-1" class="pilcrow">¶</a></p>
-<p id="section-8.3-2">A new revision of an extension registers a new value, rather than reusing the
-old one, if reusing it would let a client implementing either revision signal
-the value and then receive a response it cannot process from a server
-implementing the other revision. The old value's change controller can mark it
+<p id="section-8.3-2">A new revision registers a new value if, under the same signal, a client
+implementing either revision could receive a response it cannot process from a
+server implementing the other. The old value's change controller can mark it
 obsolete (<a href="#iana-registry" class="auto internal xref">Section 11.1</a>). A server <span class="bcp14">MAY</span> continue to recognize an obsolete
 value. A value <span class="bcp14">SHOULD NOT</span> carry a revision number, which is a document
 reference that means nothing once the draft is published. Where a revised
@@ -2204,7 +2216,8 @@ complete; removal can deny optional functionality. An HTTP intermediary that
 can modify a protected resource request, such as one that terminates TLS, can
 likewise remove or inject the <code>OAuth-Client-Capabilities</code> field, with the same
 effects on the response. The invariants (<a href="#invariants" class="auto internal xref">Section 4</a>) and each extension's
-safe fallback (<a href="#extension-contents" class="auto internal xref">Section 8.2</a>) keep either from weakening security.<a href="#section-9.2-1" class="pilcrow">¶</a></p>
+safe fallback (<a href="#extension-contents" class="auto internal xref">Section 8.2</a>) keep injection or removal from
+weakening security.<a href="#section-9.2-1" class="pilcrow">¶</a></p>
 <p id="section-9.2-2">A signed Request Object or a pushed authorization request protects a
 front-channel signal only where the authorization server enforces its use,
 through <code>require_signed_request_object</code> (<span><a href="https://rfc-editor.org/rfc/rfc9101#section-10.5" class="relref">Section 10.5</a> of [<a href="#RFC9101" class="cite xref">RFC9101</a>]</span>) for
@@ -2261,16 +2274,15 @@ When signaling a capability set in an authorization request, a client that
 considers the set sensitive <span class="bcp14">SHOULD</span> use a pushed authorization request
 <span>[<a href="#RFC9126" class="cite xref">RFC9126</a>]</span> or an encrypted Request Object <span>[<a href="#RFC9101" class="cite xref">RFC9101</a>]</span>. A signed but
 unencrypted Request Object provides integrity, not confidentiality.<a href="#section-10-2" class="pilcrow">¶</a></p>
-<p id="section-10-3">A client that follows a redirect can send the field to another origin. On a
-cross-origin redirect, Fetch removes <code>Authorization</code> but leaves a field such as
-this one in place (<span>[<a href="#FETCH" class="cite xref">FETCH</a>]</span>), so a destination that allows the field in its
-preflight receives the list the client chose for the original resource. A
-client that considers its list sensitive, or chooses it per resource,
-<span class="bcp14">SHOULD NOT</span> let such a redirect carry the field without re-evaluating it for
-the destination. A browser-based client of that kind cannot see where a
-redirect points, because Fetch gives it only an opaque response for a redirect
-it does not follow; it can instead use the "error" redirect mode, which fails
-the request on any redirect (<span>[<a href="#FETCH" class="cite xref">FETCH</a>]</span>).<a href="#section-10-3" class="pilcrow">¶</a></p>
+<p id="section-10-3">A client that follows a redirect can forward <code>OAuth-Client-Capabilities</code> to
+another origin. On a cross-origin redirect, Fetch removes <code>Authorization</code> but
+leaves a field such as this one in place (<span>[<a href="#FETCH" class="cite xref">FETCH</a>]</span>), so a destination that
+allows the field in its preflight receives the list the client chose for the
+original resource. A client that considers its list sensitive, or chooses it
+per resource, <span class="bcp14">SHOULD NOT</span> let such a redirect carry the field without
+re-evaluating it for the destination. With Fetch's "manual" redirect mode, a
+browser-based client cannot inspect the redirect target. It can use "error"
+mode to fail the request on any redirect (<span>[<a href="#FETCH" class="cite xref">FETCH</a>]</span>).<a href="#section-10-3" class="pilcrow">¶</a></p>
 <p id="section-10-4">Capability values <span class="bcp14">MUST NOT</span> encode information about an end user or a specific
 device. Extensions assess the fingerprinting effect of capabilities whose
 availability depends on the deployment environment (<a href="#extension-contents" class="auto internal xref">Section 8.2</a>).<a href="#section-10-4" class="pilcrow">¶</a></p>
