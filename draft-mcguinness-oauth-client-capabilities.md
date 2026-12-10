@@ -221,9 +221,11 @@ Signaling several values asserts that the client can process each behavior as
 its own extension defines it, and nothing about how they combine
 ({{extension-contents}}).
 
-Capability values MUST NOT carry parameters. The registry is a flat
-vocabulary, and a value is opaque: the period and colon that the syntax allows
-carry no structure.
+A capability value MUST NOT encode an argument. The registry is a flat
+vocabulary. Periods and colons carry no structure, so `timeout:30` is one
+opaque value. In the HTTP field, a sender omits Structured Fields parameters
+from each member ({{field-sending}}), and a recipient ignores any parameters
+on a member ({{field-receiving}}).
 
 # Capability Invariants {#invariants}
 
