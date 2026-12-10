@@ -762,12 +762,12 @@ learns the software from the `client_id` already. Restricting request-level
 signals to the values a server lists ({{discovery}}) limits what a client
 discloses.
 
-An authorization request that conveys the capability set unencrypted on the
-front channel exposes it to the user agent. If the set appears in the request
-URL, browser history and access logs can record it. When signaling a
-capability set in an authorization request, a client that considers the set
-sensitive SHOULD use a pushed authorization
-request {{RFC9126}} or an encrypted Request Object {{RFC9101}}. A signed but
+An authorization request that carries the capability set on the front channel,
+other than in an encrypted Request Object, exposes it to the user agent. If the
+set appears in the request URL, browser history and access logs can record it.
+When signaling a capability set in an authorization request, a client that
+considers the set sensitive SHOULD use a pushed authorization request
+{{RFC9126}} or an encrypted Request Object {{RFC9101}}. A signed but
 unencrypted Request Object provides integrity, not confidentiality.
 
 A client that follows a redirect can send the field to another origin. On a
