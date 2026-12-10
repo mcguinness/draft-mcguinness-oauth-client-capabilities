@@ -674,10 +674,9 @@ server may exercise after receiving the value, not a document:
 `draft-ietf-oauth-deferred-token-response` is not. A specification MAY register
 more than one value where a client can usefully implement part of it.
 
-A new revision of an extension registers a new value, rather than reusing the
-old one, if reusing it would let a client implementing either revision signal
-the value and then receive a response it cannot process from a server
-implementing the other revision. The old value's change controller can mark it
+A new revision registers a new value if, under the same signal, a client
+implementing either revision could receive a response it cannot process from a
+server implementing the other. The old value's change controller can mark it
 obsolete ({{iana-registry}}). A server MAY continue to recognize an obsolete
 value. A value SHOULD NOT carry a revision number, which is a document
 reference that means nothing once the draft is published. Where a revised
