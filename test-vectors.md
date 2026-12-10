@@ -158,6 +158,7 @@ An invalid `client_capabilities_supported` member is ignored in its entirety
 |---|---|
 | `["a", "b"]` | a and b |
 | `[]` | None |
+| (member omitted) | No list: an omitted member is not treated as `[]` |
 | `"a"` | As if it had no list: the value is not an array |
 | `["a", "*b"]` | As if it had no list: an element violates the `capability` production |
 *Discovery test vectors*
