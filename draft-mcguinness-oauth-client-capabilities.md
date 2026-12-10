@@ -559,9 +559,8 @@ metadata, the list covers requests to the authorization server's parameter
 endpoints. A protected resource that an authorization server hosts, such as
 UserInfo, is covered only by protected resource metadata of its own.
 
-If the value is not an array, or any element is not a string or does not
-conform to the `capability` production, the value of this member is invalid
-and MUST be ignored in its entirety.
+A value of this member that is not an array of strings that each conform to
+the `capability` production is invalid and MUST be ignored in its entirety.
 
 A client that has a server's `client_capabilities_supported` SHOULD include in
 a request-level signal to that server only values that appear in the list. A
