@@ -364,11 +364,9 @@ An authorization server processes the parameter in three steps:
      Request Object member of any other JSON type, including `null`. A
      recipient MUST treat an invalid value as contributing no values and
      MUST NOT reject the request solely because the value is invalid, except as
-     permitted by {{limits}}.
+     permitted by {{limits}}. The server can then use the extension's
+     absent-signal fallback.
    - Valid: the parameter contributes the values in the list ({{carriers}}).
-
-   An invalid value contributes no values, so the server can process the
-   request using the extension's absent-signal fallback.
 
 ### Request Objects and Pushed Requests {#param-assembly}
 
