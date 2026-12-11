@@ -82,6 +82,7 @@ with a value outside it, is not allowed there; it is still not used.
 | `client_capabilities=b` | `request_uri` and `client_capabilities=c` | b: a value sent alongside the `request_uri` is not used |
 | No `client_capabilities` | `request_uri` and `client_capabilities=c` | (empty): the pushed request has no value, and the OpenID Connect assembly rule does not apply to a pushed request |
 | `request` holding a Request Object with `"client_capabilities": "b"` | `request_uri` | b |
+| `client_capabilities=b`, where `b` is registered only for the authorization endpoint | `request_uri` | b: whether a pushed value is meaningful is assessed for the authorization request, not for the pushed authorization request endpoint |
 | `client_capabilities=b&client_capabilities=c` | `request_uri` | None: the pushed request is rejected with `invalid_request` |
 *Pushed authorization request test vectors*
 
