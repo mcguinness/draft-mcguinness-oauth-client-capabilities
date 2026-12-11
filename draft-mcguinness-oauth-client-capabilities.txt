@@ -4,8 +4,8 @@
 
 Web Authorization Protocol                                 K. McGuinness
 Internet-Draft                                               Independent
-Intended status: Standards Track                        10 December 2026
-Expires: 13 June 2027
+Intended status: Standards Track                        11 December 2026
+Expires: 14 June 2027
 
 
                      OAuth 2.0 Client Capabilities
@@ -38,7 +38,7 @@ Status of This Memo
    time.  It is inappropriate to use Internet-Drafts as reference
    material or to cite them other than as "work in progress."
 
-   This Internet-Draft will expire on 13 June 2027.
+   This Internet-Draft will expire on 14 June 2027.
 
 Copyright Notice
 
@@ -249,7 +249,8 @@ Table of Contents
 
    *  Order is not significant.
 
-   *  Duplicates MUST be ignored.
+   *  A recipient MUST treat repeated occurrences of a value in a list
+      as one occurrence.
 
    *  A recipient MUST NOT act on a value it does not recognize, which
       includes rejecting a request because of it.
@@ -389,8 +390,9 @@ Table of Contents
    values as Section 7 describes.
 
    The client sends its values in one occurrence of the parameter.  It
-   MUST NOT send an empty value.  A client with no capabilities to
-   signal omits the parameter.
+   MUST NOT send an empty value, either as a form parameter or as a
+   Request Object member.  A client with no capabilities to signal omits
+   the parameter.
 
    An extension MAY define the parameter at another endpoint that
    accepts OAuth request parameters.  It MUST NOT do so unless the
@@ -428,15 +430,16 @@ Table of Contents
        A copy anywhere else, such as in the query component of a POST
        request to the token endpoint, is neither used nor counted.
 
-   2.  Count occurrences in the selected source, including empty ones.
-       If client_capabilities occurs more than once among the selected
-       parameters, the authorization server MUST reject the request with
-       the invalid_request error code (Sections 4.1.2.1 and 5.2 of
-       [RFC6749], and Section 2.3 of [RFC9126] for the pushed
+   2.  Count occurrences.  In the selected source, disregard occurrences
+       of client_capabilities whose value is the empty string.  If more
+       than one occurrence remains, the authorization server MUST reject
+       the request with the invalid_request error code (Sections 4.1.2.1
+       and 5.2 of [RFC6749], and Section 2.3 of [RFC9126] for the pushed
        authorization request endpoint).  For example,
-       client_capabilities=&client_capabilities=b is a repetition.  This
-       rule prevents servers that take different copies from deriving
-       different sets.
+       client_capabilities=&client_capabilities=b yields b, while
+       client_capabilities=b&client_capabilities=%20 is a repetition,
+       because %20 decodes to a space.  This rule prevents servers that
+       take different copies from deriving different sets.
 
    3.  Interpret the value.  Outside a Request Object, apply the
        capability-list production (Section 3) after application/x-www-
@@ -459,34 +462,35 @@ Table of Contents
 
 5.1.3.  Request Objects and Pushed Requests
 
-    +=======================+========================================+
-    | How the request is    | Source of client_capabilities          |
-    | processed             |                                        |
-    +=======================+========================================+
-    | Request Object under  | Use only the Request Object.           |
-    | Section 6.3 of        |                                        |
-    | [RFC9101]             |                                        |
-    +-----------------------+----------------------------------------+
-    | OpenID Connect        | If the Request Object contains         |
-    | assembly              | client_capabilities, use that member.  |
-    | (Section 6.3.3 of     | An empty string contributes no values. |
-    | [OIDC])               | Use the outside request parameters     |
-    |                       | only when the member is absent.        |
-    +-----------------------+----------------------------------------+
-    | Pushed request        | At push time, use only the Request     |
-    | carrying a Request    | Object.                                |
-    | Object (Section 3 of  |                                        |
-    | [RFC9126])            |                                        |
-    +-----------------------+----------------------------------------+
-    | Authorization request | Use only the value selected at push    |
-    | using a request_uri   | time, if any, including under OpenID   |
-    | issued by the pushed  | Connect assembly.                      |
-    | authorization request |                                        |
-    | endpoint (Section 4   |                                        |
-    | of [RFC9126])         |                                        |
-    +-----------------------+----------------------------------------+
+      +=======================+=====================================+
+      | How the request is    | Source of client_capabilities       |
+      | processed             |                                     |
+      +=======================+=====================================+
+      | Request Object under  | Use only the Request Object.        |
+      | Section 6.3 of        |                                     |
+      | [RFC9101]             |                                     |
+      +-----------------------+-------------------------------------+
+      | OpenID Connect        | If the Request Object contains      |
+      | assembly              | client_capabilities, whatever its   |
+      | (Section 6.3.3 of     | JSON type, use that member.  An     |
+      | [OIDC])               | empty string contributes no values. |
+      |                       | Use the outside request parameters  |
+      |                       | only when the member is absent.     |
+      +-----------------------+-------------------------------------+
+      | Pushed request        | At push time, use only the Request  |
+      | carrying a Request    | Object.                             |
+      | Object (Section 3 of  |                                     |
+      | [RFC9126])            |                                     |
+      +-----------------------+-------------------------------------+
+      | Authorization request | Use only the value selected at push |
+      | using a request_uri   | time, if any, including under       |
+      | issued by the pushed  | OpenID Connect assembly.            |
+      | authorization request |                                     |
+      | endpoint (Section 4   |                                     |
+      | of [RFC9126])         |                                     |
+      +-----------------------+-------------------------------------+
 
-       Table 2: Source used with a Request Object or pushed request
+        Table 2: Source used with a Request Object or pushed request
 
    The server validates a pushed parameter under Section 5.1.2 and
    Section 5.4 when it receives the push.  The pushed request has no
@@ -496,11 +500,12 @@ Table of Contents
 
    A client that needs its signal protected puts the value inside the
    Request Object or pushed request (Section 9.2).  To protect an empty
-   set, it omits the parameter from a pushed request, or from a Request
-   Object processed under Section 6.3 of [RFC9101].  Under OpenID
-   Connect assembly, omission from the Request Object leaves the outside
-   parameters eligible.  A client using that assembly can protect an
-   empty set by omitting the parameter from a pushed request.
+   set, a client omits the parameter from a pushed authorization
+   request, which works whichever assembly rule the server applies,
+   provided the server enforces pushed requests (Section 9.2).  A client
+   that knows the server requires signed Request Objects for that client
+   and uses only the parameters in the object (Section 6.3 of [RFC9101])
+   can instead omit the parameter from the signed object.
 
 5.2.  HTTP Field
 
@@ -542,6 +547,13 @@ Table of Contents
    request carried, omitted, or changed the OAuth-Client-Capabilities
    field.  This includes a response to a request that omits the field.
 
+   Varying on OAuth-Client-Capabilities alone cannot distinguish
+   requests with the same field value but different out-of-band
+   knowledge.  When such knowledge affects which response a protected
+   resource selects, the resource accounts for that knowledge in its
+   caching policy or prevents reuse of the response across requests for
+   which the knowledge differs.
+
    A protected resource that advertises client_capabilities_supported
    (Section 7) MUST allow the OAuth-Client-Capabilities field in any
    Cross-Origin Resource Sharing (CORS) preflight that it would allow if
@@ -573,8 +585,12 @@ Table of Contents
    unregistered value, the agreement under which a deployment's parties
    recognize it (Section 8.3) identifies the carriers and endpoints in
    which it is meaningful.  Elsewhere, the server treats the value as
-   one it does not recognize (Section 3).  Out-of-band knowledge applies
-   where the extension that defines it states.
+   one it does not recognize (Section 3).  For a value pushed for a
+   request_uri, the server checks syntax and limits when it receives the
+   push (Section 5.1.3) and assesses whether the value is meaningful for
+   the authorization request that the request_uri represents, not for
+   the pushed authorization request endpoint.  Out-of-band knowledge
+   applies where the extension that defines it states.
 
 5.4.  Limits
 
@@ -607,6 +623,11 @@ Table of Contents
 
                   Table 3: Octets counted toward a limit
 
+   A recipient that combines separately received field lines counts two
+   octets for each join it introduces between them (Section 5.3 of
+   [RFC9110]).  Within a field line, it counts the octets as received,
+   not those of a reserialized List.
+
    Measuring decoded octets instead preserves the 4096-octet length
    floor because decoding does not increase the length.  The server
    still applies a finite limit to the encoded length.
@@ -629,7 +650,8 @@ Table of Contents
    A capability governing token endpoint behavior MUST be in the
    effective set for the token request that elicits the behavior; the
    authorization server MUST NOT infer it from an earlier request in the
-   grant.
+   grant.  A request that continues a behavior an earlier request
+   elicited, such as a poll, does not elicit the behavior anew.
 
    A server MUST NOT reject a request solely because its effective
    capability set lacks a value carried by an earlier request-level
@@ -639,7 +661,9 @@ Table of Contents
 
    The server can refuse such a request only if, given the same request
    and grant state, it would still refuse after disregarding the earlier
-   signal and any record of it.  A verification still pending that
+   signal and any record of it.  For this comparison, a verification
+   started because of the earlier signal remains pending if it is still
+   pending on the current request.  A verification still pending that
    prevents completing the request without the behavior can justify
    refusal; a stored record that the client sent the value earlier
    cannot.
@@ -716,7 +740,8 @@ Table of Contents
    satisfies all three invariants in Section 4 and is justified on
    either of two grounds:
 
-   Safety:  A server cannot safely exercise the behavior without it.
+   Response compatibility:  Exercising the behavior can produce a
+      response that a client lacking the capability cannot process.
 
    Path selection:  A server choosing among several paths would
       otherwise select one the client cannot complete (Section 6).  The
@@ -979,6 +1004,9 @@ Table of Contents
    *  confirm that the value satisfies CAP-1 through CAP-3 in Section 4
       and is justified on one of the grounds in Section 8.1;
 
+   *  consider whether one of the three questions in Section 8.1 shows
+      that another mechanism fits the behavior better;
+
    *  confirm that the specification defines the optional behavior
       enabled and meets the requirements this document places on
       extensions, including those in Section 5.1, Section 6, and
@@ -1029,7 +1057,7 @@ Table of Contents
    Metadata Description:  JSON array of capability values the
       authorization server recognizes and may act upon
 
-   Change Controller:  IETF
+   Change Controller:  IESG
 
    Specification Document(s):  This specification, Section 7
 
@@ -1231,6 +1259,7 @@ A.1.  Deferred Token Response
    Host: as.example.com
    Content-Type: application/x-www-form-urlencoded
    DPoP: eyJ0eXAiOiJkcG9wK2p3dCIsImFsZyI6IkVTMjU2IiwiandrIjp7...
+   Content-Length: 205
 
    grant_type=authorization_code&code=SplxlOB...
    &client_id=https%3A%2F%2Fapp.example%2Fclient
