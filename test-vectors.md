@@ -31,6 +31,7 @@ Values are shown after form decoding.
 | One value of 512 characters | That value, not recognized | The longest value the `capability` production allows |
 | One value of 513 characters | (empty) | Invalid: longer than the `capability` production allows |
 | 64 members, within 4096 octets | all 64 | Within the size every server admits |
+| 65 members, within 4096 octets | (empty), or the request is rejected, at a server whose limit is 64 members; all 65 at a server with a higher limit | "Limits" |
 | A list over the server's limit | (empty), or the request is rejected | "Limits" |
 *Request parameter test vectors*
 
@@ -109,6 +110,7 @@ Without out-of-band knowledge:
 | (absent) | (empty) | |
 | (empty field value) | (empty) | An empty List contributes no field values |
 | `b, c` | b, c | |
+| `b,` and `c` separated by a tab | b, c | Whitespace after a comma, including a tab, is allowed in the field; in the request parameter, `b` and `c` two spaces apart is invalid |
 | `b, b` | b | A repeated value counts once |
 | `b` on one field line and `c` on another | b, c | Field lines are combined |
 | A valid field value of 4096 octets with at most 64 members | All its members | Within the size every server admits |
