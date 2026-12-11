@@ -43,7 +43,11 @@ The form-encoded request, shown before decoding:
 | `client_capabilities=b++c` | (empty) | Invalid after decoding: repeated spaces |
 | `client_capabilities=` | (empty) | An empty value is treated as omitted |
 | `client_capabilities=b&client_capabilities=c` | Request rejected with `invalid_request` | A repeated parameter is malformed |
-| `client_capabilities=&client_capabilities=b` | Request rejected with `invalid_request` | Occurrences are counted before an empty value is discarded |
+| `client_capabilities=b&client_capabilities=b` | Request rejected with `invalid_request` | A repeated parameter is malformed even when the values match |
+| `client_capabilities=&client_capabilities=b` | b | An empty occurrence is disregarded before occurrences are counted |
+| `client_capabilities=b&client_capabilities=` | b | The same, in the other order |
+| `client_capabilities=&client_capabilities=` | (empty) | Both occurrences are empty, so the parameter is treated as omitted |
+| `client_capabilities=b&client_capabilities=%20` | Request rejected with `invalid_request` | `%20` decodes to a space, which is not empty, so two occurrences remain |
 | `POST /token?client_capabilities=b` with `client_capabilities=c` in the form body | c | Token request parameters are in the form body; the copy in the query component is neither used nor counted |
 *Form-encoded request test vectors*
 
