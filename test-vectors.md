@@ -110,6 +110,9 @@ Without out-of-band knowledge:
 | `b, c` | b, c | |
 | `b, b` | b | Duplicates are ignored |
 | `b` on one field line and `c` on another | b, c | Field lines are combined |
+| A valid field value of 4096 octets with at most 64 members | All its members | Within the size every server admits |
+| Two field lines whose values total 4094 octets, combined by the recipient | All members | Each join the recipient introduces counts as two octets, so the combined value is 4096 octets |
+| Two field lines whose values total 4095 octets, combined by the recipient | (empty), or the request is rejected, at a server whose limit is 4096 octets; all members at a server with a higher limit | The combined value is 4097 octets ("Limits") |
 | `B` | B, not recognized | Values are case-sensitive |
 | `b;x=1` | b | Parameters are ignored |
 | `b,` | (empty) | Invalid: trailing comma |

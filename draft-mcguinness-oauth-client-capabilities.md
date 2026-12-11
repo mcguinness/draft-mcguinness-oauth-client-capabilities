@@ -484,6 +484,10 @@ surrounding message:
 | HTTP field | The combined field value, including separators and parameters |
 {: title="Octets counted toward a limit"}
 
+A recipient that combines separately received field lines counts two octets for
+each join it introduces between them ({{Section 5.3 of RFC9110}}). Within a
+field line, it counts the octets as received, not those of a reserialized List.
+
 Measuring decoded octets instead preserves the 4096-octet length floor because
 decoding does not increase the length. The server still applies a finite limit
 to the encoded length.
