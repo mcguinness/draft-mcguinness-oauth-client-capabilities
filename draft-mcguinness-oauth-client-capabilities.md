@@ -595,8 +595,9 @@ define a dedicated request parameter or HTTP field.
 A value meets the admission criterion for the registry if it satisfies all
 three invariants in {{invariants}} and is justified on either of two grounds:
 
-Safety:
-: A server cannot safely exercise the behavior without it.
+Response compatibility:
+: Exercising the behavior can produce a response that a client lacking the
+  capability cannot process.
 
 Path selection:
 : A server choosing among several paths would otherwise select one the client
