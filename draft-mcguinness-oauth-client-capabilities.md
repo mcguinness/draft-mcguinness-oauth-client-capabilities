@@ -315,8 +315,8 @@ client that has the server's `client_capabilities_supported` list chooses its
 values as {{discovery}} describes.
 
 The client sends its values in one occurrence of the parameter. It MUST NOT
-send an empty value. A client with no capabilities to signal omits the
-parameter.
+send an empty value, either as a form parameter or as a Request Object member.
+A client with no capabilities to signal omits the parameter.
 
 An extension MAY define the parameter at another endpoint that accepts OAuth
 request parameters. It MUST NOT do so unless the endpoint specification
@@ -388,12 +388,13 @@ authorization request represented by the resulting `request_uri`, and of
 nothing else.
 
 A client that needs its signal protected puts the value inside the Request
-Object or pushed request ({{downgrade}}). To protect an empty set, it omits the
-parameter from a pushed request, or from a Request Object processed under
-{{Section 6.3 of RFC9101}}. Under OpenID Connect assembly, omission from the
-Request Object leaves the outside parameters eligible. A client using that
-assembly can protect an empty set by omitting the parameter from a pushed
-request.
+Object or pushed request ({{downgrade}}). To protect an empty set, a client
+omits the parameter from a pushed authorization request, which works whichever
+assembly rule the server applies, provided the server enforces pushed requests
+({{downgrade}}). A client that knows the server requires signed Request Objects
+for that client and uses only the parameters in the object
+({{Section 6.3 of RFC9101}}) can instead omit the parameter from the signed
+object.
 
 ## HTTP Field {#field}
 
