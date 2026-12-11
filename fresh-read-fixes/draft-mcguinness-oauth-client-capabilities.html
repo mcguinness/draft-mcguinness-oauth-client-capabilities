@@ -1792,9 +1792,10 @@ nothing else.<a href="#section-5.1.3-2" class="pilcrow">¶</a></p>
 Object or pushed request (<a href="#downgrade" class="auto internal xref">Section 9.2</a>). To protect an empty set, a client
 omits the parameter from a pushed authorization request, which works whichever
 assembly rule the server applies, provided the server enforces pushed requests
-(<a href="#downgrade" class="auto internal xref">Section 9.2</a>). A client that knows the server enforces processing under
-<span><a href="https://rfc-editor.org/rfc/rfc9101#section-6.3" class="relref">Section 6.3</a> of [<a href="#RFC9101" class="cite xref">RFC9101</a>]</span> can instead omit the parameter from a signed Request
-Object.<a href="#section-5.1.3-3" class="pilcrow">¶</a></p>
+(<a href="#downgrade" class="auto internal xref">Section 9.2</a>). A client that knows the server requires signed Request Objects
+for that client and uses only the parameters in the object
+(<span><a href="https://rfc-editor.org/rfc/rfc9101#section-6.3" class="relref">Section 6.3</a> of [<a href="#RFC9101" class="cite xref">RFC9101</a>]</span>) can instead omit the parameter from the signed
+object.<a href="#section-5.1.3-3" class="pilcrow">¶</a></p>
 </section>
 </div>
 </section>
@@ -1846,10 +1847,11 @@ endpoint, where the client uses the request parameter instead (<a href="#param" 
 header fields, or content could have differed had the request carried, omitted,
 or changed the <code>OAuth-Client-Capabilities</code> field. This includes a response to a
 request that omits the field.<a href="#section-5.2.3-1" class="pilcrow">¶</a></p>
-<p id="section-5.2.3-2"><code>Vary</code> cannot reflect out-of-band knowledge. When such knowledge affects which
-response a protected resource selects, the resource accounts for that knowledge
-in its caching policy or prevents reuse of the response across requests for
-which the knowledge differs.<a href="#section-5.2.3-2" class="pilcrow">¶</a></p>
+<p id="section-5.2.3-2">Varying on <code>OAuth-Client-Capabilities</code> alone cannot distinguish requests with
+the same field value but different out-of-band knowledge. When such knowledge
+affects which response a protected resource selects, the resource accounts for
+that knowledge in its caching policy or prevents reuse of the response across
+requests for which the knowledge differs.<a href="#section-5.2.3-2" class="pilcrow">¶</a></p>
 <p id="section-5.2.3-3">A protected resource that advertises <code>client_capabilities_supported</code>
 (<a href="#discovery" class="auto internal xref">Section 7</a>) <span class="bcp14">MUST</span> allow the <code>OAuth-Client-Capabilities</code> field in any
 Cross-Origin Resource Sharing (CORS) preflight that it would allow if the
