@@ -518,7 +518,9 @@ durable client metadata or to out-of-band knowledge.
 
 A capability governing token endpoint behavior MUST be in the effective set
 for the token request that elicits the behavior; the authorization server
-MUST NOT infer it from an earlier request in the grant.
+MUST NOT infer it from an earlier request in the grant. A request that
+continues a behavior an earlier request elicited, such as a poll, does not
+elicit the behavior anew.
 
 A server MUST NOT reject a request solely because its effective capability set
 lacks a value carried by an earlier request-level signal in the same grant.
