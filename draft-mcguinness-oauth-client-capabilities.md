@@ -466,8 +466,12 @@ the value makes it meaningful in that carrier and at that endpoint, as its
 registration records ({{iana-registry}}). For an unregistered value, the
 agreement under which a deployment's parties recognize it ({{naming}})
 identifies the carriers and endpoints in which it is meaningful. Elsewhere, the
-server treats the value as one it does not recognize ({{values}}). Out-of-band
-knowledge applies where the extension that defines it states.
+server treats the value as one it does not recognize ({{values}}). For a value
+pushed for a `request_uri`, the server checks syntax and limits when it
+receives the push ({{param-assembly}}) and assesses whether the value is
+meaningful for the authorization request that the `request_uri` represents,
+not for the pushed authorization request endpoint. Out-of-band knowledge
+applies where the extension that defines it states.
 
 ## Limits {#limits}
 
