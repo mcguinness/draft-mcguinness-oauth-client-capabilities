@@ -20,7 +20,7 @@ Values are shown after form decoding.
 | (omitted) | (empty) | No other source contributes values at a parameter endpoint |
 | (empty value) | (empty) | An empty value is treated as omitted |
 | `b c` | b, c | |
-| `c b b` | b, c | Order and duplicates are ignored |
+| `c b b` | b, c | Order is not significant, and a repeated value counts once |
 | `B` | B, not recognized | Values are case-sensitive |
 | `t` on a token request, where `t` is registered only for the authorization endpoint | t, not acted on | Its registration does not make `t` meaningful at the token endpoint |
 | `b,c` | (empty) | Invalid: a comma is not allowed |
@@ -109,7 +109,7 @@ Without out-of-band knowledge:
 | (absent) | (empty) | |
 | (empty field value) | (empty) | An empty List contributes no field values |
 | `b, c` | b, c | |
-| `b, b` | b | Duplicates are ignored |
+| `b, b` | b | A repeated value counts once |
 | `b` on one field line and `c` on another | b, c | Field lines are combined |
 | A valid field value of 4096 octets with at most 64 members | All its members | Within the size every server admits |
 | Two field lines whose values total 4094 octets, combined by the recipient | All members | Each join the recipient introduces counts as two octets, so the combined value is 4096 octets |

@@ -211,7 +211,8 @@ value appears, in every carrier in {{carriers}} and in {{discovery}}:
 
 - A value MUST conform to the `capability` production.
 - Order is not significant.
-- Duplicates MUST be ignored.
+- A recipient MUST treat repeated occurrences of a value in a list as one
+  occurrence.
 - A recipient MUST NOT act on a value it does not recognize, which includes
   rejecting a request because of it.
 
