@@ -860,6 +860,8 @@ Designated experts evaluating a registration request should:
 
 - confirm that the value satisfies CAP-1 through CAP-3 in {{invariants}} and is
   justified on one of the grounds in {{eligibility}};
+- consider whether one of the three questions in {{eligibility}} shows that
+  another mechanism fits the behavior better;
 - confirm that the specification defines the optional behavior enabled and
   meets the requirements this document places on extensions, including those
   in {{param}}, {{server-behavior}}, and {{extension-contents}};
