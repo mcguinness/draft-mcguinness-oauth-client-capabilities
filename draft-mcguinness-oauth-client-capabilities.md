@@ -513,9 +513,11 @@ still refuse it when no path that meets the grant's requirements can complete
 
 The server can refuse such a request only if, given the same request and grant
 state, it would still refuse after disregarding the earlier signal and any
-record of it. A verification still pending that prevents completing the
-request without the behavior can justify refusal; a stored record that the
-client sent the value earlier cannot.
+record of it. For this comparison, a verification started because of the
+earlier signal remains pending if it is still pending on the current request.
+A verification still pending that prevents completing the request without the
+behavior can justify refusal; a stored record that the client sent the value
+earlier cannot.
 
 The prohibition on rejection does not limit an extension's rule for a
 parameter of its own, such as Section 5.2 of {{DTR}}. Nor does the
