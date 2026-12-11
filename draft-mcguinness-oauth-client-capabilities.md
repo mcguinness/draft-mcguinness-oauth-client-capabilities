@@ -989,6 +989,7 @@ POST /token HTTP/1.1
 Host: as.example.com
 Content-Type: application/x-www-form-urlencoded
 DPoP: eyJ0eXAiOiJkcG9wK2p3dCIsImFsZyI6IkVTMjU2IiwiandrIjp7...
+Content-Length: 205
 
 grant_type=authorization_code&code=SplxlOB...
 &client_id=https%3A%2F%2Fapp.example%2Fclient
