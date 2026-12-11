@@ -376,7 +376,7 @@ An authorization server processes the parameter in three steps:
 | How the request is processed | Source of `client_capabilities` |
 |---|---|
 | Request Object under {{Section 6.3 of RFC9101}} | Use only the Request Object. |
-| OpenID Connect assembly (Section 6.3.3 of {{OIDC}}) | If the Request Object contains `client_capabilities`, use that member. An empty string contributes no values. Use the outside request parameters only when the member is absent. |
+| OpenID Connect assembly (Section 6.3.3 of {{OIDC}}) | If the Request Object contains `client_capabilities`, whatever its JSON type, use that member. An empty string contributes no values. Use the outside request parameters only when the member is absent. |
 | Pushed request carrying a Request Object ({{Section 3 of RFC9126}}) | At push time, use only the Request Object. |
 | Authorization request using a `request_uri` issued by the pushed authorization request endpoint ({{Section 4 of RFC9126}}) | Use only the value selected at push time, if any, including under OpenID Connect assembly. |
 {: title="Source used with a Request Object or pushed request"}
