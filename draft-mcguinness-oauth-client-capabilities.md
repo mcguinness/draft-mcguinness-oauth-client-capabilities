@@ -433,6 +433,12 @@ header fields, or content could have differed had the request carried, omitted,
 or changed the `OAuth-Client-Capabilities` field. This includes a response to a
 request that omits the field.
 
+Varying on `OAuth-Client-Capabilities` alone cannot distinguish requests with
+the same field value but different out-of-band knowledge. When such knowledge
+affects which response a protected resource selects, the resource accounts for
+that knowledge in its caching policy or prevents reuse of the response across
+requests for which the knowledge differs.
+
 A protected resource that advertises `client_capabilities_supported`
 ({{discovery}}) MUST allow the `OAuth-Client-Capabilities` field in any
 Cross-Origin Resource Sharing (CORS) preflight that it would allow if the
