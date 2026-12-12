@@ -97,9 +97,9 @@ to the HTTP field registry and Structured Fields once the legacy field
 definition is retired. Update the DTR parameter cross-reference only if
 DTR also migrates.
 
-| Capability value | Description | Specification | Change controller | Status |
-|---|---|---|---|---|
-| `txn-challenge` | Client can handle transaction challenges and binding-key establishment | Transaction Authorization Challenge Section 4.1 | Authors of the specification | current |
+| Capability value | Description | Endpoints | Specification | Change controller | Status |
+|---|---|---|---|---|---|
+| `txn-challenge` | Client can handle transaction challenges and binding-key establishment | Protected resource requests (HTTP field), including a retry after key establishment | Transaction Authorization Challenge Section 4.1 | Authors of the specification | current |
 
 ## Transition and author review
 

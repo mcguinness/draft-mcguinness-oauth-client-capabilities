@@ -115,10 +115,10 @@ and recheck consent at resolution as specified in Section 11.7.
 
 ### Proposed OAuth Client Capabilities registrations
 
-| Capability value | Description | Specification | Change controller | Status |
-|---|---|---|---|---|
-| `accept-deferred-response` | Client accepts deferred token responses | DTR Section 5 | IETF | current |
-| `deferred-interactive` | Client can present an external interaction during deferral | DTR Section 5 | IETF | current |
+| Capability value | Description | Endpoints | Specification | Change controller | Status |
+|---|---|---|---|---|---|
+| `accept-deferred-response` | Client accepts deferred token responses | Initial token request of an originating grant. Also a hint on the preceding authorization request, including in a Request Object or pushed request, or on the device authorization request; the token request must then repeat it. Not on polls. | DTR Section 5 | IETF | current |
+| `deferred-interactive` | Client can present an external interaction during deferral | Initial token request of an originating grant, together with `accept-deferred-response`. Not on polls. | DTR Section 5 | IETF | current |
 
 ## Author review
 

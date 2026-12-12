@@ -606,6 +606,10 @@ Status:
   change controller can later ask IANA to set it to `obsolete` to record that a
   superseding value exists. An obsolete value remains registered.
 
+Endpoints:
+: A summary of the requests, endpoints, or carriers where the value applies,
+  including any later request that must carry it.
+
 Change Controller:
 : For values defined in IETF stream documents, the IETF. Otherwise, the party
   responsible for the registration.
@@ -621,6 +625,7 @@ Designated experts should verify eligibility
 ({{eligibility}}), conformance to CAP-1 through CAP-3, and unambiguous
 processing in the referenced specification ({{extension-contents}}),
 particularly applicability and safe behavior when the value is absent.
+They should check that the Endpoints entry agrees with that specification.
 They should reject redundant definitions and names differing from an existing
 value only in case. They may consult the OAuth working group or its successor.
 Working group consensus is not required.
