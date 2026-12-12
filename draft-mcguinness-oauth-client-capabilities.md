@@ -238,7 +238,8 @@ means of establishing support.
 ## CAP-1: Security Requirements Are Independent of Capability Signals {#cap-1}
 
 A server MUST determine the required assurance independently of the effective
-set. A capability MUST only enable optional server behavior. Removing a capability
+set and of any independent evidence of support ({{precedence}}). A capability
+MUST only enable optional server behavior. Removing a capability
 value from the effective capability set MUST NOT cause a server to apply weaker
 client authentication, weaker sender constraining, weaker user authentication,
 or a more permissive policy than it would have applied had the value never been
