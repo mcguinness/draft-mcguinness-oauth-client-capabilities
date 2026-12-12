@@ -398,6 +398,28 @@ the field.
 ## Limits {#limits}
 
 Servers MUST bound the input size and resources consumed parsing a signal.
+Those limits MUST admit any otherwise-valid signal of at most 4096 octets and
+at most 64 members, counting members before duplicates or unrecognized values
+are removed; a recipient MAY accept larger signals.
+
+A client SHOULD NOT send a signal that exceeds 4096 octets or contains more
+than 64 members, measured as specified in this section.
+
+The octets counted are those of the carrier's value, excluding its name and
+the surrounding message:
+
+| Carrier | Octets counted |
+|---|---|
+| Request parameter | The form-encoded value, before percent-decoding |
+| Request parameter in a Request Object | The JSON string as serialized in the decoded JWT Claims Set, including its quotes and escapes |
+| HTTP field | The combined field value, including separators and parameters |
+{: title="Octets counted toward a limit"}
+
+A recipient that combines separately received field lines counts two octets
+for each join it introduces between them ({{Section 5.3 of RFC9110}}). Within
+a field line, it counts the octets as received, not those of a reserialized
+List.
+
 On exceeding a limit, a server MUST treat the entire signal as absent or
 reject the request using an error appropriate to the endpoint. It MUST NOT
 process a partial list.

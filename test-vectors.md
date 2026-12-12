@@ -27,6 +27,8 @@ Values are shown after form decoding.
 | `*b` | (empty) | Invalid: does not start with a letter |
 | A recognized value of 512 letters | That value | The longest value the `capability` production allows |
 | One value of 513 characters | (empty) | Invalid: longer than the `capability` production allows |
+| 64 recognized members, within 4096 octets | All 64 | Within the size every server admits ("Limits") |
+| 65 recognized members, within 4096 octets | (empty), or the request is rejected, at a server whose limit is 64 members; all 65 at a server with a higher limit | "Limits" |
 | A list over the server's limit | (empty), or the request is rejected | "Limits" |
 *Request parameter test vectors*
 
@@ -56,6 +58,8 @@ With a Request Object:
 | `"client_capabilities": null` | (absent) | (empty): invalid, not a string |
 | `"client_capabilities": ""` | (absent) | (empty): an empty string is treated as omitted |
 | `"client_capabilities": "\u0062 \u0063"` | (absent) | b, c: escapes are decoded before the value is parsed |
+| 500 `a` characters, a space, and 500 `b` characters, unescaped: 1,003 octets | (absent) | (empty): within the size every server admits, but neither value is recognized |
+| The same two values with each letter written as a `\u` escape: 6,003 octets | (absent) | (empty), or the request is rejected, at a server whose limit on the serialized value is 4096 octets ("Limits") |
 | (absent) | `client_capabilities=b` | (empty): the outside value is not used; b at a server that assembles an OpenID Connect request from both sources (OpenID Connect Core 1.0, Section 6.3.3) |
 | `"client_capabilities": ""` | `client_capabilities=b` | (empty): the empty string is treated as omitted and the outside value is not used; also (empty) at a server that assembles an OpenID Connect request from both sources, which selects the Request Object's member before treating its empty value as omitted |
 | `"client_capabilities": null` | `client_capabilities=b` | (empty): the member is invalid and the outside value is not used; also (empty) at a server that assembles an OpenID Connect request from both sources, because the member is present whatever its JSON type |
@@ -110,6 +114,9 @@ the client omits the parameter. Assume otherwise valid requests.
 | `b, B, x, t` where `t` applies only to the parameter | b | Unknown and inapplicable members are ignored |
 | `b, *x` | (empty) | Invalid member invalidates the field |
 | A list beginning with `b` over the server limit | (empty), or request rejected | Never retain the prefix |
+| A valid field value of 4096 octets with at most 64 members, all recognized | All its members | Within the size every server admits |
+| Two field lines whose values total 4094 octets, combined by the recipient | All members | Each join the recipient introduces counts as two octets, so the combined value is 4096 octets |
+| Two field lines whose values total 4095 octets, combined by the recipient | (empty), or the request is rejected, at a server whose limit is 4096 octets; all members at a server with a higher limit | The combined value is 4097 octets ("Limits") |
 | `b,` and `c` separated by a tab | b, c | Whitespace after a comma, including a tab, is allowed in the field; in the request parameter, `b` and `c` two spaces apart is invalid |
 | `b, b` | b | A repeated value counts once |
 | `b` on one field line and `c` on another | b, c | Field lines are combined |
