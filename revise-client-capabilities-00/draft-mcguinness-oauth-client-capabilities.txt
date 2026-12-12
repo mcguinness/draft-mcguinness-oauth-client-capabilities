@@ -235,16 +235,18 @@ Table of Contents
    An extension MAY define an independent means of establishing client
    support, such as a deployment agreement.  The extension defines when
    that evidence applies and how it affects processing.  It does not
-   change the effective set.
+   change the effective set.  An extension MUST NOT treat a signal from
+   an earlier request, or a record of one, as independent evidence of
+   support.
 
 4.2.  Server Behavior
 
    Capabilities can influence how security requirements are satisfied,
    but never which requirements apply.  A server MAY use the effective
    set to select among paths that meet those requirements.  It MAY
-   decline to exercise a behavior even when both parties signal support.
-   If no available path meets the requirements, the server MUST refuse
-   the request.
+   decline to exercise a behavior even when the client signals it and
+   the server advertises it.  If no available path meets the
+   requirements, the server MUST refuse the request.
 
    For each applicable capability absent from the set, the server MUST
    apply the extension's absent-signal rules (Section 7.2).  These can
@@ -277,7 +279,8 @@ Table of Contents
 4.4.  CAP-1: Security Requirements Are Independent of Capability Signals
 
    A server MUST determine the required assurance independently of the
-   effective set.  A capability MUST only enable optional server
+   effective set and of any independent evidence of support
+   (Section 4.1).  A capability MUST only enable optional server
    behavior.  Removing a capability value from the effective capability
    set MUST NOT cause a server to apply weaker client authentication,
    weaker sender constraining, weaker user authentication, or a more
@@ -485,16 +488,49 @@ Table of Contents
 5.3.  Limits
 
    Servers MUST bound the input size and resources consumed parsing a
-   signal.  On exceeding a limit, a server MUST treat the entire signal
-   as absent or reject the request using an error appropriate to the
-   endpoint.  It MUST NOT process a partial list.
+   signal.  Those limits MUST admit any otherwise-valid signal of at
+   most 4096 octets and at most 64 members, counting members before
+   duplicates or unrecognized values are removed; a recipient MAY accept
+   larger signals.
+
+   A client SHOULD NOT send a signal that exceeds 4096 octets or
+   contains more than 64 members, measured as specified in this section.
+
+   The octets counted are those of the carrier's value, excluding its
+   name and the surrounding message:
+
+        +=====================+==================================+
+        | Carrier             | Octets counted                   |
+        +=====================+==================================+
+        | Request parameter   | The form-encoded value, before   |
+        |                     | percent-decoding                 |
+        +---------------------+----------------------------------+
+        | Request parameter   | The JSON string as serialized in |
+        | in a Request Object | the decoded JWT Claims Set,      |
+        |                     | including its quotes and escapes |
+        +---------------------+----------------------------------+
+        | HTTP field          | The combined field value,        |
+        |                     | including separators and         |
+        |                     | parameters                       |
+        +---------------------+----------------------------------+
+
+                  Table 3: Octets counted toward a limit
+
+   A recipient that combines separately received field lines counts two
+   octets for each join it introduces between them (Section 5.3 of
+   [RFC9110]).  Within a field line, it counts the octets as received,
+   not those of a reserialized List.
+
+   On exceeding a limit, a server MUST treat the entire signal as absent
+   or reject the request using an error appropriate to the endpoint.  It
+   MUST NOT process a partial list.
 
 6.  Capability Discovery
 
    The OPTIONAL client_capabilities_supported member of authorization
    server metadata [RFC8414] and protected resource metadata [RFC9728]
    is a JSON array of strings.  Each string names a capability the
-   server recognizes and supports where its definition applies.  A
+   server recognizes and may act upon where its definition applies.  A
    client MUST ignore the whole member if it is not an array or any
    element fails the string type or capability syntax check.
 
@@ -562,8 +598,8 @@ Table of Contents
        peers discover and process each signal, including conflicting
        indications.
 
-   6.  Any state or commitment created, which subsequent requests
-       require a signal, and the outcome when it is omitted.
+   6.  Any state or commitment a signal creates, which values later
+       requests must carry, and the outcome when they are omitted.
 
    7.  The effects of incorrect, injected, or removed assertions,
        including resource costs, and the protections the extension
@@ -690,6 +726,9 @@ Table of Contents
       obsolete to record that a superseding value exists.  An obsolete
       value remains registered.
 
+   Endpoints:  A summary of the requests, endpoints, or carriers where
+      the value applies, including any later request that must carry it.
+
    Change Controller:  For values defined in IETF stream documents, the
       IETF.  Otherwise, the party responsible for the registration.
 
@@ -703,10 +742,11 @@ Table of Contents
    Designated experts should verify eligibility (Section 7.1),
    conformance to CAP-1 through CAP-3, and unambiguous processing in the
    referenced specification (Section 7.2), particularly applicability
-   and safe behavior when the value is absent.  They should reject
-   redundant definitions and names differing from an existing value only
-   in case.  They may consult the OAuth working group or its successor.
-   Working group consensus is not required.
+   and safe behavior when the value is absent.  They should check that
+   the Endpoints entry agrees with that specification.  They should
+   reject redundant definitions and names differing from an existing
+   value only in case.  They may consult the OAuth working group or its
+   successor.  Working group consensus is not required.
 
 10.2.  OAuth Parameters Registry
 
@@ -993,7 +1033,7 @@ B.1.  Deferred Token Response
    |                      |                          | other actor.   |
    +----------------------+--------------------------+----------------+
 
-         Table 3: DTR indications on an originating token request
+         Table 4: DTR indications on an originating token request
 
    Under Section 5.3 of [DTR], only the first value permits deferral.
    Although Section 5.1 also describes deferred_interactive as
@@ -1092,17 +1132,35 @@ Appendix C.  Design Alternatives and Open Issues
    *  *HTTP carrier.* Should a registered Prefer preference [RFC7240]
       carry the values instead?  A dedicated Structured Field permits
       standard List parsing and limits Vary to capabilities.  Varying on
-      Prefer includes unrelated preferences in the cache key.
+      Prefer includes unrelated preferences in the cache key.  See #35
+      (https://github.com/mcguinness/draft-mcguinness-oauth-client-
+      capabilities/issues/35).
+
+   *  *Field name.* If the HTTP carrier stays a field, should it be
+      named Accept-OAuth-Capabilities?  See #34
+      (https://github.com/mcguinness/draft-mcguinness-oauth-client-
+      capabilities/issues/34).
 
    *  *Authorization and PAR.* Does advance signaling justify supporting
       the parameter on authorization requests, including pushed
-      requests?
+      requests?  See #37 (https://github.com/mcguinness/draft-
+      mcguinness-oauth-client-capabilities/issues/37).
 
    *  *Multistep interactions.* Is request-local signaling with
       extension-defined commitments sufficient (Section 4.3)?
 
    *  *Discovery.* Do optional advisory lists provide enough information
       for deployment (Section 6)?
+
+   *  *Reporting.* Should a server report which capabilities it acted
+      on, as Preference-Applied [RFC7240] does?  See #33
+      (https://github.com/mcguinness/draft-mcguinness-oauth-client-
+      capabilities/issues/33).
+
+   *  *Client metadata.* Should a registered client be able to declare a
+      default capability set in its client metadata?  See #36
+      (https://github.com/mcguinness/draft-mcguinness-oauth-client-
+      capabilities/issues/36).
 
    *  *Vocabulary.* Should authorization servers and protected resources
       share a registry with applicability defined by each extension?
