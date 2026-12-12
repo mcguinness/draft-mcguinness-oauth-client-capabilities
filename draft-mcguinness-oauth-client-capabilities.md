@@ -872,13 +872,24 @@ These are proposed starting points for working group discussion.
 - **HTTP carrier.** Should a registered `Prefer` preference {{RFC7240}}
   carry the values instead? A dedicated Structured Field permits standard
   List parsing and limits `Vary` to capabilities. Varying on `Prefer`
-  includes unrelated preferences in the cache key.
+  includes unrelated preferences in the cache key. See
+  [#35](https://github.com/mcguinness/draft-mcguinness-oauth-client-capabilities/issues/35).
+- **Field name.** If the HTTP carrier stays a field, should it be named
+  `Accept-OAuth-Capabilities`? See
+  [#34](https://github.com/mcguinness/draft-mcguinness-oauth-client-capabilities/issues/34).
 - **Authorization and PAR.** Does advance signaling justify supporting
-  the parameter on authorization requests, including pushed requests?
+  the parameter on authorization requests, including pushed requests? See
+  [#37](https://github.com/mcguinness/draft-mcguinness-oauth-client-capabilities/issues/37).
 - **Multistep interactions.** Is request-local signaling with
   extension-defined commitments sufficient ({{signal-scope}})?
 - **Discovery.** Do optional advisory lists provide enough information
   for deployment ({{discovery}})?
+- **Reporting.** Should a server report which capabilities it acted on, as
+  `Preference-Applied` {{RFC7240}} does? See
+  [#33](https://github.com/mcguinness/draft-mcguinness-oauth-client-capabilities/issues/33).
+- **Client metadata.** Should a registered client be able to declare a
+  default capability set in its client metadata? See
+  [#36](https://github.com/mcguinness/draft-mcguinness-oauth-client-capabilities/issues/36).
 - **Vocabulary.** Should authorization servers and protected resources
   share a registry with applicability defined by each extension?
 
