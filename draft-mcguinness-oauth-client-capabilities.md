@@ -429,7 +429,7 @@ process a partial list.
 The OPTIONAL `client_capabilities_supported` member of authorization server
 metadata {{RFC8414}} and protected resource metadata {{RFC9728}} is a JSON
 array of strings. Each string names a capability the server recognizes and
-supports where its definition applies. A client MUST ignore the whole member
+may act upon where its definition applies. A client MUST ignore the whole member
 if it is not an array or any element fails the string type or `capability`
 syntax check.
 
