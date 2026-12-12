@@ -102,29 +102,25 @@ that to removal before it.
 
 ## Tier 1: registry candidates
 
-Capability-shaped, no signal today, and a framing exists that satisfies both
-CAP-1 and CAP-2.
+These behaviors could use a common signal. The first two already have
+dedicated signals. See the [adoption proposals](ADOPTION.md) for details.
 
 | Behavior the server may exercise | Fallback when the signal is absent | Verdict |
 |---|---|---|
-| Return a deferred response in place of a token or error ([DTR]) | The pre-DTR synchronous response: a token if the grant completes, otherwise an ordinary error | Clean |
-| Return a transaction authorization challenge ([TXN-CHALLENGE]) | Deny the operation. | Clean in principle; see below |
+| Return a deferred response in place of a token or error ([DTR]) | A synchronous response or grant error. After a DTR hint, missing opt-in gives `invalid_request`. | Clean |
+| Return a transaction authorization challenge ([TXN-CHALLENGE]) | With no independent support, obtain required approval another way or refuse. | Clean in principle |
 | Return `redirect_to_web` at the authorization challenge endpoint ([FIRST-PARTY-APPS]) | Refuse the authorization; see the sweep below | Clean only under the deny framing, which the draft does not state |
 
-Two observations.
+DTR illustrates a distinction between a missing capability and a broken
+commitment. A client can omit the optional hint and still opt in later.
+If it sends the hint, DTR requires it to repeat the opt-in on the initial
+token request. DTR owns that consistency check.
 
-DTR is the cleanest case in OAuth. The fallback is not merely conservative, it
-is literally the status quo the draft sets out to improve on: a synchronous
-token or error response instead of a deferral. Nothing is weakened by removal.
-
-The transaction authorization challenge draft **does not currently state its
-fallback.** It says a protected resource "MUST NOT return a transaction
-authorization challenge unless" the capability is signaled, but not what the
-resource does instead. Denying the operation is the obviously safe reading and
-almost certainly the intent, but the draft leaves it unwritten. Under the
-draft's Requirements for Extension Specifications, an extension must define a
-safe absent-signal fallback, so this is exactly the gap the requirement is
-meant to catch.
+[Transaction Authorization Challenge -01, Section 4.1](https://datatracker.ietf.org/doc/html/draft-rosomakho-oauth-txn-challenge-01#section-4.1)
+allows independent evidence of support. Without that evidence or a positive
+signal it rules out both the challenge and the binding-key request. It leaves
+the alternative response implicit. The proposed edits make that fallback
+explicit in the consuming specification.
 
 ## Tier 2: needs no gating signal, and why
 
@@ -176,15 +172,12 @@ leaves the selection question open. Step-up is where that matters; see
   non-delivery. That is withdrawn. It rested on clients that violate RFC 6749
   Section 4.1.2, and on a delivery guarantee the mechanism does not provide,
   since a server retains discretion over whether to exercise optional behavior.
-  What survives is a trade-off note in the draft's Eligibility section:
-  coupling a client-affecting behavior to a per-issuer metadata flag that
-  clients must key on forecloses incremental rollout. The draft no longer
-  tells extension authors to gate such a behavior on a capability, since the
-  need for staged rollout does not by itself make a behavior eligible.
+  The draft's Eligibility section requires response compatibility or
+  protocol path selection. Incremental rollout alone does not qualify.
 - **Endpoint selection is already the signal.** Device authorization
   (RFC 8628), pushed authorization requests (RFC 9126), the authorization
-  challenge endpoint, token exchange (RFC 8693). Calling the endpoint is proof
-  the client implements the flow. A capability value would be redundant with
+  challenge endpoint, token exchange (RFC 8693). The request itself identifies the flow
+  the client is attempting. A capability value would be redundant with
   the request itself.
 - **Client-initiated features.** `authorization_details` (RFC 9396), resource
   indicators (RFC 8707), `response_mode`, and the OpenID Connect `prompt`,
@@ -227,10 +220,9 @@ relaying `acr_values` only a SHOULD (Section 4), so a new advertisement would
 not tell the resource server which existing clients do it. The retry after a
 DPoP `use_dpop_nonce` error is in the same position.
 
-Note the carrier consequence. Selection at a resource server reads the HTTP
-field and any out-of-band knowledge an extension defines. A client that wants
-its paths chosen well sends the field on resource requests, unless such
-out-of-band knowledge already covers it.
+Note the carrier consequence. The HTTP field supplies the effective set.
+An extension can independently establish support for its own behavior.
+Otherwise a client indicates support on each resource request.
 
 ## Tier 3: capability-shaped but already served by static client metadata
 
@@ -519,9 +511,8 @@ client that cannot reach a browser.
 The same omission appears in two forms, and a third draft shows the
 alternative:
 
-- `txn-challenge`: an existing signal gate with an unspecified fallback. A
-  protected resource "MUST NOT return a transaction authorization challenge
-  unless" signaled, with no statement of what it does instead.
+- `txn-challenge` limits when a resource may challenge or request a
+  binding key. The response when neither is possible needs to be explicit.
 - `first-party-apps`: a potential capability whose unavailable behavior needs
   consideration. It defines `redirect_to_web` without conditioning it on any
   client signal, and gives no guidance for a client that cannot fall back to a
@@ -532,43 +523,19 @@ alternative:
   retrieval to a SHOULD and defines the absent case: an error carrying a fresh
   challenge, a SHOULD to retry once, and a MUST NOT to retry indefinitely.
 
-This is the strongest available argument for the `Absent-Signal Behavior`
-registry field. It is not process overhead: it catches an omission that
-extension authors make consistently. Authors specify what a signal or behavior
-turns *on* and leave what happens when it is *off* implicit, and the implicit
-answer is nearly always "proceed without it," which would be the
-CAP-1-violating direction in both cases above once a gate exists. Requiring the
-fallback at registration time forces the
-question while there is still a designated expert reading the answer.
-
 ## What this changes in the draft
 
-Three findings, in descending order of consequence.
-
-1. **The fallback framing in Requirements for Extension Specifications is
-   load-bearing, not editorial.** Stating the invariant as "the behavior
-   enabled MUST NOT be necessary to enforce a security property" would have
-   excluded the transaction challenge, which is a sound candidate; stating it
-   as "the absent-signal fallback must itself be safe" admits it correctly and
-   tells an extension author what to write. CAP-2 then removes what CAP-1 alone
-   would let through, as the reliance framing of the DPoP nonce shows.
-
-2. **Registry entries should record the absent-signal fallback, not only the
-   enabled behavior.** CAP-1 is unverifiable at registration time without it,
-   and a designated expert cannot apply the criterion to a description that
-   says only what the capability turns on. Adding this as a registry field
-   makes the invariant checkable rather than aspirational.
-
-3. **Unstated fallbacks are systematic, not incidental.** One draft specifies
-   a signal gate and omits the absent case, and another defines a behavior that
-   would need a capability and leaves the unavailable case open; see the sweep.
-   The transaction challenge
-   draft's unstated fallback is the first thing the field would have caught, which is a reasonable argument that the
-   field belongs in the registry rather than in prose guidance.
-
-Finding 2 is applied to the draft as an `Absent-Signal Behavior` registry
-field. Findings 1 and 3 need no change: the former is already the current
-wording, and the latter is an observation about another document.
+1. **Check the fallback.** A challenge can be one way to meet a security
+   requirement. Removing support must leave the resource with another
+   acceptable path or refusal. CAP-2 separately rules out trading a signal
+   for a longer token lifetime, even when omission is safe.
+2. **Keep one authoritative definition.** Section 7 requires the extension
+   to define how to process an absent signal. Section 10 directs designated
+   experts to check that text before registration. A short registry
+   description alone cannot establish whether the fallback is safe.
+3. **Review follow-on requests.** Ask what state a signal establishes,
+   which values a subsequent request must carry, and what happens on
+   omission. These consequences belong in the same extension specification.
 
 ---
 
