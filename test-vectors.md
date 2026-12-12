@@ -174,3 +174,21 @@ An invalid `client_capabilities_supported` member is ignored in its entirety
 | `"a"` | As if it had no list: the value is not an array |
 | `["a", "*b"]` | As if it had no list: an element violates the `capability` production |
 *Discovery test vectors*
+
+## Comparing Server Behavior
+
+- **Required assurance ("Server Behavior").** Configure a protected resource to
+  require transaction-specific approval for a payment. In two otherwise
+  identical runs, send the payment request before approval, once signaling the
+  challenge capability in the field and once without it. Ensure that no
+  out-of-band knowledge applies in either run, so only the first run's
+  effective set contains the capability. The resource can challenge or refuse
+  as its policy and the effective set allow. Completing either payment before
+  obtaining the required approval fails the test.
+- **Earlier signal ("Scope of a Signal").** Start two equivalent grants under
+  the same policy. Send `b` on just one authorization request. With all checks
+  complete in both grants, send equivalent token requests that omit `b`.
+  Refusing one solely because its earlier request carried `b` fails the test.
+  If a verification is still pending in only one grant, the grant states
+  differ. To test that case, arrange for the same verification to be pending
+  in both grants and compare again.
