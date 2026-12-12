@@ -1,0 +1,2572 @@
+<!DOCTYPE html>
+<html lang="en" class="Internet-Draft">
+<head>
+<meta charset="utf-8">
+<meta content="Common,Latin" name="scripts">
+<meta content="initial-scale=1.0" name="viewport">
+<title>OAuth 2.0 Client Capabilities</title>
+<meta content="Karl McGuinness" name="author">
+<meta content="
+       An OAuth 2.0 client can indicate which optional protocol behaviors it can
+process on a particular request. This document defines a shared vocabulary,
+a request parameter for authorization and token requests, an HTTP field for
+protected resource requests, and optional server metadata. Extensions define
+the behavior associated with each capability and what happens in its absence.
+A capability can influence how a server meets a security requirement without
+changing that requirement or authorizing access. 
+    " name="description">
+<meta content="xml2rfc 3.35.0" name="generator">
+<meta content="OAuth" name="keyword">
+<meta content="Client Capabilities" name="keyword">
+<meta content="Capability Signaling" name="keyword">
+<meta content="draft-mcguinness-oauth-client-capabilities-latest" name="ietf.draft">
+<!-- Generator version information:
+  xml2rfc 3.35.0
+    Python 3.14.10
+    ConfigArgParse 1.10.2
+    google-i18n-address 3.1.1
+    intervaltree 3.2.1
+    Jinja2 3.1.6
+    lxml 6.2.1
+    natsort 8.4.0
+    platformdirs 4.14.9
+    pycountry 24.6.1
+    PyYAML 6.0.4
+    requests 2.34.2
+    wcwidth 0.9.6
+-->
+<link href="draft-mcguinness-oauth-client-capabilities.xml" rel="alternate" type="application/rfc+xml">
+<link href="#copyright" rel="license">
+<style type="text/css">@font-face {
+  font-family: 'Lora';
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: local('Lora Italic'), local('Lora-Italic'), url('https://martinthomson.github.io/rfc-css/fonts/lora-italic-cyrillic-ext.woff2') format('woff2');
+  unicode-range: U+0460-052F, U+1C80-1C88, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;
+}
+@font-face {
+  font-family: 'Lora';
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: local('Lora Italic'), local('Lora-Italic'), url('https://martinthomson.github.io/rfc-css/fonts/lora-italic-cyrillic-ext.woff2') format('woff2');
+  unicode-range: U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+@font-face {
+  font-family: 'Lora';
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: local('Lora Italic'), local('Lora-Italic'), url('https://martinthomson.github.io/rfc-css/fonts/lora-italic-vietnamese.woff2') format('woff2');
+  unicode-range: U+0102-0103, U+0110-0111, U+1EA0-1EF9, U+20AB;
+}
+@font-face {
+  font-family: 'Lora';
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: local('Lora Italic'), local('Lora-Italic'), url('https://martinthomson.github.io/rfc-css/fonts/lora-italic-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-024F, U+0259, U+1E00-1EFF, U+2020, U+20A0-20AB, U+20AD-20CF, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Lora';
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: local('Lora Italic'), local('Lora-Italic'), url('https://martinthomson.github.io/rfc-css/fonts/lora-italic-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Lora';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: local('Lora Regular'), local('Lora-Regular'), url('https://martinthomson.github.io/rfc-css/fonts/lora-regular-cyrillic-ext.woff2') format('woff2');
+  unicode-range: U+0460-052F, U+1C80-1C88, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;
+}
+@font-face {
+  font-family: 'Lora';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: local('Lora Regular'), local('Lora-Regular'), url('https://martinthomson.github.io/rfc-css/fonts/lora-regular-cyrillic.woff2') format('woff2');
+  unicode-range: U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+@font-face {
+  font-family: 'Lora';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: local('Lora Regular'), local('Lora-Regular'), url('https://martinthomson.github.io/rfc-css/fonts/lora-regular-vietnamese.woff2') format('woff2');
+  unicode-range: U+0102-0103, U+0110-0111, U+1EA0-1EF9, U+20AB;
+}
+@font-face {
+  font-family: 'Lora';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: local('Lora Regular'), local('Lora-Regular'), url('https://martinthomson.github.io/rfc-css/fonts/lora-regular-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-024F, U+0259, U+1E00-1EFF, U+2020, U+20A0-20AB, U+20AD-20CF, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Lora';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: local('Lora Regular'), local('Lora-Regular'), url('https://martinthomson.github.io/rfc-css/fonts/lora-regular-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Lora';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: local('Lora Bold'), local('Lora-Bold'), url('https://martinthomson.github.io/rfc-css/fonts/lora-bold-cyrillic-ext.woff2') format('woff2');
+  unicode-range: U+0460-052F, U+1C80-1C88, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;
+}
+@font-face {
+  font-family: 'Lora';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: local('Lora Bold'), local('Lora-Bold'), url('https://martinthomson.github.io/rfc-css/fonts/lora-bold-cyrillic.woff2') format('woff2');
+  unicode-range: U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+@font-face {
+  font-family: 'Lora';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: local('Lora Bold'), local('Lora-Bold'), url('https://martinthomson.github.io/rfc-css/fonts/lora-bold-vietnamese.woff2') format('woff2');
+  unicode-range: U+0102-0103, U+0110-0111, U+1EA0-1EF9, U+20AB;
+}
+@font-face {
+  font-family: 'Lora';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: local('Lora Bold'), local('Lora-Bold'), url('https://martinthomson.github.io/rfc-css/fonts/lora-bold-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-024F, U+0259, U+1E00-1EFF, U+2020, U+20A0-20AB, U+20AD-20CF, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Lora';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: local('Lora Bold'), local('Lora-Bold'), url('https://martinthomson.github.io/rfc-css/fonts/lora-bold-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Lora';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: local('Lora SemiBold'), local('Lora-SemiBold'), url('https://martinthomson.github.io/rfc-css/fonts/lora-semibold-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: 'Oxygen Mono';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: local('Oxygen Mono'), local('OxygenMono-Regular'), url('https://martinthomson.github.io/rfc-css/fonts/oxygenmono-regular-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Oxygen Mono';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: local('Oxygen Mono'), local('OxygenMono-Regular'), url('https://martinthomson.github.io/rfc-css/fonts/oxygenmono-regular-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: 'Sofia Sans Semi Condensed';
+  font-style: italic;
+  font-weight: 1 1000;
+  src: url('https://martinthomson.github.io/rfc-css/fonts/sofiasanssemicondensed-italic-cyrillic-ext.woff2') format('woff2');
+  unicode-range: U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;
+}
+@font-face {
+  font-family: 'Sofia Sans Semi Condensed';
+  font-style: italic;
+  font-weight: 1 1000;
+  src: url('https://martinthomson.github.io/rfc-css/fonts/sofiasanssemicondensed-italic-cyrillic.woff2') format('woff2');
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+@font-face {
+  font-family: 'Sofia Sans Semi Condensed';
+  font-style: italic;
+  font-weight: 1 1000;
+  src: url('https://martinthomson.github.io/rfc-css/fonts/sofiasanssemicondensed-italic-greek.woff2') format('woff2');
+  unicode-range: U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF;
+}
+@font-face {
+  font-family: 'Sofia Sans Semi Condensed';
+  font-style: italic;
+  font-weight: 1 1000;
+  src: url('https://martinthomson.github.io/rfc-css/fonts/sofiasanssemicondensed-italic-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Sofia Sans Semi Condensed';
+  font-style: italic;
+  font-weight: 1 1000;
+  src: url('https://martinthomson.github.io/rfc-css/fonts/sofiasanssemicondensed-italic-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Sofia Sans Semi Condensed';
+  font-style: normal;
+  font-weight: 1 1000;
+  src: url('https://martinthomson.github.io/rfc-css/fonts/sofiasanssemicondensed-regular-cyrillic-ext.woff2') format('woff2');
+  unicode-range: U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;
+}
+@font-face {
+  font-family: 'Sofia Sans Semi Condensed';
+  font-style: normal;
+  font-weight: 1 1000;
+  src: url('https://martinthomson.github.io/rfc-css/fonts/sofiasanssemicondensed-regular-cyrillic.woff2') format('woff2');
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+@font-face {
+  font-family: 'Sofia Sans Semi Condensed';
+  font-style: normal;
+  font-weight: 1 1000;
+  src: url('https://martinthomson.github.io/rfc-css/fonts/sofiasanssemicondensed-regular-greek.woff2') format('woff2');
+  unicode-range: U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF;
+}
+@font-face {
+  font-family: 'Sofia Sans Semi Condensed';
+  font-style: normal;
+  font-weight: 1 1000;
+  src: url('https://martinthomson.github.io/rfc-css/fonts/sofiasanssemicondensed-regular-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Sofia Sans Semi Condensed';
+  font-style: normal;
+  font-weight: 1 1000;
+  src: url('https://martinthomson.github.io/rfc-css/fonts/sofiasanssemicondensed-regular-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+:root {
+  color-scheme: light dark;
+  --background-color: #fff;
+  --text-color: #222;
+  --title-color: #191919;
+  --link-color: #2a6496;
+  --highlight-color: #f9f9f9;
+  --line-color: #eee;
+  --pilcrow-weak: #ddd;
+  --pilcrow-strong: #bbb;
+  --small-font-size: 14.5px;
+  --font-mono: 'Oxygen Mono', monospace;
+  --font-title: "Sofia Sans Semi Condensed", sans-serif;
+  scrollbar-color: #bbb #eee;
+}
+body {
+  max-width: 600px;
+  margin: 75px auto;
+  padding: 0 5px;
+  color: var(--text-color);
+  background-color: var(--background-color);
+  font: 16px/22px "Lora", serif;
+  scroll-behavior: smooth;
+}
+
+.ears {
+  display: none;
+}
+
+/* headings */
+section {
+  clear: both;
+}
+.section-number {
+  padding-right: 0.5em;
+}
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-title);
+  font-weight: 680;
+  margin: 0.8em 0 0.3em;
+  font-size-adjust: 0.5;
+  color: var(--title-color);
+}
+h1 {
+  &#title {
+    font-size: 32px;
+    line-height: 40px;
+    clear: both;
+    margin: 1.5em 0 0.2em;
+  }
+  &#rfcnum {
+    margin: 1.5em 0 0.2em;
+    & + h1#title {
+      margin: 0.2em 0;
+    }
+  }
+}
+
+h1, h2, h3 {
+  font-size: 22px;
+  line-height: 27px;
+}
+h4, h5, h6 {
+  font-size: 20px;
+  line-height: 24px;
+}
+
+/* general structure */
+.author {
+  padding-bottom: 0.3em;
+  vertical-align: top;
+}
+#abstract+p {
+  font-size: 18px;
+  line-height: 24px;
+  & code, & samp, & tt {
+    font-size: 16px;
+    line-height: 0;
+  }
+}
+
+p {
+  padding: 0;
+  margin: 0.5em 0;
+  text-align: left;
+}
+div {
+  margin: 0;
+}
+.alignRight {
+  margin: 1em 0;
+  &.art-text {
+    background-color: var(--highlight-color);
+    border: 1px solid var(--line-color);
+    border-radius: 3px;
+    padding: 0.5em 1em 0;
+    margin-bottom: 0.5em;
+    & pre {
+      padding: 0;
+      width: auto;
+    }
+  }
+  & > *:first-child {
+    border: none;
+    margin: 0;
+    float: right;
+    clear: both;
+  }
+  & > *:nth-child(2) {
+    clear: both;
+    display: block;
+    border: none;
+  }
+}
+svg {
+  display: block;
+  /* font-family isn't space-separated, but =~ will have to do */
+  &[font-family~="monospace" i], & [font-family~="monospace" i] {
+    font-family: var(--font-mono);
+  }
+}
+.alignCenter {
+  margin: 1em 0;
+  &.art-text {
+    background-color: var(--highlight-color);
+    border: 1px solid var(--line-color);
+    border-radius: 3px;
+    padding: 0.5em 1em 0;
+    margin-bottom: 0.5em;
+    & pre {
+      padding: 0;
+      width: auto;
+    }
+  }
+  & > *:first-child {
+    border: none;
+    /* this isn't optimal, but it's an existence proof.  PrinceXML doesn't
+       support flexbox yet.
+    */
+    display: table;
+    margin: 0 auto;
+  }
+}
+
+/* lists */
+ol, ul {
+  padding: 0;
+  margin: 0 0 0.5em 2em;
+  & :is(ol, ul) {
+    margin-left: 1em;
+  }
+}
+li {
+  margin: 0 0 0.25em 0;
+}
+ul.empty, .ulEmpty {
+  list-style-type: none;
+  & li {
+    margin-top: 0.5em;
+  }
+}
+:is(ul, ol).compact, .ulCompact, .olCompact {
+  margin: 0 0 0 2em;
+  & li {
+    margin: 0;
+    & :first-child { margin-top: 0; }
+    & :last-child { margin-bottom: 0; }
+  }
+}
+
+/* definition lists */
+dl {
+  clear: left;
+  --indent: 3ch;
+  /* --indent: attr(indent ch); not supported in any browser, but we can dream */
+  &.olPercent {
+    --indent: 5ch;
+    & > dt {
+      min-width: calc(var(--indent) - 2ch);
+      float: none;
+    }
+  }
+
+  dl > dd > & {
+    margin-top: 0.5em;
+    margin-bottom: 0;
+  }
+
+  &:not(.dlNewline) > dt {
+    float: left;
+    margin-right: 2ch;
+    min-width: 8ch;
+  }
+  & > dd {
+    margin-bottom: .8em;
+    margin-left: var(--indent) !important; /* stupid element overrides */
+    min-height: 2ex;
+  }
+}
+:is(dl.compact, .dlCompact) > dd {
+  margin-bottom: 0;
+  & > :is(:first-child, .break:first-child + *) {
+    margin-top: 0;
+  }
+  & > :is(:last-child) {
+    margin-bottom: 0;
+  }
+}
+:is(dd, span).break {
+  display: none;
+}
+
+/* links */
+a {
+  text-decoration: none;
+  &[href] {
+    color: var(--link-color);
+    &:hover { text-decoration: underline; }
+    &.selfRef {
+      color: var(--text-color);
+      &:hover {
+        text-decoration: none;
+        background-color: var(--highlight-color);
+      }
+    }
+  }
+}
+.iref + a[href].internal {
+  color: var(--text-color);
+}
+a.xref:is(.cite, .auto), :is(#status-of-memo, #copyright) a {
+  white-space: nowrap;
+}
+
+/* Figures */
+tt, code, pre {
+  background-color: var(--highlight-color);
+  font: 14px/22px var(--font-mono);
+}
+tt, code {
+  /* changing the font for inline elements leads to different ascender
+     and descender heights; as we want to retain baseline alignment,
+     remove leading to avoid altering the final height of lines
+     note: this fails if these blocks take an entire line,
+     a different solution would be great */
+  line-height: 0;
+}
+:is(h1, h2, h3, h4, h5, h6) :is(tt, code) {
+  font-size: 84%;
+}
+pre {
+  border: 1px solid var(--line-color);
+  font-size: 13.5px;
+  line-height: 16px;
+  letter-spacing: -0.2px;
+  margin: 5px;
+  padding: 5px;
+}
+img {
+  max-width: 100%;
+}
+figure {
+  margin: 0.5em 0;
+  padding: 0;
+  & blockquote {
+    margin: 0.8em 0.4em 0.4em;
+  }
+}
+figcaption, caption {
+  font-style: italic;
+  margin: 0.5em 1.5em;
+  text-align: left;
+  caption-side: bottom;
+}
+@media screen {
+  /* Auto-collapse boilerplate. */
+  :is(#status-of-memo, #copyright) {
+    & p {
+      margin: -2px 0;
+      max-height: 0;
+      transition: max-height 2s ease, margin 0.5s ease 0.5s;
+      overflow: hidden;
+    }
+    &:hover p,
+    & h2:target ~ p {
+      margin: 0.5em 0;
+      max-height: 500px;
+      overflow: auto;
+    }
+  }
+  pre, svg {
+    display: inline-block;
+    /* In the horizontal direction, sometimes people make over-sized figures.
+       Scrollbars for those is therefore necessary: auto adds them as necessary..
+       In the vertical direction, the line-height can combine with the font
+       asender/descender height to produce scrollbars: hidden avoids that. */
+    overflow: auto hidden;
+  }
+  pre {
+    max-width: 100%;
+    width: calc(100% - 22px - 1em);
+  }
+  svg {
+    max-width: calc(100% - 22px - 1em);
+  }
+  figure pre {
+    display: block;
+    width: calc(100% - 25px);
+  }
+  :is(pre, svg) + .pilcrow {
+    display: inline-block;
+    vertical-align: text-bottom;
+    padding-bottom: 8px;
+  }
+}
+
+/* aside, blockquote */
+aside, blockquote {
+  margin-left: 0;
+  padding: 0 2em;
+  font-style: italic;
+}
+blockquote {
+  margin: 1em 0;
+  border-left: 2px var(--pilcrow-strong) solid;
+}
+cite {
+  display: block;
+  text-align: right;
+  font-style: italic;
+}
+
+/* tables */
+table {
+  width: auto;
+  max-width: 100%;
+  margin: 0 0 1em;
+  border-collapse: collapse;
+  &.right { margin-left: auto; }
+  &.center { margin-left: auto; margin-right: auto; }
+  &.left { margin-right: auto; }
+  & .text-left { text-align: left; }
+  & .text-center { text-align: center; }
+  & .text-right { text-align: right; }
+  & caption {
+    margin: 0;
+    padding: 3px 0 3px 1em;
+  }
+  & p { margin: 0; }
+}
+
+thead, tbody {
+  border: 1px solid var(--line-color);
+}
+th, td {
+  text-align: left;
+  vertical-align: top;
+  padding: 5px 10px;
+}
+th {
+  background-color: var(--line-color);
+}
+:is(tr:nth-child(2n), thead+tbody > tr:nth-child(2n+1)) > td {
+  background-color: var(--background-color);
+}
+:is(tr:nth-child(2n+1), thead+tbody > tr:nth-child(2n)) > td {
+  background-color: var(--highlight-color);
+}
+
+/* pilcrow */
+a.pilcrow {
+  margin-left: 3px;
+  opacity: 0.2;
+  user-select: none;
+  &[href] {
+    color: var(--pilcrow-weak);
+    &:hover { text-decoration: none; }
+  }
+  @media not print {
+    :hover > &, &:focus {
+      opacity: 1;
+    }
+    &[href]:hover {
+      color: var(--pilcrow-strong);
+      background-color: transparent;
+    }
+  }
+  @media print {
+    display: none;
+  }
+}
+
+/* misc */
+hr {
+  border: 0;
+  border-top: 1px solid var(--line-color);
+}
+.bcp14 {
+  font-variant: small-caps;
+  font-weight: 600;
+  font-size: var(--small-font-size);
+}
+.role {
+  font-variant: all-small-caps;
+}
+sub, sup {
+  line-height: 1;
+  font-size: 80%;
+}
+
+/* info block */
+#identifiers {
+  margin: 0;
+  font-size: var(--small-font-size);
+  line-height: 18px;
+  --identifier-width: 15ch;
+  & dt {
+    width: var(--identifier-width);
+    min-width: var(--identifier-width);
+    clear: left;
+    float: left;
+    text-align: right;
+    margin-right: 1ch;
+  }
+  & dd {
+    margin: 0;
+    margin-left: calc(1em + var(--identifier-width)) !important;
+    min-width: 5em;
+  }
+  & .authors {
+    & .author {
+      display: inline-block;
+      margin-right: 1.5em;
+    }
+    & .org {
+      font-style: italic;
+    }
+  }
+}
+
+/* The prepared/rendered info at the very bottom of the page */
+.docInfo {
+  color: #999;
+  font-size: 0.9em;
+  font-style: italic;
+  margin-top: 2em;
+  & .prepared {
+    float: right;
+  }
+}
+
+/* table of contents */
+#toc {
+  padding: 0.75em 0 2em 0;
+  margin-bottom: 1em;
+
+  & nav {
+    & ul {
+      margin: 0 0.5em 0 0;
+      padding: 0;
+      list-style: none;
+    }
+    & li {
+      line-height: 1.3em;
+      margin: 2px 0;
+      padding-left: 1.2em;
+      text-indent: -1.2em;
+    }
+  }
+  & a.xref {
+    white-space: normal;
+  }
+}
+
+.references {
+  & > dt {
+    text-align: right;
+    font-weight: bold;
+    min-width: 10ch;
+    margin-right: 1.5ch;
+    &:target::before {
+      content: "⇒";
+      margin: 0 10px 0 -25px;
+    }
+  }
+  & > dd {
+    margin-left: 12ch !important;
+    overflow: visible;
+    & .refInstance {
+      margin-bottom: 0.8em;
+    }
+    & .ascii {
+      margin-bottom: 0.25em;
+    }
+  }
+}
+
+#rfc\.index\.index + ul {
+  margin-left: 0;
+}
+
+/* authors */
+address.vcard {
+  font-style: normal;
+  max-width: 20em;
+  margin: 1em auto 1em 0;
+
+  & .nameRole {
+    font-weight: 700;
+    margin-left: 0;
+  }
+  & .label {
+    margin: 0.5em 0;
+  }
+  & .type {
+    display: none;
+  }
+  & .alternative-contact {
+    margin: 0.5em 0 0.25em 0;
+  }
+  & .non-ascii {
+    margin: 0 0 0 2em;
+  }
+  & div.left {
+    text-align: left;
+  }
+  & div.right {
+    text-align: right;
+  }
+}
+
+hr.addr {
+  border-top: 1px dashed;
+  margin: 0;
+  color: #ddd;
+  max-width: calc(100% - 16px);
+}
+@media (min-width: 500px) {
+  #authors-addresses {
+    & > section {
+      column-count: 2;
+      column-gap: 20px;
+    }
+    & > section > h2 {
+      column-span: all;
+    }
+    /* hack for break-inside: avoid-column */
+    & address {
+      display: inline-block;
+      break-inside: avoid-column;
+    }
+  }
+}
+
+/* Comments */
+.rfcEditorRemove {
+  & p:first-of-type {
+    font-style: italic;
+  }
+}
+.cref {
+  background-color: rgba(249, 232, 105, 0.3);
+  padding: 2px 4px;
+}
+.crefSource {
+  font-style: italic;
+}
+
+@media screen {
+  #toc {
+    & nav {
+      font-family: var(--font-title);
+      font-weight: 360;
+      & > ul { margin-bottom: 2em; }
+      & ul {
+        margin: 0 0 0 4px;
+        & :is(p, li) {
+          margin: 2px 0;
+        }
+      }
+    }
+    & a.toplink {
+      float: right;
+    }
+  }
+}
+@media not screen {
+  #toc a.toplink {
+    display: none;
+  }
+}
+
+
+/* TOC layout for smaller screens */
+@media screen and (max-width: 929px) {
+  #toc {
+    position: fixed;
+    z-index: 2;
+    top: 0;
+    right: 0;
+    padding: 1px 0 0 0;
+    margin: 0;
+    border-bottom: 1px solid #ccc;
+    opacity: 0.6;
+    & h2 {
+      margin: 0;
+      padding: 2px 0 2px 6px;
+      padding-right: 1em;
+      font-size: 18px;
+      line-height: 24px;
+      min-width: 190px;
+      text-align: right;
+      background-color: #444;
+      color: white;
+      cursor: pointer;
+      &::before { /* css hamburger */
+        float: right;
+        position: relative;
+        width: 1em;
+        height: 1px;
+        left: -164px;
+        margin: 8px 0 0 0;
+        background: white none repeat scroll 0 0;
+        box-shadow: 0 4px 0 0 white, 0 8px 0 0 white;
+        content: "";
+      }
+    }
+    & nav {
+      display: none;
+      background-color: var(--background-color);
+      padding: 0.5em 1em 1em;
+      overflow: auto;
+      overscroll-behavior: contain;
+      height: calc(100vh - 48px);
+      border-left: 1px solid #ddd;
+    }
+    &.active {
+      opacity: 1;
+      & nav { display: block; }
+    }
+    /* Make the collapsed ToC header render white on gray also when it's a link */
+    & h2 a,
+    & h2 a:is(:link, :focus, :hover),
+    & a.toplink,
+    & a.toplink:hover {
+      color: white;
+      background-color: #444;
+      text-decoration: none;
+    }
+    & a.toplink {
+      margin: 2px 0.5em 0;
+    }
+  }
+}
+
+/* TOC layout for wide screens */
+@media screen and (min-width: 930px) {
+  body {
+    padding-right: 360px;
+    padding-right: calc(min(180px + 20%, 500px));
+  }
+  #toc {
+    position: fixed;
+    bottom: 0;
+    right: 0;
+    right: calc(50vw - 480px);
+    width: 312px;
+    margin: 0;
+    padding: 0;
+    z-index: 1;
+    & h2 {
+      margin: 0;
+      padding: 0.25em 1em 1em 0;
+    }
+    & nav {
+      display: block;
+      height: calc(90vh - 84px);
+      bottom: 0;
+      padding: 0.5em 0 2em;
+      overflow: auto;
+      overscroll-behavior: contain;
+      scrollbar-width: thin;
+    }
+    & a.toplink {
+      margin: 8px 0.5em 0;
+    }
+  }
+  img { /* future proofing */
+    max-width: 100%;
+    height: auto;
+  }
+}
+
+/* pagination */
+@media print {
+  body {
+    width: 100%;
+  }
+  p {
+    orphans: 3;
+    widows: 3;
+  }
+  #n-copyright-notice {
+    border-bottom: none;
+  }
+  #toc {
+    page-break-before: always;
+    border-top: none;
+    padding-top: 0;
+  }
+  #n-introduction {
+    page-break-before: always;
+  }
+  figure, pre, .vcard {
+    page-break-inside: avoid;
+  }
+  h1, h2, h3, h4, h5, h6 {
+    page-break-after: avoid;
+  }
+  :is(h2, h3, h4, h5, h6)+*, dd {
+    page-break-before: avoid;
+  }
+  pre {
+    white-space: pre-wrap;
+    word-wrap: break-word;
+    font-size: 10pt;
+  }
+  table {
+    border: 1px solid #ddd;
+  }
+  td {
+    border-top: 1px solid #ddd;
+  }
+}
+
+@page :first {
+  padding-top: 0;
+  @top-left {
+    content: normal;
+    border: none;
+  }
+  @top-center {
+    content: normal;
+    border: none;
+  }
+  @top-right {
+    content: normal;
+    border: none;
+  }
+}
+
+@page {
+  size: A4;
+  margin-bottom: 45mm;
+  padding-top: 20px;
+}
+
+/* Dark mode. */
+@media (prefers-color-scheme: dark) {
+:root {
+  --background-color: #121212;
+  --text-color: #f0f0f0;
+  --title-color: #fff;
+  --link-color: #4da4f0;
+  --highlight-color: #282828;
+  --line-color: #444;
+  --pilcrow-weak: #444;
+  --pilcrow-strong: #666;
+  scrollbar-color: #777 #333;
+}
+}
+
+/* SVG Trick: a prefix match works because only black and white are allowed */
+svg {
+  & :is([stroke="black"], [stroke^="#000"]) {
+    stroke: var(--text-color);
+  }
+  & :is([stroke="white"], [stroke^="#fff"]) {
+    stroke: var(--background-color);
+  }
+  & :is([fill="black"], [fill^="#000"], :not([fill], [fill] *)) {
+    fill: var(--text-color);
+  }
+  & :is([fill="white"], [fill^="#fff"]) {
+    fill: var(--background-color);
+  }
+}
+</style>
+
+</head>
+<body class="xml2rfc">
+<table class="ears">
+<thead><tr>
+<td class="left">Internet-Draft</td>
+<td class="center">oauth-client-capabilities</td>
+<td class="right">December 2026</td>
+</tr></thead>
+<tfoot><tr>
+<td class="left">McGuinness</td>
+<td class="center">Expires 15 June 2027</td>
+<td class="right">[Page]</td>
+</tr></tfoot>
+</table>
+<div id="external-metadata" class="document-information"></div>
+<div id="internal-metadata" class="document-information">
+<dl id="identifiers">
+<dt class="label-workgroup">Workgroup:</dt>
+<dd class="workgroup">Web Authorization Protocol</dd>
+<dt class="label-internet-draft">Internet-Draft:</dt>
+<dd class="internet-draft">draft-mcguinness-oauth-client-capabilities-latest</dd>
+<dt class="label-published">Published:</dt>
+<dd class="published">
+<time datetime="2026-12-12" class="published">12 December 2026</time>
+    </dd>
+<dt class="label-intended-status">Intended Status:</dt>
+<dd class="intended-status">Standards Track</dd>
+<dt class="label-expires">Expires:</dt>
+<dd class="expires"><time datetime="2027-06-15">15 June 2027</time></dd>
+<dt class="label-authors">Author:</dt>
+<dd class="authors">
+<div class="author">
+      <div class="author-name">K. McGuinness</div>
+<div class="org">Independent</div>
+</div>
+</dd>
+</dl>
+</div>
+<h1 id="title">OAuth 2.0 Client Capabilities</h1>
+<section id="section-abstract">
+      <h2 id="abstract"><a href="#abstract" class="selfRef">Abstract</a></h2>
+<p id="section-abstract-1">An OAuth 2.0 client can indicate which optional protocol behaviors it can
+process on a particular request. This document defines a shared vocabulary,
+a request parameter for authorization and token requests, an HTTP field for
+protected resource requests, and optional server metadata. Extensions define
+the behavior associated with each capability and what happens in its absence.
+A capability can influence how a server meets a security requirement without
+changing that requirement or authorizing access.<a href="#section-abstract-1" class="pilcrow">¶</a></p>
+</section>
+<div id="status-of-memo">
+<section id="section-boilerplate.1">
+        <h2 id="name-status-of-this-memo">
+<a href="#name-status-of-this-memo" class="section-name selfRef">Status of This Memo</a>
+        </h2>
+<p id="section-boilerplate.1-1">
+        This Internet-Draft is submitted in full conformance with the
+        provisions of BCP 78 and BCP 79.<a href="#section-boilerplate.1-1" class="pilcrow">¶</a></p>
+<p id="section-boilerplate.1-2">
+        Internet-Drafts are working documents of the Internet Engineering Task
+        Force (IETF). Note that other groups may also distribute working
+        documents as Internet-Drafts. The list of current Internet-Drafts is
+        at <span><a href="https://datatracker.ietf.org/drafts/current/">https://datatracker.ietf.org/drafts/current/</a></span>.<a href="#section-boilerplate.1-2" class="pilcrow">¶</a></p>
+<p id="section-boilerplate.1-3">
+        Internet-Drafts are draft documents valid for a maximum of six months
+        and may be updated, replaced, or obsoleted by other documents at any
+        time. It is inappropriate to use Internet-Drafts as reference
+        material or to cite them other than as "work in progress."<a href="#section-boilerplate.1-3" class="pilcrow">¶</a></p>
+<p id="section-boilerplate.1-4">
+        This Internet-Draft will expire on 15 June 2027.<a href="#section-boilerplate.1-4" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="copyright">
+<section id="section-boilerplate.2">
+        <h2 id="name-copyright-notice">
+<a href="#name-copyright-notice" class="section-name selfRef">Copyright Notice</a>
+        </h2>
+<p id="section-boilerplate.2-1">
+            Copyright (c) 2026 IETF Trust and the persons identified as the
+            document authors. All rights reserved.<a href="#section-boilerplate.2-1" class="pilcrow">¶</a></p>
+<p id="section-boilerplate.2-2">
+            This document is subject to BCP 78 and the IETF Trust's Legal
+            Provisions Relating to IETF Documents
+            (<span><a href="https://trustee.ietf.org/license-info">https://trustee.ietf.org/license-info</a></span>) in effect on the date of
+            publication of this document. Please review these documents
+            carefully, as they describe your rights and restrictions with
+            respect to this document. Code Components extracted from this
+            document must include Revised BSD License text as described in
+            Section 4.e of the Trust Legal Provisions and are provided without
+            warranty as described in the Revised BSD License.<a href="#section-boilerplate.2-2" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="toc">
+<section id="section-toc.1">
+        <a href="#" onclick="scroll(0,0)" class="toplink">▲</a><h2 id="name-table-of-contents">
+<a href="#name-table-of-contents" class="section-name selfRef">Table of Contents</a>
+        </h2>
+<nav class="toc"><ul class="compact toc ulBare ulEmpty">
+<li class="compact toc ulBare ulEmpty" id="section-toc.1-1.1">
+            <p id="section-toc.1-1.1.1" class="keepWithNext"><a href="#section-1" class="auto internal xref">1</a>.  <a href="#name-introduction" class="internal xref">Introduction</a></p>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.2">
+            <p id="section-toc.1-1.2.1" class="keepWithNext"><a href="#section-2" class="auto internal xref">2</a>.  <a href="#name-conventions-and-terminology" class="internal xref">Conventions and Terminology</a></p>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.3">
+            <p id="section-toc.1-1.3.1" class="keepWithNext"><a href="#section-3" class="auto internal xref">3</a>.  <a href="#name-capability-values" class="internal xref">Capability Values</a></p>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.4">
+            <p id="section-toc.1-1.4.1"><a href="#section-4" class="auto internal xref">4</a>.  <a href="#name-capability-semantics" class="internal xref">Capability Semantics</a></p>
+<ul class="compact toc ulBare ulEmpty">
+<li class="compact toc ulBare ulEmpty" id="section-toc.1-1.4.2.1">
+                <p id="section-toc.1-1.4.2.1.1"><a href="#section-4.1" class="auto internal xref">4.1</a>.  <a href="#name-effective-capability-set" class="internal xref">Effective Capability Set</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.4.2.2">
+                <p id="section-toc.1-1.4.2.2.1"><a href="#section-4.2" class="auto internal xref">4.2</a>.  <a href="#name-server-behavior" class="internal xref">Server Behavior</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.4.2.3">
+                <p id="section-toc.1-1.4.2.3.1"><a href="#section-4.3" class="auto internal xref">4.3</a>.  <a href="#name-scope-of-a-signal" class="internal xref">Scope of a Signal</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.4.2.4">
+                <p id="section-toc.1-1.4.2.4.1"><a href="#section-4.4" class="auto internal xref">4.4</a>.  <a href="#name-cap-1-security-requirements" class="internal xref">CAP-1: Security Requirements Are Independent of Capability Signals</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.4.2.5">
+                <p id="section-toc.1-1.4.2.5.1"><a href="#section-4.5" class="auto internal xref">4.5</a>.  <a href="#name-cap-2-capability-signals-do" class="internal xref">CAP-2: Capability Signals Do Not Authorize</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.4.2.6">
+                <p id="section-toc.1-1.4.2.6.1"><a href="#section-4.6" class="auto internal xref">4.6</a>.  <a href="#name-cap-3-servers-do-not-rely-o" class="internal xref">CAP-3: Servers Do Not Rely on Capability Signals Being True</a></p>
+</li>
+            </ul>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.5">
+            <p id="section-toc.1-1.5.1"><a href="#section-5" class="auto internal xref">5</a>.  <a href="#name-capability-signaling" class="internal xref">Capability Signaling</a></p>
+<ul class="compact toc ulBare ulEmpty">
+<li class="compact toc ulBare ulEmpty" id="section-toc.1-1.5.2.1">
+                <p id="section-toc.1-1.5.2.1.1"><a href="#section-5.1" class="auto internal xref">5.1</a>.  <a href="#name-request-parameter" class="internal xref">Request Parameter</a></p>
+<ul class="compact toc ulBare ulEmpty">
+<li class="compact toc ulBare ulEmpty" id="section-toc.1-1.5.2.1.2.1">
+                    <p id="section-toc.1-1.5.2.1.2.1.1"><a href="#section-5.1.1" class="auto internal xref">5.1.1</a>.  <a href="#name-processing-the-parameter" class="internal xref">Processing the Parameter</a></p>
+</li>
+                  <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.5.2.1.2.2">
+                    <p id="section-toc.1-1.5.2.1.2.2.1"><a href="#section-5.1.2" class="auto internal xref">5.1.2</a>.  <a href="#name-request-objects-and-pushed-" class="internal xref">Request Objects and Pushed Requests</a></p>
+</li>
+                </ul>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.5.2.2">
+                <p id="section-toc.1-1.5.2.2.1"><a href="#section-5.2" class="auto internal xref">5.2</a>.  <a href="#name-http-field" class="internal xref">HTTP Field</a></p>
+<ul class="compact toc ulBare ulEmpty">
+<li class="compact toc ulBare ulEmpty" id="section-toc.1-1.5.2.2.2.1">
+                    <p id="section-toc.1-1.5.2.2.2.1.1"><a href="#section-5.2.1" class="auto internal xref">5.2.1</a>.  <a href="#name-caching-and-cors" class="internal xref">Caching and CORS</a></p>
+</li>
+                </ul>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.5.2.3">
+                <p id="section-toc.1-1.5.2.3.1"><a href="#section-5.3" class="auto internal xref">5.3</a>.  <a href="#name-limits" class="internal xref">Limits</a></p>
+</li>
+            </ul>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.6">
+            <p id="section-toc.1-1.6.1"><a href="#section-6" class="auto internal xref">6</a>.  <a href="#name-capability-discovery" class="internal xref">Capability Discovery</a></p>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.7">
+            <p id="section-toc.1-1.7.1"><a href="#section-7" class="auto internal xref">7</a>.  <a href="#name-defining-capabilities" class="internal xref">Defining Capabilities</a></p>
+<ul class="compact toc ulBare ulEmpty">
+<li class="compact toc ulBare ulEmpty" id="section-toc.1-1.7.2.1">
+                <p id="section-toc.1-1.7.2.1.1"><a href="#section-7.1" class="auto internal xref">7.1</a>.  <a href="#name-eligibility" class="internal xref">Eligibility</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.7.2.2">
+                <p id="section-toc.1-1.7.2.2.1"><a href="#section-7.2" class="auto internal xref">7.2</a>.  <a href="#name-what-an-extension-defines" class="internal xref">What an Extension Defines</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.7.2.3">
+                <p id="section-toc.1-1.7.2.3.1"><a href="#section-7.3" class="auto internal xref">7.3</a>.  <a href="#name-naming" class="internal xref">Naming</a></p>
+</li>
+            </ul>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.8">
+            <p id="section-toc.1-1.8.1"><a href="#section-8" class="auto internal xref">8</a>.  <a href="#name-security-considerations" class="internal xref">Security Considerations</a></p>
+<ul class="compact toc ulBare ulEmpty">
+<li class="compact toc ulBare ulEmpty" id="section-toc.1-1.8.2.1">
+                <p id="section-toc.1-1.8.2.1.1"><a href="#section-8.1" class="auto internal xref">8.1</a>.  <a href="#name-false-assertions-and-author" class="internal xref">False Assertions and Authorization</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.8.2.2">
+                <p id="section-toc.1-1.8.2.2.1"><a href="#section-8.2" class="auto internal xref">8.2</a>.  <a href="#name-stripping-and-injection" class="internal xref">Stripping and Injection</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.8.2.3">
+                <p id="section-toc.1-1.8.2.3.1"><a href="#section-8.3" class="auto internal xref">8.3</a>.  <a href="#name-request-and-carrier-confusi" class="internal xref">Request and Carrier Confusion</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.8.2.4">
+                <p id="section-toc.1-1.8.2.4.1"><a href="#section-8.4" class="auto internal xref">8.4</a>.  <a href="#name-resource-exhaustion" class="internal xref">Resource Exhaustion</a></p>
+</li>
+            </ul>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.9">
+            <p id="section-toc.1-1.9.1"><a href="#section-9" class="auto internal xref">9</a>.  <a href="#name-privacy-considerations" class="internal xref">Privacy Considerations</a></p>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.10">
+            <p id="section-toc.1-1.10.1"><a href="#section-10" class="auto internal xref">10</a>. <a href="#name-iana-considerations" class="internal xref">IANA Considerations</a></p>
+<ul class="compact toc ulBare ulEmpty">
+<li class="compact toc ulBare ulEmpty" id="section-toc.1-1.10.2.1">
+                <p id="section-toc.1-1.10.2.1.1"><a href="#section-10.1" class="auto internal xref">10.1</a>.  <a href="#name-oauth-client-capabilities-r" class="internal xref">OAuth Client Capabilities Registry</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.10.2.2">
+                <p id="section-toc.1-1.10.2.2.1"><a href="#section-10.2" class="auto internal xref">10.2</a>.  <a href="#name-oauth-parameters-registry" class="internal xref">OAuth Parameters Registry</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.10.2.3">
+                <p id="section-toc.1-1.10.2.3.1"><a href="#section-10.3" class="auto internal xref">10.3</a>.  <a href="#name-oauth-authorization-server-" class="internal xref">OAuth Authorization Server Metadata Registry</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.10.2.4">
+                <p id="section-toc.1-1.10.2.4.1"><a href="#section-10.4" class="auto internal xref">10.4</a>.  <a href="#name-oauth-protected-resource-me" class="internal xref">OAuth Protected Resource Metadata Registry</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.10.2.5">
+                <p id="section-toc.1-1.10.2.5.1"><a href="#section-10.5" class="auto internal xref">10.5</a>.  <a href="#name-http-field-name-registry" class="internal xref">HTTP Field Name Registry</a></p>
+</li>
+            </ul>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.11">
+            <p id="section-toc.1-1.11.1"><a href="#section-11" class="auto internal xref">11</a>. <a href="#name-references" class="internal xref">References</a></p>
+<ul class="compact toc ulBare ulEmpty">
+<li class="compact toc ulBare ulEmpty" id="section-toc.1-1.11.2.1">
+                <p id="section-toc.1-1.11.2.1.1"><a href="#section-11.1" class="auto internal xref">11.1</a>.  <a href="#name-normative-references" class="internal xref">Normative References</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.11.2.2">
+                <p id="section-toc.1-1.11.2.2.1"><a href="#section-11.2" class="auto internal xref">11.2</a>.  <a href="#name-informative-references" class="internal xref">Informative References</a></p>
+</li>
+            </ul>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.12">
+            <p id="section-toc.1-1.12.1"><a href="#appendix-A" class="auto internal xref">Appendix A</a>.  <a href="#name-examples" class="internal xref">Examples</a></p>
+<ul class="compact toc ulBare ulEmpty">
+<li class="compact toc ulBare ulEmpty" id="section-toc.1-1.12.2.1">
+                <p id="section-toc.1-1.12.2.1.1"><a href="#appendix-A.1" class="auto internal xref">A.1</a>.  <a href="#name-token-request" class="internal xref">Token Request</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.12.2.2">
+                <p id="section-toc.1-1.12.2.2.1"><a href="#appendix-A.2" class="auto internal xref">A.2</a>.  <a href="#name-protected-resource-request" class="internal xref">Protected Resource Request</a></p>
+</li>
+            </ul>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.13">
+            <p id="section-toc.1-1.13.1"><a href="#appendix-B" class="auto internal xref">Appendix B</a>.  <a href="#name-integration-with-existing-e" class="internal xref">Integration with Existing Extensions</a></p>
+<ul class="compact toc ulBare ulEmpty">
+<li class="compact toc ulBare ulEmpty" id="section-toc.1-1.13.2.1">
+                <p id="section-toc.1-1.13.2.1.1"><a href="#appendix-B.1" class="auto internal xref">B.1</a>.  <a href="#name-deferred-token-response" class="internal xref">Deferred Token Response</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.13.2.2">
+                <p id="section-toc.1-1.13.2.2.1"><a href="#appendix-B.2" class="auto internal xref">B.2</a>.  <a href="#name-transaction-authorization-c" class="internal xref">Transaction Authorization Challenge</a></p>
+</li>
+            </ul>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.14">
+            <p id="section-toc.1-1.14.1"><a href="#appendix-C" class="auto internal xref">Appendix C</a>.  <a href="#name-design-alternatives-and-ope" class="internal xref">Design Alternatives and Open Issues</a></p>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.15">
+            <p id="section-toc.1-1.15.1"><a href="#appendix-D" class="auto internal xref"></a><a href="#name-acknowledgments" class="internal xref">Acknowledgments</a></p>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.16">
+            <p id="section-toc.1-1.16.1"><a href="#appendix-E" class="auto internal xref"></a><a href="#name-authors-address" class="internal xref">Author's Address</a></p>
+</li>
+        </ul>
+</nav>
+</section>
+</div>
+<div id="intro">
+<section id="section-1">
+      <h2 id="name-introduction">
+<a href="#section-1" class="section-number selfRef">1. </a><a href="#name-introduction" class="section-name selfRef">Introduction</a>
+      </h2>
+<p id="section-1-1">OAuth 2.0 <span>[<a href="#RFC6749" class="cite xref">RFC6749</a>]</span> extensions increasingly introduce optional behaviors
+that require additional client processing. An authorization server implementing
+<span>[<a href="#DTR" class="cite xref">DTR</a>]</span> can defer a token response that the client then polls for. A protected
+resource implementing <span>[<a href="#TXN-CHALLENGE" class="cite xref">TXN-CHALLENGE</a>]</span> can answer a payment request with a
+transaction authorization challenge. Before taking either path, the server
+needs to know whether the client can handle the response. Each extension
+defines its own way for the client to say so.<a href="#section-1-1" class="pilcrow">¶</a></p>
+<p id="section-1-2">This specification proposes a common signal that extensions can reuse.
+A client lists the behaviors it can process on a request, using short values
+drawn from one registry (<a href="#iana-registry" class="auto internal xref">Section 10.1</a>). A server can then select a
+compatible response or interaction while applying the same authorization and
+security requirements. For example, whether or not the client can process a
+challenge, a payment that requires approval still requires approval.<a href="#section-1-2" class="pilcrow">¶</a></p>
+<p id="section-1-3">The proposal uses two carriers (<a href="#carriers" class="auto internal xref">Section 5</a>).<a href="#section-1-3" class="pilcrow">¶</a></p>
+<ul class="normal">
+<li class="normal" id="section-1-4.1">
+          <p id="section-1-4.1.1">The <code>client_capabilities</code> request parameter fits the OAuth parameters a
+client sends to the token endpoint or includes in an authorization URI.
+The user agent that follows that URI controls the HTTP fields.<a href="#section-1-4.1.1" class="pilcrow">¶</a></p>
+</li>
+        <li class="normal" id="section-1-4.2">
+          <p id="section-1-4.2.1">The <code>OAuth-Client-Capabilities</code> HTTP field leaves the query and content of
+a protected resource request to the resource's application protocol.<a href="#section-1-4.2.1" class="pilcrow">¶</a></p>
+</li>
+      </ul>
+<p id="section-1-5">An extension can therefore define a capability without specifying another
+list syntax, duplicate handling, or metadata format. The extension still
+defines when the behavior is useful and what a server does when support
+is unknown. A new value in a list does not prevent an older implementation
+from acting on the values it recognizes.<a href="#section-1-5" class="pilcrow">¶</a></p>
+<p id="section-1-6">Instances or releases sharing a client identifier can signal different
+capabilities without changing their registration. Servers can advertise
+support (<a href="#discovery" class="auto internal xref">Section 6</a>). Neither client registration nor discovery is a
+prerequisite of the common mechanism.<a href="#section-1-6" class="pilcrow">¶</a></p>
+<p id="section-1-7">This specification defines no capability values. It does not negotiate
+protocol versions, select client preferences, or establish client trust.
+Existing extensions can keep their signals. <a href="#existing-drafts" class="auto internal xref">Appendix B</a> illustrates
+how they could adopt the mechanism. <a href="#rationale" class="auto internal xref">Appendix C</a> identifies design choices
+for working group discussion, including the carriers and discovery.<a href="#section-1-7" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="terms">
+<section id="section-2">
+      <h2 id="name-conventions-and-terminology">
+<a href="#section-2" class="section-number selfRef">2. </a><a href="#name-conventions-and-terminology" class="section-name selfRef">Conventions and Terminology</a>
+      </h2>
+<p id="section-2-1">The key words "<span class="bcp14">MUST</span>", "<span class="bcp14">MUST NOT</span>", "<span class="bcp14">REQUIRED</span>", "<span class="bcp14">SHALL</span>", "<span class="bcp14">SHALL NOT</span>", "<span class="bcp14">SHOULD</span>", "<span class="bcp14">SHOULD NOT</span>", "<span class="bcp14">RECOMMENDED</span>", "<span class="bcp14">NOT RECOMMENDED</span>",
+"<span class="bcp14">MAY</span>", and "<span class="bcp14">OPTIONAL</span>" in this document are to be interpreted as
+described in BCP 14 <span>[<a href="#RFC2119" class="cite xref">RFC2119</a>]</span> <span>[<a href="#RFC8174" class="cite xref">RFC8174</a>]</span> when, and only when, they
+appear in all capitals, as shown here.<a href="#section-2-1" class="pilcrow">¶</a></p>
+<p id="section-2-2">Terms are used as in <span>[<a href="#RFC6749" class="cite xref">RFC6749</a>]</span> and <span>[<a href="#RFC9110" class="cite xref">RFC9110</a>]</span>.<a href="#section-2-2" class="pilcrow">¶</a></p>
+<span class="break"></span><dl class="dlParallel" id="section-2-3">
+        <dt id="section-2-3.1">Capability:</dt>
+        <dd style="margin-left: 1.5em" id="section-2-3.2">
+          <p id="section-2-3.2.1">A client ability to process a particular optional protocol behavior.<a href="#section-2-3.2.1" class="pilcrow">¶</a></p>
+</dd>
+        <dd class="break"></dd>
+<dt id="section-2-3.3">Signal:</dt>
+        <dd style="margin-left: 1.5em" id="section-2-3.4">
+          <p id="section-2-3.4.1">The capability values a client conveys for a request.<a href="#section-2-3.4.1" class="pilcrow">¶</a></p>
+</dd>
+        <dd class="break"></dd>
+<dt id="section-2-3.5">Server:</dt>
+        <dd style="margin-left: 1.5em" id="section-2-3.6">
+          <p id="section-2-3.6.1">The authorization server or protected resource receiving the request.<a href="#section-2-3.6.1" class="pilcrow">¶</a></p>
+</dd>
+        <dd class="break"></dd>
+<dt id="section-2-3.7">Recognize:</dt>
+        <dd style="margin-left: 1.5em" id="section-2-3.8">
+          <p id="section-2-3.8.1">A server recognizes a value if it implements the corresponding server
+behavior. A client recognizes an advertised value if it implements the
+corresponding client processing.<a href="#section-2-3.8.1" class="pilcrow">¶</a></p>
+</dd>
+        <dd class="break"></dd>
+<dt id="section-2-3.9">Parameter endpoint:</dt>
+        <dd style="margin-left: 1.5em" id="section-2-3.10">
+          <p id="section-2-3.10.1">An endpoint where <a href="#carrier-table" class="auto internal xref">Table 1</a> assigns the request parameter as
+the carrier.<a href="#section-2-3.10.1" class="pilcrow">¶</a></p>
+</dd>
+      <dd class="break"></dd>
+</dl>
+</section>
+</div>
+<div id="values">
+<section id="section-3">
+      <h2 id="name-capability-values">
+<a href="#section-3" class="section-number selfRef">3. </a><a href="#name-capability-values" class="section-name selfRef">Capability Values</a>
+      </h2>
+<p id="section-3-1">A capability value is a bare token. The syntax uses ABNF <span>[<a href="#RFC5234" class="cite xref">RFC5234</a>]</span>, including
+its <code>ALPHA</code>, <code>DIGIT</code>, and <code>SP</code> core rules:<a href="#section-3-1" class="pilcrow">¶</a></p>
+<span id="name-capability-value-syntax"></span><figure id="figure-1">
+        <div class="lang-abnf sourcecode" id="section-3-2.1">
+<pre>
+capability        = ALPHA 0*511capability-char
+capability-char   = ALPHA / DIGIT / "-" / "_" / "." / ":"
+capability-list   = capability *( SP capability )
+</pre>
+</div>
+<figcaption><a href="#figure-1" class="selfRef">Figure 1</a>:
+<a href="#name-capability-value-syntax" class="selfRef">Capability value syntax</a>
+        </figcaption></figure>
+<p id="section-3-3">Both carriers use the same case-sensitive tokens. The 512-character limit
+matches the Token length every Structured Fields parser supports
+(<span><a href="https://rfc-editor.org/rfc/rfc9651#section-3.3.4" class="relref">Section 3.3.4</a> of [<a href="#RFC9651" class="cite xref">RFC9651</a>]</span>). A value <span class="bcp14">MUST</span> match <code>capability</code> and <span class="bcp14">MUST NOT</span>
+encode arguments. Periods and colons have no special meaning. For example,
+<code>timeout:30</code> would be one opaque token. It cannot supply a duration to a
+capability named <code>timeout</code>.<a href="#section-3-3" class="pilcrow">¶</a></p>
+<p id="section-3-4">Each value is valid both as a sequence of <code>NQCHAR</code> in an OAuth parameter
+(<span><a href="https://rfc-editor.org/rfc/rfc6749#appendix-A" class="relref">Appendix A</a> of [<a href="#RFC6749" class="cite xref">RFC6749</a>]</span>) and as an <code>sf-token</code> (<span>[<a href="#RFC9651" class="cite xref">RFC9651</a>]</span>).
+The list delimiters differ.
+For example, the form-encoded parameter <code>client_capabilities=a+b</code> and
+the HTTP field <code>OAuth-Client-Capabilities: a, b</code> convey the same two
+values if both apply. A comma is invalid in the decoded parameter.<a href="#section-3-4" class="pilcrow">¶</a></p>
+<p id="section-3-5">In both carriers and in discovery metadata, order has no significance.
+A recipient <span class="bcp14">MUST</span> count repeated values only once and <span class="bcp14">MUST</span> ignore individual
+values it does not recognize. An unknown but syntactically valid value does
+not invalidate the list. <a href="#carriers" class="auto internal xref">Section 5</a> and <a href="#discovery" class="auto internal xref">Section 6</a> define how to handle
+malformed lists.<a href="#section-3-5" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="invariants">
+<section id="section-4">
+      <h2 id="name-capability-semantics">
+<a href="#section-4" class="section-number selfRef">4. </a><a href="#name-capability-semantics" class="section-name selfRef">Capability Semantics</a>
+      </h2>
+<p id="section-4-1">A client signals that it can process each listed behavior, on its own or
+with another component. For example, an agent can relay a challenge to a
+client that completes it. A list implies no preference or ability to combine
+behaviors beyond what their specifications define (<a href="#extension-contents" class="auto internal xref">Section 7.2</a>).<a href="#section-4-1" class="pilcrow">¶</a></p>
+<div id="precedence">
+<section id="section-4.1">
+        <h3 id="name-effective-capability-set">
+<a href="#section-4.1" class="section-number selfRef">4.1. </a><a href="#name-effective-capability-set" class="section-name selfRef">Effective Capability Set</a>
+        </h3>
+<p id="section-4.1-1">A server <span class="bcp14">MUST</span> determine the effective capability set for a request by parsing
+the applicable carrier (<a href="#carriers" class="auto internal xref">Section 5</a>) and keeping the distinct values whose
+behaviors it implements and whose definitions apply to that request and
+carrier. A server <span class="bcp14">MUST</span> ignore other values without rejecting the request on
+their account. An absent, empty, or invalid signal contributes no values.
+The effective set describes only what the request conveys. A request
+for which no carrier is defined has no effective set.<a href="#section-4.1-1" class="pilcrow">¶</a></p>
+<p id="section-4.1-2">For example, suppose a server implements <code>a</code> at the authorization endpoint
+and <code>b</code> at the token endpoint. On a token request carrying
+<code>client_capabilities=a+b+x</code>, where <code>x</code> is unknown, the effective set
+contains only <code>b</code>. Sharing an implementation across endpoints does not
+change which values apply.<a href="#section-4.1-2" class="pilcrow">¶</a></p>
+<p id="section-4.1-3">An extension <span class="bcp14">MAY</span> define an independent means of establishing client support,
+such as a deployment agreement. The extension defines when that evidence
+applies and how it affects processing. It does not change the effective set.<a href="#section-4.1-3" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="server-behavior">
+<section id="section-4.2">
+        <h3 id="name-server-behavior">
+<a href="#section-4.2" class="section-number selfRef">4.2. </a><a href="#name-server-behavior" class="section-name selfRef">Server Behavior</a>
+        </h3>
+<p id="section-4.2-1">Capabilities can influence how security requirements are satisfied, but
+never which requirements apply. A server <span class="bcp14">MAY</span> use the effective set to select
+among paths that meet those requirements. It <span class="bcp14">MAY</span> decline to exercise a
+behavior even when both parties signal support. If no available path meets
+the requirements, the server <span class="bcp14">MUST</span> refuse the request.<a href="#section-4.2-1" class="pilcrow">¶</a></p>
+<p id="section-4.2-2">For each applicable capability absent from the set, the server <span class="bcp14">MUST</span> apply
+the extension's absent-signal rules (<a href="#extension-contents" class="auto internal xref">Section 7.2</a>). These can
+provide another path, allow independent evidence of support, or require
+refusal. This specification defines no error for an absent capability.<a href="#section-4.2-2" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="signal-scope">
+<section id="section-4.3">
+        <h3 id="name-scope-of-a-signal">
+<a href="#section-4.3" class="section-number selfRef">4.3. </a><a href="#name-scope-of-a-signal" class="section-name selfRef">Scope of a Signal</a>
+        </h3>
+<p id="section-4.3-1">A signal applies to the request that carries it. A server <span class="bcp14">MUST NOT</span> infer
+that a later request signals a capability because an earlier one did.<a href="#section-4.3-1" class="pilcrow">¶</a></p>
+<p id="section-4.3-2">An extension <span class="bcp14">MAY</span> define protocol state or commitments resulting from a
+signal and <span class="bcp14">MAY</span> require a subsequent request to signal particular values
+to continue the interaction. The base mechanism imposes no consistency
+check across requests.<a href="#section-4.3-2" class="pilcrow">¶</a></p>
+<p id="section-4.3-3">For example, signaling a value on an authorization request can commit
+the client to repeat it on the resulting token request. If the
+value is missing from that request's effective set, the extension can
+require an error. After a successful opt-in, a poll can continue the
+interaction using a handle issued by the server without repeating the signal.<a href="#section-4.3-3" class="pilcrow">¶</a></p>
+<p id="section-4.3-4">All extensions using these signals <span class="bcp14">MUST</span> conform to CAP-1 through CAP-3,
+including when they define consequences for subsequent requests or other
+means of establishing support.<a href="#section-4.3-4" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="cap-1">
+<section id="section-4.4">
+        <h3 id="name-cap-1-security-requirements">
+<a href="#section-4.4" class="section-number selfRef">4.4. </a><a href="#name-cap-1-security-requirements" class="section-name selfRef">CAP-1: Security Requirements Are Independent of Capability Signals</a>
+        </h3>
+<p id="section-4.4-1">A server <span class="bcp14">MUST</span> determine the required assurance independently of the effective
+set. A capability <span class="bcp14">MUST</span> only enable optional server behavior. Removing a capability
+value from the effective capability set <span class="bcp14">MUST NOT</span> cause a server to apply weaker
+client authentication, weaker sender constraining, weaker user authentication,
+or a more permissive policy than it would have applied had the value never been
+defined.<a href="#section-4.4-1" class="pilcrow">¶</a></p>
+<p id="section-4.4-2">Adding a capability value <span class="bcp14">MUST NOT</span> lower the assurance a server requires, or
+lead it to accept weaker client authentication, sender constraining, or user
+authentication than that assurance demands.<a href="#section-4.4-2" class="pilcrow">¶</a></p>
+<p id="section-4.4-3">A capability <span class="bcp14">MUST NOT</span> enable a security check on behavior that occurs whether
+or not the value is present, including stricter validation of the client's own
+requests, because removing the value would remove the check. A behavior that a
+capability enables can carry checks of its own, such as sender-constraining an
+artifact that only that behavior issues. A server <span class="bcp14">MUST</span> apply those checks
+whenever it exercises the behavior.<a href="#section-4.4-3" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="cap-2">
+<section id="section-4.5">
+        <h3 id="name-cap-2-capability-signals-do">
+<a href="#section-4.5" class="section-number selfRef">4.5. </a><a href="#name-cap-2-capability-signals-do" class="section-name selfRef">CAP-2: Capability Signals Do Not Authorize</a>
+        </h3>
+<p id="section-4.5-1">A capability <span class="bcp14">MUST NOT</span> establish what a client is permitted to obtain or be
+accepted as evidence in an authorization decision. Servers <span class="bcp14">MUST NOT</span> grant
+scope, relax consent requirements, or extend token lifetimes on the basis of a
+signaled capability.<a href="#section-4.5-1" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="cap-3">
+<section id="section-4.6">
+        <h3 id="name-cap-3-servers-do-not-rely-o">
+<a href="#section-4.6" class="section-number selfRef">4.6. </a><a href="#name-cap-3-servers-do-not-rely-o" class="section-name selfRef">CAP-3: Servers Do Not Rely on Capability Signals Being True</a>
+        </h3>
+<p id="section-4.6-1">A server <span class="bcp14">MUST NOT</span> rely on a capability signal being truthful. The security
+properties of the enabled behavior <span class="bcp14">MUST</span> hold even when the client does not
+implement the capability, and when a party other than the client asserts it,
+including one that relays the enabled behavior to someone else. A capability
+<span class="bcp14">MUST NOT</span> substitute for client authentication, proof of possession, protocol
+validation, or other evidence required by the behavior it enables.<a href="#section-4.6-1" class="pilcrow">¶</a></p>
+</section>
+</div>
+</section>
+</div>
+<div id="carriers">
+<section id="section-5">
+      <h2 id="name-capability-signaling">
+<a href="#section-5" class="section-number selfRef">5. </a><a href="#name-capability-signaling" class="section-name selfRef">Capability Signaling</a>
+      </h2>
+<p id="section-5-1">The request's purpose determines its carrier, even when the request uses
+an access token. A client <span class="bcp14">MUST</span> use only the assigned carrier to signal
+capabilities. A server <span class="bcp14">MUST</span> ignore a signal in any other carrier.<a href="#section-5-1" class="pilcrow">¶</a></p>
+<span id="name-carrier-by-request-type"></span><div id="carrier-table">
+<table class="center" id="table-1">
+        <caption>
+<a href="#table-1" class="selfRef">Table 1</a>:
+<a href="#name-carrier-by-request-type" class="selfRef">Carrier by request type</a>
+        </caption>
+<thead>
+          <tr>
+            <th class="text-left" rowspan="1" colspan="1">Request</th>
+            <th class="text-left" rowspan="1" colspan="1">Carrier</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="text-left" rowspan="1" colspan="1">Authorization or token request</td>
+            <td class="text-left" rowspan="1" colspan="1">Request parameter (<a href="#param" class="auto internal xref">Section 5.1</a>)</td>
+          </tr>
+          <tr>
+            <td class="text-left" rowspan="1" colspan="1">Pushed authorization request (PAR)</td>
+            <td class="text-left" rowspan="1" colspan="1">Request parameter for the represented authorization request (<a href="#param-assembly" class="auto internal xref">Section 5.1.2</a>)</td>
+          </tr>
+          <tr>
+            <td class="text-left" rowspan="1" colspan="1">Other OAuth request for which an extension defines the parameter</td>
+            <td class="text-left" rowspan="1" colspan="1">Request parameter in the location the extension specifies</td>
+          </tr>
+          <tr>
+            <td class="text-left" rowspan="1" colspan="1">Protected resource request, including UserInfo (Section 5.3 of <span>[<a href="#OIDC" class="cite xref">OIDC</a>]</span>)</td>
+            <td class="text-left" rowspan="1" colspan="1">HTTP field (<a href="#field" class="auto internal xref">Section 5.2</a>)</td>
+          </tr>
+          <tr>
+            <td class="text-left" rowspan="1" colspan="1">Other authorization server request</td>
+            <td class="text-left" rowspan="1" colspan="1">None</td>
+          </tr>
+        </tbody>
+      </table>
+</div>
+<p id="section-5-3">A protected resource request accesses protected data or invokes a protected
+operation. An authorization server can host such a resource. Introspection
+<span>[<a href="#RFC7662" class="cite xref">RFC7662</a>]</span>, revocation <span>[<a href="#RFC7009" class="cite xref">RFC7009</a>]</span>, registration <span>[<a href="#RFC7591" class="cite xref">RFC7591</a>]</span>, client
+configuration <span>[<a href="#RFC7592" class="cite xref">RFC7592</a>]</span>, and device authorization <span>[<a href="#RFC8628" class="cite xref">RFC8628</a>]</span> are OAuth
+operations, even when an endpoint is itself protected. They have no carrier
+unless an extension defines the parameter there.<a href="#section-5-3" class="pilcrow">¶</a></p>
+<div id="param">
+<section id="section-5.1">
+        <h3 id="name-request-parameter">
+<a href="#section-5.1" class="section-number selfRef">5.1. </a><a href="#name-request-parameter" class="section-name selfRef">Request Parameter</a>
+        </h3>
+<p id="section-5.1-1">The <span class="bcp14">OPTIONAL</span> <code>client_capabilities</code> parameter contains a <code>capability-list</code>
+(<a href="#values" class="auto internal xref">Section 3</a>). A client <span class="bcp14">MUST</span> send at most one occurrence and <span class="bcp14">MUST NOT</span>
+send an empty value. With no values to signal, it omits the parameter.
+The same rule applies inside a Request Object.<a href="#section-5.1-1" class="pilcrow">¶</a></p>
+<p id="section-5.1-2">The authorization and token endpoints ignore unknown request parameters
+(Sections 3.1 and 3.2 of <span>[<a href="#RFC6749" class="cite xref">RFC6749</a>]</span>). An extension <span class="bcp14">MAY</span> define this parameter
+at another OAuth endpoint only if the endpoint specification requires
+ignoring unrecognized request parameters, as <span><a href="https://rfc-editor.org/rfc/rfc8628#section-3.1" class="relref">Section 3.1</a> of [<a href="#RFC8628" class="cite xref">RFC8628</a>]</span> does.<a href="#section-5.1-2" class="pilcrow">¶</a></p>
+<div id="param-processing">
+<section id="section-5.1.1">
+          <h4 id="name-processing-the-parameter">
+<a href="#section-5.1.1" class="section-number selfRef">5.1.1. </a><a href="#name-processing-the-parameter" class="section-name selfRef">Processing the Parameter</a>
+          </h4>
+<p id="section-5.1.1-1">An authorization server processes the parameter as follows:<a href="#section-5.1.1-1" class="pilcrow">¶</a></p>
+<ol start="1" type="1" class="normal type-1" id="section-5.1.1-2">
+<li id="section-5.1.1-2.1">
+              <p id="section-5.1.1-2.1.1">Select the source. Use the query component for an authorization GET and
+the form body for an authorization POST, PAR, or token request. For other
+endpoints use the extension's specified location. <a href="#param-assembly" class="auto internal xref">Section 5.1.2</a>
+takes precedence when a Request Object or <code>request_uri</code> is used. Ignore
+copies outside the selected source, including for counting occurrences.<a href="#section-5.1.1-2.1.1" class="pilcrow">¶</a></p>
+</li>
+            <li id="section-5.1.1-2.2">
+              <p id="section-5.1.1-2.2.1">Decode form parameters as <code>application/x-www-form-urlencoded</code> or use the
+decoded JSON member in a Request Object. Disregard empty strings. If more
+than one occurrence remains, the server <span class="bcp14">MUST</span> reject the request with
+<code>invalid_request</code> (Sections 4.1.2.1 and 5.2 of <span>[<a href="#RFC6749" class="cite xref">RFC6749</a>]</span> and
+<span><a href="https://rfc-editor.org/rfc/rfc9126#section-2.3" class="relref">Section 2.3</a> of [<a href="#RFC9126" class="cite xref">RFC9126</a>]</span>). Choosing among copies could give different
+components different sets.<a href="#section-5.1.1-2.2.1" class="pilcrow">¶</a></p>
+</li>
+            <li id="section-5.1.1-2.3">
+              <p id="section-5.1.1-2.3.1">Parse the remaining string as a <code>capability-list</code>. A single space
+separates values. A syntax error or a JSON type other than string,
+including <code>null</code>, invalidates the entire parameter. The server <span class="bcp14">MUST</span>
+treat it as absent and <span class="bcp14">MUST NOT</span> reject the request solely for that
+invalidity, subject to <a href="#limits" class="auto internal xref">Section 5.3</a>.<a href="#section-5.1.1-2.3.1" class="pilcrow">¶</a></p>
+</li>
+          </ol>
+<p id="section-5.1.1-3">For example, <code>client_capabilities=&amp;client_capabilities=b</code> supplies <code>b</code>.
+In <code>client_capabilities=b&amp;client_capabilities=%20</code>, the space is nonempty,
+so the server rejects the repeated parameter before checking list syntax.
+A single <code>client_capabilities=b++c</code> contains two consecutive
+spaces after decoding. It contributes no capabilities.<a href="#section-5.1.1-3" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="param-assembly">
+<section id="section-5.1.2">
+          <h4 id="name-request-objects-and-pushed-">
+<a href="#section-5.1.2" class="section-number selfRef">5.1.2. </a><a href="#name-request-objects-and-pushed-" class="section-name selfRef">Request Objects and Pushed Requests</a>
+          </h4>
+<p id="section-5.1.2-1">Process duplicate JWT claim names under <span><a href="https://rfc-editor.org/rfc/rfc7519#section-4" class="relref">Section 4</a> of [<a href="#RFC7519" class="cite xref">RFC7519</a>]</span> before
+selecting a source.<a href="#section-5.1.2-1" class="pilcrow">¶</a></p>
+<span id="name-source-used-with-a-request-"></span><table class="center" id="table-2">
+            <caption>
+<a href="#table-2" class="selfRef">Table 2</a>:
+<a href="#name-source-used-with-a-request-" class="selfRef">Source used with a Request Object or pushed request</a>
+            </caption>
+<thead>
+              <tr>
+                <th class="text-left" rowspan="1" colspan="1">How the request is processed</th>
+                <th class="text-left" rowspan="1" colspan="1">Parameter source</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="text-left" rowspan="1" colspan="1">Request Object under <span><a href="https://rfc-editor.org/rfc/rfc9101#section-6.3" class="relref">Section 6.3</a> of [<a href="#RFC9101" class="cite xref">RFC9101</a>]</span>
+</td>
+                <td class="text-left" rowspan="1" colspan="1">Use only the Request Object.</td>
+              </tr>
+              <tr>
+                <td class="text-left" rowspan="1" colspan="1">OpenID Connect assembly (Section 6.3.3 of <span>[<a href="#OIDC" class="cite xref">OIDC</a>]</span>)</td>
+                <td class="text-left" rowspan="1" colspan="1">If the Request Object contains <code>client_capabilities</code>, whatever its JSON type, use that member. An empty string contributes no values. Use the outside request parameters only when the member is absent.</td>
+              </tr>
+              <tr>
+                <td class="text-left" rowspan="1" colspan="1">Pushed request carrying a Request Object (<span><a href="https://rfc-editor.org/rfc/rfc9126#section-3" class="relref">Section 3</a> of [<a href="#RFC9126" class="cite xref">RFC9126</a>]</span>)</td>
+                <td class="text-left" rowspan="1" colspan="1">At push time, use only the Request Object.</td>
+              </tr>
+              <tr>
+                <td class="text-left" rowspan="1" colspan="1">Authorization request using a <code>request_uri</code> issued by the pushed authorization request endpoint (<span><a href="https://rfc-editor.org/rfc/rfc9126#section-4" class="relref">Section 4</a> of [<a href="#RFC9126" class="cite xref">RFC9126</a>]</span>)</td>
+                <td class="text-left" rowspan="1" colspan="1">Use only the value selected at push time, if any, including under OpenID Connect assembly.</td>
+              </tr>
+            </tbody>
+          </table>
+<p id="section-5.1.2-3">Validate the parameter at push time. A push has no effective set of its own.
+Determine applicability for the authorization request it represents.
+A value alongside the resulting <code>request_uri</code> cannot add to or replace
+the pushed values, even when the push contained no signal. These rules
+select the parameter without relaxing the validation requirements of
+<span>[<a href="#RFC9101" class="cite xref">RFC9101</a>]</span> or <span>[<a href="#RFC9126" class="cite xref">RFC9126</a>]</span>.<a href="#section-5.1.2-3" class="pilcrow">¶</a></p>
+</section>
+</div>
+</section>
+</div>
+<div id="field">
+<section id="section-5.2">
+        <h3 id="name-http-field">
+<a href="#section-5.2" class="section-number selfRef">5.2. </a><a href="#name-http-field" class="section-name selfRef">HTTP Field</a>
+        </h3>
+<p id="section-5.2-1">A client <span class="bcp14">MAY</span> send <code>OAuth-Client-Capabilities</code> on a protected resource request.
+The field is a Structured Fields List <span>[<a href="#RFC9651" class="cite xref">RFC9651</a>]</span>. A sender <span class="bcp14">MUST</span> use Token
+Items matching <code>capability</code>, without parameters, for every member.<a href="#section-5.2-1" class="pilcrow">¶</a></p>
+<p id="section-5.2-2">A recipient <span class="bcp14">MUST</span> parse the field as a List under <span>[<a href="#RFC9651" class="cite xref">RFC9651</a>]</span>, combining
+field lines per <span><a href="https://rfc-editor.org/rfc/rfc9110#section-5.3" class="relref">Section 5.3</a> of [<a href="#RFC9110" class="cite xref">RFC9110</a>]</span>. It <span class="bcp14">MUST</span> ignore member parameters.
+If parsing fails or any member is not a Token Item matching <code>capability</code>,
+the recipient <span class="bcp14">MUST</span> treat the entire field as absent.<a href="#section-5.2-2" class="pilcrow">¶</a></p>
+<p id="section-5.2-3">For example, <code>a, b;v=1</code> conveys <code>a</code> and <code>b</code>. In <code>a, "b"</code>, the second
+member is a String, so even <code>a</code> is lost. The same result follows if
+those members arrive on separate field lines.<a href="#section-5.2-3" class="pilcrow">¶</a></p>
+<div id="field-caching">
+<section id="section-5.2.1">
+          <h4 id="name-caching-and-cors">
+<a href="#section-5.2.1" class="section-number selfRef">5.2.1. </a><a href="#name-caching-and-cors" class="section-name selfRef">Caching and CORS</a>
+          </h4>
+<p id="section-5.2.1-1">A server <span class="bcp14">MUST</span> list <code>OAuth-Client-Capabilities</code> in the <code>Vary</code> field, or send
+<code>Vary: *</code> (<span><a href="https://rfc-editor.org/rfc/rfc9110#section-12.5.5" class="relref">Section 12.5.5</a> of [<a href="#RFC9110" class="cite xref">RFC9110</a>]</span>), on every response whose status code,
+header fields, or content could have differed had the request carried, omitted,
+or changed the <code>OAuth-Client-Capabilities</code> field. This includes a response to a
+request that omits the field.<a href="#section-5.2.1-1" class="pilcrow">¶</a></p>
+<p id="section-5.2.1-2">If independent evidence of support affects the response, the resource also
+needs to prevent reuse across requests for which that evidence differs.<a href="#section-5.2.1-2" class="pilcrow">¶</a></p>
+<p id="section-5.2.1-3">A protected resource that advertises <code>client_capabilities_supported</code>
+(<a href="#discovery" class="auto internal xref">Section 6</a>) <span class="bcp14">MUST</span> allow the <code>OAuth-Client-Capabilities</code> field in any
+Cross-Origin Resource Sharing (CORS) preflight that it would allow if the
+preflight did not name the field. This never requires it to allow an origin,
+method, or other header that it would not otherwise allow.<a href="#section-5.2.1-3" class="pilcrow">¶</a></p>
+<p id="section-5.2.1-4">A browser-based client <span class="bcp14">SHOULD NOT</span> send the field on a cross-origin request
+unless it knows that the protected resource allows the field, for example
+because the resource advertises <code>client_capabilities_supported</code>.<a href="#section-5.2.1-4" class="pilcrow">¶</a></p>
+<p id="section-5.2.1-5">The field is not CORS-safelisted <span>[<a href="#FETCH" class="cite xref">FETCH</a>]</span>. For a request with credentials
+mode <code>include</code>, a wildcard in <code>Access-Control-Allow-Headers</code> does not cover
+the field.<a href="#section-5.2.1-5" class="pilcrow">¶</a></p>
+</section>
+</div>
+</section>
+</div>
+<div id="limits">
+<section id="section-5.3">
+        <h3 id="name-limits">
+<a href="#section-5.3" class="section-number selfRef">5.3. </a><a href="#name-limits" class="section-name selfRef">Limits</a>
+        </h3>
+<p id="section-5.3-1">Servers <span class="bcp14">MUST</span> bound the input size and resources consumed parsing a signal.
+On exceeding a limit, a server <span class="bcp14">MUST</span> treat the entire signal as absent or
+reject the request using an error appropriate to the endpoint. It <span class="bcp14">MUST NOT</span>
+process a partial list.<a href="#section-5.3-1" class="pilcrow">¶</a></p>
+</section>
+</div>
+</section>
+</div>
+<div id="discovery">
+<section id="section-6">
+      <h2 id="name-capability-discovery">
+<a href="#section-6" class="section-number selfRef">6. </a><a href="#name-capability-discovery" class="section-name selfRef">Capability Discovery</a>
+      </h2>
+<p id="section-6-1">The <span class="bcp14">OPTIONAL</span> <code>client_capabilities_supported</code> member of authorization server
+metadata <span>[<a href="#RFC8414" class="cite xref">RFC8414</a>]</span> and protected resource metadata <span>[<a href="#RFC9728" class="cite xref">RFC9728</a>]</span> is a JSON
+array of strings. Each string names a capability the server recognizes and
+supports where its definition applies. A client <span class="bcp14">MUST</span> ignore the whole member
+if it is not an array or any element fails the string type or <code>capability</code>
+syntax check.<a href="#section-6-1" class="pilcrow">¶</a></p>
+<p id="section-6-2">Authorization server metadata covers that server's parameter endpoints.
+A hosted protected resource such as UserInfo uses its own protected resource
+metadata. Advertising a value promises no particular response. An empty list
+advertises no values. An omitted member supplies no information about support.<a href="#section-6-2" class="pilcrow">¶</a></p>
+<p id="section-6-3">Unless an extension specifies otherwise, a client <span class="bcp14">MAY</span> signal an applicable
+capability without retrieving metadata and even if a published list omits
+the value, subject to <a href="#field-caching" class="auto internal xref">Section 5.2.1</a>. Extensions <span class="bcp14">MAY</span> impose stronger
+discovery requirements. Discovery of a capability and discovery of the
+underlying extension are separate unless the extension explicitly equates
+them.<a href="#section-6-3" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="extension-guidance">
+<section id="section-7">
+      <h2 id="name-defining-capabilities">
+<a href="#section-7" class="section-number selfRef">7. </a><a href="#name-defining-capabilities" class="section-name selfRef">Defining Capabilities</a>
+      </h2>
+<div id="eligibility">
+<section id="section-7.1">
+        <h3 id="name-eligibility">
+<a href="#section-7.1" class="section-number selfRef">7.1. </a><a href="#name-eligibility" class="section-name selfRef">Eligibility</a>
+        </h3>
+<p id="section-7.1-1">A capability <span class="bcp14">MUST</span> satisfy CAP-1 through CAP-3 (<a href="#invariants" class="auto internal xref">Section 4</a>) and serve
+at least one of these purposes:<a href="#section-7.1-1" class="pilcrow">¶</a></p>
+<span class="break"></span><dl class="dlParallel" id="section-7.1-2">
+          <dt id="section-7.1-2.1">Response compatibility:</dt>
+          <dd style="margin-left: 1.5em" id="section-7.1-2.2">
+            <p id="section-7.1-2.2.1">A server could otherwise return a response the client cannot process.<a href="#section-7.1-2.2.1" class="pilcrow">¶</a></p>
+</dd>
+          <dd class="break"></dd>
+<dt id="section-7.1-2.3">Protocol path selection:</dt>
+          <dd style="margin-left: 1.5em" id="section-7.1-2.4">
+            <p id="section-7.1-2.4.1">A server choosing among paths could otherwise initiate an interaction
+the client cannot complete. The choice must affect the ability to complete
+the operation, beyond convenience or preference.<a href="#section-7.1-2.4.1" class="pilcrow">¶</a></p>
+</dd>
+        <dd class="break"></dd>
+</dl>
+<p id="section-7.1-3">For example, an unrecognized error can cause an older client to abandon a
+request instead of polling. In a different case a client understands a
+challenge but cannot present it to the user in its current environment.
+A server with several acceptable paths can use that distinction to choose
+one the client can complete.<a href="#section-7.1-3" class="pilcrow">¶</a></p>
+<p id="section-7.1-4">A common signal is useful when multiple extensions need such distinctions.
+An extra response member that clients already ignore rarely qualifies
+(Sections 4.1.2 and 5.1 of <span>[<a href="#RFC6749" class="cite xref">RFC6749</a>]</span>). If all clients can follow a rule
+conditioned on server metadata, that rule may suffice. A client choosing a
+specific option can name it directly in an extension parameter.<a href="#section-7.1-4" class="pilcrow">¶</a></p>
+<p id="section-7.1-5">Application features, rollout cohorts, protocol versions, authorization
+attributes, and claims of security conformance are outside this registry.<a href="#section-7.1-5" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="extension-contents">
+<section id="section-7.2">
+        <h3 id="name-what-an-extension-defines">
+<a href="#section-7.2" class="section-number selfRef">7.2. </a><a href="#name-what-an-extension-defines" class="section-name selfRef">What an Extension Defines</a>
+        </h3>
+<p id="section-7.2-1">A specification defining a capability <span class="bcp14">MUST</span> describe:<a href="#section-7.2-1" class="pilcrow">¶</a></p>
+<ol start="1" type="1" class="normal type-1" id="section-7.2-2">
+<li id="section-7.2-2.1">
+            <p id="section-7.2-2.1.1">The processing ability the client asserts.<a href="#section-7.2-2.1.1" class="pilcrow">¶</a></p>
+</li>
+          <li id="section-7.2-2.2">
+            <p id="section-7.2-2.2.1">The requests, endpoints, and carriers where the value applies.<a href="#section-7.2-2.2.1" class="pilcrow">¶</a></p>
+</li>
+          <li id="section-7.2-2.3">
+            <p id="section-7.2-2.3.1">The behaviors the server can select and any discovery requirements.<a href="#section-7.2-2.3.1" class="pilcrow">¶</a></p>
+</li>
+          <li id="section-7.2-2.4">
+            <p id="section-7.2-2.4.1">Safe processing in the absence of the value, including any independent
+basis for establishing support.<a href="#section-7.2-2.4.1" class="pilcrow">¶</a></p>
+</li>
+          <li id="section-7.2-2.5">
+            <p id="section-7.2-2.5.1">Dependencies, combinations, and conflicts with other capabilities. When
+replacing an existing signal, specify how peers discover and process each
+signal, including conflicting indications.<a href="#section-7.2-2.5.1" class="pilcrow">¶</a></p>
+</li>
+          <li id="section-7.2-2.6">
+            <p id="section-7.2-2.6.1">Any state or commitment created, which subsequent requests require a
+signal, and the outcome when it is omitted.<a href="#section-7.2-2.6.1" class="pilcrow">¶</a></p>
+</li>
+          <li id="section-7.2-2.7">
+            <p id="section-7.2-2.7.1">The effects of incorrect, injected, or removed assertions, including
+resource costs, and the protections the extension requires.<a href="#section-7.2-2.7.1" class="pilcrow">¶</a></p>
+</li>
+        </ol>
+</section>
+</div>
+<div id="naming">
+<section id="section-7.3">
+        <h3 id="name-naming">
+<a href="#section-7.3" class="section-number selfRef">7.3. </a><a href="#name-naming" class="section-name selfRef">Naming</a>
+        </h3>
+<p id="section-7.3-1">Name a specific behavior, such as the ability to process a deferred response.
+An extension can define several values when clients can implement behaviors
+separately. An incompatible change that could cause a client to receive a
+response it cannot process needs a new value. Avoid document revision
+numbers.<a href="#section-7.3-1" class="pilcrow">¶</a></p>
+<p id="section-7.3-2">Extensions <span class="bcp14">SHOULD</span> register stable values (<a href="#iana-registry" class="auto internal xref">Section 10.1</a>). Use of
+unregistered values <span class="bcp14">SHOULD</span> be confined to parties that agree on their
+meaning and applicability. A collision can cause a failed exchange even
+when both parties recognize the same token.<a href="#section-7.3-2" class="pilcrow">¶</a></p>
+</section>
+</div>
+</section>
+</div>
+<div id="security-considerations">
+<section id="section-8">
+      <h2 id="name-security-considerations">
+<a href="#section-8" class="section-number selfRef">8. </a><a href="#name-security-considerations" class="section-name selfRef">Security Considerations</a>
+      </h2>
+<p id="section-8-1">See <span><a href="https://rfc-editor.org/rfc/rfc6749#section-10" class="relref">Section 10</a> of [<a href="#RFC6749" class="cite xref">RFC6749</a>]</span> and <span>[<a href="#RFC9700" class="cite xref">RFC9700</a>]</span> for general OAuth security
+considerations. <a href="#invariants" class="auto internal xref">Section 4</a> governs both the enabled behavior and the
+fallback.<a href="#section-8-1" class="pilcrow">¶</a></p>
+<div id="unverified-signals">
+<section id="section-8.1">
+        <h3 id="name-false-assertions-and-author">
+<a href="#section-8.1" class="section-number selfRef">8.1. </a><a href="#name-false-assertions-and-author" class="section-name selfRef">False Assertions and Authorization</a>
+        </h3>
+<p id="section-8.1-1">Client authentication or a signed Request Object can establish who made an
+assertion without proving it true. Servers <span class="bcp14">MUST NOT</span> treat a signal as
+evidence of client identity, software version, or trustworthiness. Using
+it to grant more access or to lower required assurance would let a sender
+choose its own privileges or bypass a check (CAP-2 and CAP-1).<a href="#section-8.1-1" class="pilcrow">¶</a></p>
+<p id="section-8.1-2">A party holding a stolen credential can assert support, obtain a challenge,
+and relay it to another user. Under CAP-3 the extension's validation must
+remain effective against that party. For a transaction, approval for one
+operation cannot suffice for another.<a href="#section-8.1-2" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="downgrade">
+<section id="section-8.2">
+        <h3 id="name-stripping-and-injection">
+<a href="#section-8.2" class="section-number selfRef">8.2. </a><a href="#name-stripping-and-injection" class="section-name selfRef">Stripping and Injection</a>
+        </h3>
+<p id="section-8.2-1">A user agent can alter an unprotected authorization URI. An intermediary
+terminating TLS can change the HTTP field. A standard DPoP proof does not
+cover the field (<span><a href="https://rfc-editor.org/rfc/rfc9449#section-4.2" class="relref">Section 4.2</a> of [<a href="#RFC9449" class="cite xref">RFC9449</a>]</span>). Removal can deny functionality.
+Injection can elicit an incompatible response or create a commitment whose
+later violation causes an error. CAP-1 and the fallback in
+<a href="#extension-contents" class="auto internal xref">Section 7.2</a> prevent a downgrade in either case.<a href="#section-8.2-1" class="pilcrow">¶</a></p>
+<p id="section-8.2-2">A client can place the signal inside a signed Request Object or a pushed
+request. Where an attacker can substitute a plain request, protection depends
+on the server enforcing the chosen mechanism (<span><a href="https://rfc-editor.org/rfc/rfc9101#section-10.5" class="relref">Section 10.5</a> of [<a href="#RFC9101" class="cite xref">RFC9101</a>]</span>
+and <span><a href="https://rfc-editor.org/rfc/rfc9126#section-5" class="relref">Section 5</a> of [<a href="#RFC9126" class="cite xref">RFC9126</a>]</span>). OpenID Connect assembly can still draw an
+omitted member from outside a signed object (<a href="#param-assembly" class="auto internal xref">Section 5.1.2</a>). An
+enforced push can protect omission as well as presence.<a href="#section-8.2-2" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="request-and-carrier-confusion">
+<section id="section-8.3">
+        <h3 id="name-request-and-carrier-confusi">
+<a href="#section-8.3" class="section-number selfRef">8.3. </a><a href="#name-request-and-carrier-confusi" class="section-name selfRef">Request and Carrier Confusion</a>
+        </h3>
+<p id="section-8.3-1">Reusing a cached capability list across requests can send a response to
+an instance that cannot process it. Combining a field with a parameter can
+let an intermediary override a protected source. Apply <a href="#carrier-table" class="auto internal xref">Table 1</a> and
+<a href="#param-assembly" class="auto internal xref">Section 5.1.2</a> before interpreting any extension-defined commitments
+(<a href="#signal-scope" class="auto internal xref">Section 4.3</a>).<a href="#section-8.3-1" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="dos">
+<section id="section-8.4">
+        <h3 id="name-resource-exhaustion">
+<a href="#section-8.4" class="section-number selfRef">8.4. </a><a href="#name-resource-exhaustion" class="section-name selfRef">Resource Exhaustion</a>
+        </h3>
+<p id="section-8.4-1">Parsing limits (<a href="#limits" class="auto internal xref">Section 5.3</a>) do not bound the cost of acting on even one
+value. A false assertion can allocate pending state or repeatedly trigger
+approval prompts. Extension authors need to consider limits on outstanding
+state, rate controls, and replay protections (<a href="#extension-contents" class="auto internal xref">Section 7.2</a>).<a href="#section-8.4-1" class="pilcrow">¶</a></p>
+</section>
+</div>
+</section>
+</div>
+<div id="privacy-considerations">
+<section id="section-9">
+      <h2 id="name-privacy-considerations">
+<a href="#section-9" class="section-number selfRef">9. </a><a href="#name-privacy-considerations" class="section-name selfRef">Privacy Considerations</a>
+      </h2>
+<p id="section-9-1">A set of capabilities can identify a release, deployment environment, or
+rollout cohort. Clients can reduce fingerprinting by signaling only abilities
+relevant to the request. Capability values <span class="bcp14">MUST NOT</span> encode information about
+a user or specific device. Extensions whose signals depend on the deployment
+environment <span class="bcp14">MUST</span> assess fingerprinting risk and <span class="bcp14">SHOULD</span> avoid disclosing
+implementation details in capability names.<a href="#section-9-1" class="pilcrow">¶</a></p>
+<p id="section-9-2">An authorization request that carries the capability set on the front channel,
+other than in an encrypted Request Object, exposes it to the user agent. If the
+set appears in the request URL, browser history and access logs can record it.
+When signaling a capability set in an authorization request, a client that
+considers the set sensitive <span class="bcp14">SHOULD</span> use a pushed authorization request
+<span>[<a href="#RFC9126" class="cite xref">RFC9126</a>]</span> or an encrypted Request Object <span>[<a href="#RFC9101" class="cite xref">RFC9101</a>]</span>. A signed but
+unencrypted Request Object provides integrity, not confidentiality.<a href="#section-9-2" class="pilcrow">¶</a></p>
+<p id="section-9-3">A client that follows a redirect can forward <code>OAuth-Client-Capabilities</code> to
+another origin. On a cross-origin redirect, Fetch removes <code>Authorization</code> but
+leaves a field such as this one in place (<span>[<a href="#FETCH" class="cite xref">FETCH</a>]</span>), so a destination that
+allows the field in its preflight receives the list the client chose for the
+original resource. A client that considers its list sensitive, or chooses it
+per resource, <span class="bcp14">SHOULD NOT</span> let such a redirect carry the field without
+re-evaluating it for the destination. With Fetch's "manual" redirect mode, a
+browser-based client cannot inspect the redirect target. It can use "error"
+mode to fail the request on any redirect (<span>[<a href="#FETCH" class="cite xref">FETCH</a>]</span>).<a href="#section-9-3" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="iana">
+<section id="section-10">
+      <h2 id="name-iana-considerations">
+<a href="#section-10" class="section-number selfRef">10. </a><a href="#name-iana-considerations" class="section-name selfRef">IANA Considerations</a>
+      </h2>
+<div id="iana-registry">
+<section id="section-10.1">
+        <h3 id="name-oauth-client-capabilities-r">
+<a href="#section-10.1" class="section-number selfRef">10.1. </a><a href="#name-oauth-client-capabilities-r" class="section-name selfRef">OAuth Client Capabilities Registry</a>
+        </h3>
+<p id="section-10.1-1">This specification requests that IANA establish an "OAuth Client Capabilities"
+registry in the "OAuth Parameters" registry group. Values are registered on a
+Specification Required basis as defined in <span><a href="https://rfc-editor.org/rfc/rfc8126#section-4.6" class="relref">Section 4.6</a> of [<a href="#RFC8126" class="cite xref">RFC8126</a>]</span>, which
+allows registration once a stable specification documents the value. An
+IETF-stream specification that will be published as an RFC can also use early
+allocation <span>[<a href="#RFC7120" class="cite xref">RFC7120</a>]</span>.<a href="#section-10.1-1" class="pilcrow">¶</a></p>
+<p id="section-10.1-2">The registry contains the following fields:<a href="#section-10.1-2" class="pilcrow">¶</a></p>
+<span class="break"></span><dl class="dlParallel" id="section-10.1-3">
+          <dt id="section-10.1-3.1">Capability Value:</dt>
+          <dd style="margin-left: 1.5em" id="section-10.1-3.2">
+            <p id="section-10.1-3.2.1">The token, conforming to the <code>capability</code> production in <a href="#values" class="auto internal xref">Section 3</a>.<a href="#section-10.1-3.2.1" class="pilcrow">¶</a></p>
+</dd>
+          <dd class="break"></dd>
+<dt id="section-10.1-3.3">Description:</dt>
+          <dd style="margin-left: 1.5em" id="section-10.1-3.4">
+            <p id="section-10.1-3.4.1">A brief description of the client behavior signaled by the value.<a href="#section-10.1-3.4.1" class="pilcrow">¶</a></p>
+</dd>
+          <dd class="break"></dd>
+<dt id="section-10.1-3.5">Status:</dt>
+          <dd style="margin-left: 1.5em" id="section-10.1-3.6">
+            <p id="section-10.1-3.6.1">Either <code>current</code> or <code>obsolete</code>. A value is registered as <code>current</code>. Its
+change controller can later ask IANA to set it to <code>obsolete</code> to record that a
+superseding value exists. An obsolete value remains registered.<a href="#section-10.1-3.6.1" class="pilcrow">¶</a></p>
+</dd>
+          <dd class="break"></dd>
+<dt id="section-10.1-3.7">Change Controller:</dt>
+          <dd style="margin-left: 1.5em" id="section-10.1-3.8">
+            <p id="section-10.1-3.8.1">For values defined in IETF stream documents, the IETF. Otherwise, the party
+responsible for the registration.<a href="#section-10.1-3.8.1" class="pilcrow">¶</a></p>
+</dd>
+          <dd class="break"></dd>
+<dt id="section-10.1-3.9">Specification Document(s):</dt>
+          <dd style="margin-left: 1.5em" id="section-10.1-3.10">
+            <p id="section-10.1-3.10.1">A reference to the document defining the value.<a href="#section-10.1-3.10.1" class="pilcrow">¶</a></p>
+</dd>
+        <dd class="break"></dd>
+</dl>
+<p id="section-10.1-4">The registry is initially empty. The referenced specification is the
+authority for carrier and endpoint applicability, dependencies, and
+absent-signal behavior.<a href="#section-10.1-4" class="pilcrow">¶</a></p>
+<p id="section-10.1-5">Designated experts should verify eligibility
+(<a href="#eligibility" class="auto internal xref">Section 7.1</a>), conformance to CAP-1 through CAP-3, and unambiguous
+processing in the referenced specification (<a href="#extension-contents" class="auto internal xref">Section 7.2</a>),
+particularly applicability and safe behavior when the value is absent.
+They should reject redundant definitions and names differing from an existing
+value only in case. They may consult the OAuth working group or its successor.
+Working group consensus is not required.<a href="#section-10.1-5" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="iana-params">
+<section id="section-10.2">
+        <h3 id="name-oauth-parameters-registry">
+<a href="#section-10.2" class="section-number selfRef">10.2. </a><a href="#name-oauth-parameters-registry" class="section-name selfRef">OAuth Parameters Registry</a>
+        </h3>
+<p id="section-10.2-1">This specification requests registration of the following value in the IANA
+"OAuth Parameters" registry established by <span>[<a href="#RFC6749" class="cite xref">RFC6749</a>]</span>:<a href="#section-10.2-1" class="pilcrow">¶</a></p>
+<span class="break"></span><dl class="dlParallel" id="section-10.2-2">
+          <dt id="section-10.2-2.1">Parameter Name:</dt>
+          <dd style="margin-left: 1.5em" id="section-10.2-2.2">
+            <p id="section-10.2-2.2.1"><code>client_capabilities</code><a href="#section-10.2-2.2.1" class="pilcrow">¶</a></p>
+</dd>
+          <dd class="break"></dd>
+<dt id="section-10.2-2.3">Parameter Usage Location:</dt>
+          <dd style="margin-left: 1.5em" id="section-10.2-2.4">
+            <p id="section-10.2-2.4.1">authorization request, token request<a href="#section-10.2-2.4.1" class="pilcrow">¶</a></p>
+</dd>
+          <dd class="break"></dd>
+<dt id="section-10.2-2.5">Change Controller:</dt>
+          <dd style="margin-left: 1.5em" id="section-10.2-2.6">
+            <p id="section-10.2-2.6.1">IETF<a href="#section-10.2-2.6.1" class="pilcrow">¶</a></p>
+</dd>
+          <dd class="break"></dd>
+<dt id="section-10.2-2.7">Specification Document(s):</dt>
+          <dd style="margin-left: 1.5em" id="section-10.2-2.8">
+            <p id="section-10.2-2.8.1">This specification, <a href="#param" class="auto internal xref">Section 5.1</a><a href="#section-10.2-2.8.1" class="pilcrow">¶</a></p>
+</dd>
+        <dd class="break"></dd>
+</dl>
+</section>
+</div>
+<div id="iana-as-metadata">
+<section id="section-10.3">
+        <h3 id="name-oauth-authorization-server-">
+<a href="#section-10.3" class="section-number selfRef">10.3. </a><a href="#name-oauth-authorization-server-" class="section-name selfRef">OAuth Authorization Server Metadata Registry</a>
+        </h3>
+<p id="section-10.3-1">This specification requests registration of the following value in the IANA
+"OAuth Authorization Server Metadata" registry established by <span>[<a href="#RFC8414" class="cite xref">RFC8414</a>]</span>:<a href="#section-10.3-1" class="pilcrow">¶</a></p>
+<span class="break"></span><dl class="dlParallel" id="section-10.3-2">
+          <dt id="section-10.3-2.1">Metadata Name:</dt>
+          <dd style="margin-left: 1.5em" id="section-10.3-2.2">
+            <p id="section-10.3-2.2.1"><code>client_capabilities_supported</code><a href="#section-10.3-2.2.1" class="pilcrow">¶</a></p>
+</dd>
+          <dd class="break"></dd>
+<dt id="section-10.3-2.3">Metadata Description:</dt>
+          <dd style="margin-left: 1.5em" id="section-10.3-2.4">
+            <p id="section-10.3-2.4.1">JSON array of capability values the authorization server recognizes and may
+act upon<a href="#section-10.3-2.4.1" class="pilcrow">¶</a></p>
+</dd>
+          <dd class="break"></dd>
+<dt id="section-10.3-2.5">Change Controller:</dt>
+          <dd style="margin-left: 1.5em" id="section-10.3-2.6">
+            <p id="section-10.3-2.6.1">IESG<a href="#section-10.3-2.6.1" class="pilcrow">¶</a></p>
+</dd>
+          <dd class="break"></dd>
+<dt id="section-10.3-2.7">Specification Document(s):</dt>
+          <dd style="margin-left: 1.5em" id="section-10.3-2.8">
+            <p id="section-10.3-2.8.1">This specification, <a href="#discovery" class="auto internal xref">Section 6</a><a href="#section-10.3-2.8.1" class="pilcrow">¶</a></p>
+</dd>
+        <dd class="break"></dd>
+</dl>
+</section>
+</div>
+<div id="iana-pr-metadata">
+<section id="section-10.4">
+        <h3 id="name-oauth-protected-resource-me">
+<a href="#section-10.4" class="section-number selfRef">10.4. </a><a href="#name-oauth-protected-resource-me" class="section-name selfRef">OAuth Protected Resource Metadata Registry</a>
+        </h3>
+<p id="section-10.4-1">This specification requests registration of the following value in the IANA
+"OAuth Protected Resource Metadata" registry established by <span>[<a href="#RFC9728" class="cite xref">RFC9728</a>]</span>:<a href="#section-10.4-1" class="pilcrow">¶</a></p>
+<span class="break"></span><dl class="dlParallel" id="section-10.4-2">
+          <dt id="section-10.4-2.1">Metadata Name:</dt>
+          <dd style="margin-left: 1.5em" id="section-10.4-2.2">
+            <p id="section-10.4-2.2.1"><code>client_capabilities_supported</code><a href="#section-10.4-2.2.1" class="pilcrow">¶</a></p>
+</dd>
+          <dd class="break"></dd>
+<dt id="section-10.4-2.3">Metadata Description:</dt>
+          <dd style="margin-left: 1.5em" id="section-10.4-2.4">
+            <p id="section-10.4-2.4.1">JSON array of capability values the protected resource recognizes and may act
+upon<a href="#section-10.4-2.4.1" class="pilcrow">¶</a></p>
+</dd>
+          <dd class="break"></dd>
+<dt id="section-10.4-2.5">Change Controller:</dt>
+          <dd style="margin-left: 1.5em" id="section-10.4-2.6">
+            <p id="section-10.4-2.6.1">IETF<a href="#section-10.4-2.6.1" class="pilcrow">¶</a></p>
+</dd>
+          <dd class="break"></dd>
+<dt id="section-10.4-2.7">Specification Document(s):</dt>
+          <dd style="margin-left: 1.5em" id="section-10.4-2.8">
+            <p id="section-10.4-2.8.1">This specification, <a href="#discovery" class="auto internal xref">Section 6</a><a href="#section-10.4-2.8.1" class="pilcrow">¶</a></p>
+</dd>
+        <dd class="break"></dd>
+</dl>
+</section>
+</div>
+<div id="iana-field">
+<section id="section-10.5">
+        <h3 id="name-http-field-name-registry">
+<a href="#section-10.5" class="section-number selfRef">10.5. </a><a href="#name-http-field-name-registry" class="section-name selfRef">HTTP Field Name Registry</a>
+        </h3>
+<p id="section-10.5-1">This specification requests registration of the following value in the
+"Hypertext Transfer Protocol (HTTP) Field Name" registry:<a href="#section-10.5-1" class="pilcrow">¶</a></p>
+<span class="break"></span><dl class="dlParallel" id="section-10.5-2">
+          <dt id="section-10.5-2.1">Field Name:</dt>
+          <dd style="margin-left: 1.5em" id="section-10.5-2.2">
+            <p id="section-10.5-2.2.1"><code>OAuth-Client-Capabilities</code><a href="#section-10.5-2.2.1" class="pilcrow">¶</a></p>
+</dd>
+          <dd class="break"></dd>
+<dt id="section-10.5-2.3">Status:</dt>
+          <dd style="margin-left: 1.5em" id="section-10.5-2.4">
+            <p id="section-10.5-2.4.1">permanent<a href="#section-10.5-2.4.1" class="pilcrow">¶</a></p>
+</dd>
+          <dd class="break"></dd>
+<dt id="section-10.5-2.5">Structured Type:</dt>
+          <dd style="margin-left: 1.5em" id="section-10.5-2.6">
+            <p id="section-10.5-2.6.1">List<a href="#section-10.5-2.6.1" class="pilcrow">¶</a></p>
+</dd>
+          <dd class="break"></dd>
+<dt id="section-10.5-2.7">Reference:</dt>
+          <dd style="margin-left: 1.5em" id="section-10.5-2.8">
+            <p id="section-10.5-2.8.1">This specification, <a href="#field" class="auto internal xref">Section 5.2</a><a href="#section-10.5-2.8.1" class="pilcrow">¶</a></p>
+</dd>
+        <dd class="break"></dd>
+</dl>
+</section>
+</div>
+</section>
+</div>
+<div id="sec-combined-references">
+<section id="section-11">
+      <h2 id="name-references">
+<a href="#section-11" class="section-number selfRef">11. </a><a href="#name-references" class="section-name selfRef">References</a>
+      </h2>
+<div id="sec-normative-references">
+<section id="section-11.1">
+        <h3 id="name-normative-references">
+<a href="#section-11.1" class="section-number selfRef">11.1. </a><a href="#name-normative-references" class="section-name selfRef">Normative References</a>
+        </h3>
+<dl class="references">
+<dt id="FETCH">[FETCH]</dt>
+        <dd>
+<span class="refAuthor">WHATWG</span>, <span class="refTitle">"Fetch Living Standard"</span>, <span>&lt;<a href="https://fetch.spec.whatwg.org/">https://fetch.spec.whatwg.org/</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="RFC2119">[RFC2119]</dt>
+        <dd>
+<span class="refAuthor">Bradner, S.</span>, <span class="refTitle">"Key words for use in RFCs to Indicate Requirement Levels"</span>, <span class="seriesInfo">BCP 14</span>, <span class="seriesInfo">RFC 2119</span>, <span class="seriesInfo">DOI 10.17487/RFC2119</span>, <time datetime="1997-03" class="refDate">March 1997</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc2119">https://www.rfc-editor.org/rfc/rfc2119</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="RFC5234">[RFC5234]</dt>
+        <dd>
+<span class="refAuthor">Crocker, D., Ed.</span> and <span class="refAuthor">P. Overell</span>, <span class="refTitle">"Augmented BNF for Syntax Specifications: ABNF"</span>, <span class="seriesInfo">STD 68</span>, <span class="seriesInfo">RFC 5234</span>, <span class="seriesInfo">DOI 10.17487/RFC5234</span>, <time datetime="2008-01" class="refDate">January 2008</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc5234">https://www.rfc-editor.org/rfc/rfc5234</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="RFC6749">[RFC6749]</dt>
+        <dd>
+<span class="refAuthor">Hardt, D., Ed.</span>, <span class="refTitle">"The OAuth 2.0 Authorization Framework"</span>, <span class="seriesInfo">RFC 6749</span>, <span class="seriesInfo">DOI 10.17487/RFC6749</span>, <time datetime="2012-10" class="refDate">October 2012</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc6749">https://www.rfc-editor.org/rfc/rfc6749</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="RFC7519">[RFC7519]</dt>
+        <dd>
+<span class="refAuthor">Jones, M.</span>, <span class="refAuthor">Bradley, J.</span>, and <span class="refAuthor">N. Sakimura</span>, <span class="refTitle">"JSON Web Token (JWT)"</span>, <span class="seriesInfo">RFC 7519</span>, <span class="seriesInfo">DOI 10.17487/RFC7519</span>, <time datetime="2015-05" class="refDate">May 2015</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc7519">https://www.rfc-editor.org/rfc/rfc7519</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="RFC8126">[RFC8126]</dt>
+        <dd>
+<span class="refAuthor">Cotton, M.</span>, <span class="refAuthor">Leiba, B.</span>, and <span class="refAuthor">T. Narten</span>, <span class="refTitle">"Guidelines for Writing an IANA Considerations Section in RFCs"</span>, <span class="seriesInfo">BCP 26</span>, <span class="seriesInfo">RFC 8126</span>, <span class="seriesInfo">DOI 10.17487/RFC8126</span>, <time datetime="2017-06" class="refDate">June 2017</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc8126">https://www.rfc-editor.org/rfc/rfc8126</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="RFC8174">[RFC8174]</dt>
+        <dd>
+<span class="refAuthor">Leiba, B.</span>, <span class="refTitle">"Ambiguity of Uppercase vs Lowercase in RFC 2119 Key Words"</span>, <span class="seriesInfo">BCP 14</span>, <span class="seriesInfo">RFC 8174</span>, <span class="seriesInfo">DOI 10.17487/RFC8174</span>, <time datetime="2017-05" class="refDate">May 2017</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc8174">https://www.rfc-editor.org/rfc/rfc8174</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="RFC8414">[RFC8414]</dt>
+        <dd>
+<span class="refAuthor">Jones, M.</span>, <span class="refAuthor">Sakimura, N.</span>, and <span class="refAuthor">J. Bradley</span>, <span class="refTitle">"OAuth 2.0 Authorization Server Metadata"</span>, <span class="seriesInfo">RFC 8414</span>, <span class="seriesInfo">DOI 10.17487/RFC8414</span>, <time datetime="2018-06" class="refDate">June 2018</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc8414">https://www.rfc-editor.org/rfc/rfc8414</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="RFC9101">[RFC9101]</dt>
+        <dd>
+<span class="refAuthor">Sakimura, N.</span>, <span class="refAuthor">Bradley, J.</span>, and <span class="refAuthor">M. Jones</span>, <span class="refTitle">"The OAuth 2.0 Authorization Framework: JWT-Secured Authorization Request (JAR)"</span>, <span class="seriesInfo">RFC 9101</span>, <span class="seriesInfo">DOI 10.17487/RFC9101</span>, <time datetime="2021-08" class="refDate">August 2021</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc9101">https://www.rfc-editor.org/rfc/rfc9101</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="RFC9110">[RFC9110]</dt>
+        <dd>
+<span class="refAuthor">Fielding, R., Ed.</span>, <span class="refAuthor">Nottingham, M., Ed.</span>, and <span class="refAuthor">J. Reschke, Ed.</span>, <span class="refTitle">"HTTP Semantics"</span>, <span class="seriesInfo">STD 97</span>, <span class="seriesInfo">RFC 9110</span>, <span class="seriesInfo">DOI 10.17487/RFC9110</span>, <time datetime="2022-06" class="refDate">June 2022</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc9110">https://www.rfc-editor.org/rfc/rfc9110</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="RFC9126">[RFC9126]</dt>
+        <dd>
+<span class="refAuthor">Lodderstedt, T.</span>, <span class="refAuthor">Campbell, B.</span>, <span class="refAuthor">Sakimura, N.</span>, <span class="refAuthor">Tonge, D.</span>, and <span class="refAuthor">F. Skokan</span>, <span class="refTitle">"OAuth 2.0 Pushed Authorization Requests"</span>, <span class="seriesInfo">RFC 9126</span>, <span class="seriesInfo">DOI 10.17487/RFC9126</span>, <time datetime="2021-09" class="refDate">September 2021</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc9126">https://www.rfc-editor.org/rfc/rfc9126</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="RFC9651">[RFC9651]</dt>
+        <dd>
+<span class="refAuthor">Nottingham, M.</span> and <span class="refAuthor">P. Kamp</span>, <span class="refTitle">"Structured Field Values for HTTP"</span>, <span class="seriesInfo">RFC 9651</span>, <span class="seriesInfo">DOI 10.17487/RFC9651</span>, <time datetime="2024-09" class="refDate">September 2024</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc9651">https://www.rfc-editor.org/rfc/rfc9651</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="RFC9728">[RFC9728]</dt>
+      <dd>
+<span class="refAuthor">Jones, M.B.</span>, <span class="refAuthor">Hunt, P.</span>, and <span class="refAuthor">A. Parecki</span>, <span class="refTitle">"OAuth 2.0 Protected Resource Metadata"</span>, <span class="seriesInfo">RFC 9728</span>, <span class="seriesInfo">DOI 10.17487/RFC9728</span>, <time datetime="2025-04" class="refDate">April 2025</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc9728">https://www.rfc-editor.org/rfc/rfc9728</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+</dl>
+</section>
+</div>
+<div id="sec-informative-references">
+<section id="section-11.2">
+        <h3 id="name-informative-references">
+<a href="#section-11.2" class="section-number selfRef">11.2. </a><a href="#name-informative-references" class="section-name selfRef">Informative References</a>
+        </h3>
+<dl class="references">
+<dt id="DTR">[DTR]</dt>
+        <dd>
+<span class="refAuthor">de Oliveira Niero, G.</span> and <span class="refAuthor">D. Liu</span>, <span class="refTitle">"Deferred Token Response"</span>, <span class="refContent">Work in Progress</span>, <span class="seriesInfo">Internet-Draft, draft-ietf-oauth-deferred-token-response-01</span>, <time datetime="2026-10-31" class="refDate">31 October 2026</time>, <span>&lt;<a href="https://datatracker.ietf.org/doc/html/draft-ietf-oauth-deferred-token-response-01">https://datatracker.ietf.org/doc/html/draft-ietf-oauth-deferred-token-response-01</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="FIPA">[FIPA]</dt>
+        <dd>
+<span class="refAuthor">Parecki, A.</span>, <span class="refAuthor">Fletcher, G.</span>, and <span class="refAuthor">P. Kasselman</span>, <span class="refTitle">"OAuth 2.0 for First-Party Applications"</span>, <span class="refContent">Work in Progress</span>, <span class="seriesInfo">Internet-Draft, draft-ietf-oauth-first-party-apps-04</span>, <time datetime="2026-07-01" class="refDate">1 July 2026</time>, <span>&lt;<a href="https://datatracker.ietf.org/doc/html/draft-ietf-oauth-first-party-apps-04">https://datatracker.ietf.org/doc/html/draft-ietf-oauth-first-party-apps-04</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="OIDC">[OIDC]</dt>
+        <dd>
+<span class="refAuthor">Sakimura, N.</span>, <span class="refAuthor">Bradley, J.</span>, <span class="refAuthor">Jones, M.</span>, <span class="refAuthor">de Medeiros, B.</span>, and <span class="refAuthor">C. Mortimore</span>, <span class="refTitle">"OpenID Connect Core 1.0 incorporating errata set 2"</span>, <time datetime="2023-12-15" class="refDate">15 December 2023</time>, <span>&lt;<a href="https://openid.net/specs/openid-connect-core-1_0-errata2.html">https://openid.net/specs/openid-connect-core-1_0-errata2.html</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="RFC7009">[RFC7009]</dt>
+        <dd>
+<span class="refAuthor">Lodderstedt, T., Ed.</span>, <span class="refAuthor">Dronia, S.</span>, and <span class="refAuthor">M. Scurtescu</span>, <span class="refTitle">"OAuth 2.0 Token Revocation"</span>, <span class="seriesInfo">RFC 7009</span>, <span class="seriesInfo">DOI 10.17487/RFC7009</span>, <time datetime="2013-08" class="refDate">August 2013</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc7009">https://www.rfc-editor.org/rfc/rfc7009</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="RFC7120">[RFC7120]</dt>
+        <dd>
+<span class="refAuthor">Cotton, M.</span>, <span class="refTitle">"Early IANA Allocation of Standards Track Code Points"</span>, <span class="seriesInfo">BCP 100</span>, <span class="seriesInfo">RFC 7120</span>, <span class="seriesInfo">DOI 10.17487/RFC7120</span>, <time datetime="2014-01" class="refDate">January 2014</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc7120">https://www.rfc-editor.org/rfc/rfc7120</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="RFC7240">[RFC7240]</dt>
+        <dd>
+<span class="refAuthor">Snell, J.</span>, <span class="refTitle">"Prefer Header for HTTP"</span>, <span class="seriesInfo">RFC 7240</span>, <span class="seriesInfo">DOI 10.17487/RFC7240</span>, <time datetime="2014-06" class="refDate">June 2014</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc7240">https://www.rfc-editor.org/rfc/rfc7240</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="RFC7591">[RFC7591]</dt>
+        <dd>
+<span class="refAuthor">Richer, J., Ed.</span>, <span class="refAuthor">Jones, M.</span>, <span class="refAuthor">Bradley, J.</span>, <span class="refAuthor">Machulak, M.</span>, and <span class="refAuthor">P. Hunt</span>, <span class="refTitle">"OAuth 2.0 Dynamic Client Registration Protocol"</span>, <span class="seriesInfo">RFC 7591</span>, <span class="seriesInfo">DOI 10.17487/RFC7591</span>, <time datetime="2015-07" class="refDate">July 2015</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc7591">https://www.rfc-editor.org/rfc/rfc7591</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="RFC7592">[RFC7592]</dt>
+        <dd>
+<span class="refAuthor">Richer, J., Ed.</span>, <span class="refAuthor">Jones, M.</span>, <span class="refAuthor">Bradley, J.</span>, and <span class="refAuthor">M. Machulak</span>, <span class="refTitle">"OAuth 2.0 Dynamic Client Registration Management Protocol"</span>, <span class="seriesInfo">RFC 7592</span>, <span class="seriesInfo">DOI 10.17487/RFC7592</span>, <time datetime="2015-07" class="refDate">July 2015</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc7592">https://www.rfc-editor.org/rfc/rfc7592</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="RFC7662">[RFC7662]</dt>
+        <dd>
+<span class="refAuthor">Richer, J., Ed.</span>, <span class="refTitle">"OAuth 2.0 Token Introspection"</span>, <span class="seriesInfo">RFC 7662</span>, <span class="seriesInfo">DOI 10.17487/RFC7662</span>, <time datetime="2015-10" class="refDate">October 2015</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc7662">https://www.rfc-editor.org/rfc/rfc7662</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="RFC8628">[RFC8628]</dt>
+        <dd>
+<span class="refAuthor">Denniss, W.</span>, <span class="refAuthor">Bradley, J.</span>, <span class="refAuthor">Jones, M.</span>, and <span class="refAuthor">H. Tschofenig</span>, <span class="refTitle">"OAuth 2.0 Device Authorization Grant"</span>, <span class="seriesInfo">RFC 8628</span>, <span class="seriesInfo">DOI 10.17487/RFC8628</span>, <time datetime="2019-08" class="refDate">August 2019</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc8628">https://www.rfc-editor.org/rfc/rfc8628</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="RFC9449">[RFC9449]</dt>
+        <dd>
+<span class="refAuthor">Fett, D.</span>, <span class="refAuthor">Campbell, B.</span>, <span class="refAuthor">Bradley, J.</span>, <span class="refAuthor">Lodderstedt, T.</span>, <span class="refAuthor">Jones, M.</span>, and <span class="refAuthor">D. Waite</span>, <span class="refTitle">"OAuth 2.0 Demonstrating Proof of Possession (DPoP)"</span>, <span class="seriesInfo">RFC 9449</span>, <span class="seriesInfo">DOI 10.17487/RFC9449</span>, <time datetime="2023-09" class="refDate">September 2023</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc9449">https://www.rfc-editor.org/rfc/rfc9449</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="RFC9700">[RFC9700]</dt>
+        <dd>
+<span class="refAuthor">Lodderstedt, T.</span>, <span class="refAuthor">Bradley, J.</span>, <span class="refAuthor">Labunets, A.</span>, and <span class="refAuthor">D. Fett</span>, <span class="refTitle">"Best Current Practice for OAuth 2.0 Security"</span>, <span class="seriesInfo">BCP 240</span>, <span class="seriesInfo">RFC 9700</span>, <span class="seriesInfo">DOI 10.17487/RFC9700</span>, <time datetime="2025-01" class="refDate">January 2025</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc9700">https://www.rfc-editor.org/rfc/rfc9700</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="TXN-CHALLENGE">[TXN-CHALLENGE]</dt>
+      <dd>
+<span class="refAuthor">Rosomakho, Y.</span>, <span class="refAuthor">Campbell, B.</span>, <span class="refAuthor">McGuinness, K.</span>, and <span class="refAuthor">P. Kasselman</span>, <span class="refTitle">"OAuth Transaction Authorization Challenge"</span>, <span class="refContent">Work in Progress</span>, <span class="seriesInfo">Internet-Draft, draft-rosomakho-oauth-txn-challenge-01</span>, <time datetime="2026-11-02" class="refDate">2 November 2026</time>, <span>&lt;<a href="https://datatracker.ietf.org/doc/html/draft-rosomakho-oauth-txn-challenge-01">https://datatracker.ietf.org/doc/html/draft-rosomakho-oauth-txn-challenge-01</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+</dl>
+</section>
+</div>
+</section>
+</div>
+<div id="examples">
+<section id="appendix-A">
+      <h2 id="name-examples">
+<a href="#appendix-A" class="section-number selfRef">Appendix A. </a><a href="#name-examples" class="section-name selfRef">Examples</a>
+      </h2>
+<p id="appendix-A-1">The following requests use illustrative values from <a href="#existing-drafts" class="auto internal xref">Appendix B</a>.
+Credentials and proofs are abbreviated. Line breaks within form bodies
+and field values are for display only.<a href="#appendix-A-1" class="pilcrow">¶</a></p>
+<div id="example-deferred-response">
+<section id="appendix-A.1">
+        <h3 id="name-token-request">
+<a href="#appendix-A.1" class="section-number selfRef">A.1. </a><a href="#name-token-request" class="section-name selfRef">Token Request</a>
+        </h3>
+<p id="appendix-A.1-1">A public client willing to accept a deferred response includes a DPoP proof
+as required by Section 11.1 of <span>[<a href="#DTR" class="cite xref">DTR</a>]</span>.<a href="#appendix-A.1-1" class="pilcrow">¶</a></p>
+<span id="name-signaling-at-the-endpoint-w"></span><figure id="figure-2">
+          <div class="lang-http-message sourcecode" id="appendix-A.1-2.1">
+<pre>
+POST /token HTTP/1.1
+Host: as.example.com
+Content-Type: application/x-www-form-urlencoded
+DPoP: eyJ0eXAiOiJkcG9wK2p3dCIsImFsZyI6IkVTMjU2IiwiandrIjp7...
+Content-Length: 205
+
+grant_type=authorization_code&amp;code=SplxlOB...
+&amp;client_id=https%3A%2F%2Fapp.example%2Fclient
+&amp;redirect_uri=https%3A%2F%2Fapp.example%2Fcb
+&amp;code_verifier=dBjftJeZ...
+&amp;client_capabilities=accept-deferred-response
+</pre>
+</div>
+<figcaption><a href="#figure-2" class="selfRef">Figure 2</a>:
+<a href="#name-signaling-at-the-endpoint-w" class="selfRef">Signaling at the endpoint where the behavior occurs</a>
+          </figcaption></figure>
+<p id="appendix-A.1-3">The server can still respond synchronously. If it defers, the client uses
+the returned <code>deferral_code</code> to poll. For example, the initial response
+could contain the following JSON body under Section 6.4 of <span>[<a href="#DTR" class="cite xref">DTR</a>]</span>.<a href="#appendix-A.1-3" class="pilcrow">¶</a></p>
+<span id="name-body-of-a-deferred-response"></span><figure id="figure-3">
+          <div class="lang-json sourcecode" id="appendix-A.1-4.1">
+<pre>
+{
+  "error": "authorization_pending",
+  "deferral_code": "TfZUlGEqTJeW7oNlcxnXs2kECOk",
+  "expires_in": 10800,
+  "interval": 60
+}
+</pre>
+</div>
+<figcaption><a href="#figure-3" class="selfRef">Figure 3</a>:
+<a href="#name-body-of-a-deferred-response" class="selfRef">Body of a deferred response</a>
+          </figcaption></figure>
+</section>
+</div>
+<div id="example-protected-resource">
+<section id="appendix-A.2">
+        <h3 id="name-protected-resource-request">
+<a href="#appendix-A.2" class="section-number selfRef">A.2. </a><a href="#name-protected-resource-request" class="section-name selfRef">Protected Resource Request</a>
+        </h3>
+<p id="appendix-A.2-1">A client signals that it can handle a transaction authorization challenge.<a href="#appendix-A.2-1" class="pilcrow">¶</a></p>
+<span id="name-signaling-on-a-protected-re"></span><figure id="figure-4">
+          <div class="lang-http-message sourcecode" id="appendix-A.2-2.1">
+<pre>
+POST /payments HTTP/1.1
+Host: api.example.com
+Authorization: DPoP Kz~8mXK1EalYznwH-LC-1fBAo.4Ljp~zsPE_NeO.gxU
+DPoP: eyJ0eXAiOiJkcG9wK2p3dCIsImFsZyI6IkVTMjU2IiwiandrIjp7...
+OAuth-Client-Capabilities: txn-challenge
+Content-Type: application/json
+Content-Length: 61
+
+{"amount": "250.00", "currency": "EUR", "payee": "acct-4471"}
+</pre>
+</div>
+<figcaption><a href="#figure-4" class="selfRef">Figure 4</a>:
+<a href="#name-signaling-on-a-protected-re" class="selfRef">Signaling on a protected resource request</a>
+          </figcaption></figure>
+<p id="appendix-A.2-3">The resource requires transaction-specific approval. In this example it
+has no independent evidence of support. It challenges when it receives
+the field and refuses without it. Both responses vary on the field.<a href="#appendix-A.2-3" class="pilcrow">¶</a></p>
+<span id="name-challenge-response-with-an-"></span><figure id="figure-5">
+          <div class="lang-http-message sourcecode" id="appendix-A.2-4.1">
+<pre>
+HTTP/1.1 401 Unauthorized
+Vary: OAuth-Client-Capabilities
+WWW-Authenticate: DPoP error="transaction_authorization_required",
+  algs="ES256",
+  transaction_challenge="eyJhbGciOiJFUzI1NiIsInR5cCI6InR4bi1h..."
+</pre>
+</div>
+<figcaption><a href="#figure-5" class="selfRef">Figure 5</a>:
+<a href="#name-challenge-response-with-an-" class="selfRef">Challenge response with an abbreviated challenge</a>
+          </figcaption></figure>
+</section>
+</div>
+</section>
+</div>
+<div id="existing-drafts">
+<section id="appendix-B">
+      <h2 id="name-integration-with-existing-e">
+<a href="#appendix-B" class="section-number selfRef">Appendix B. </a><a href="#name-integration-with-existing-e" class="section-name selfRef">Integration with Existing Extensions</a>
+      </h2>
+<p id="appendix-B-1">These informative mappings use the -01 versions of <span>[<a href="#DTR" class="cite xref">DTR</a>]</span> and
+<span>[<a href="#TXN-CHALLENGE" class="cite xref">TXN-CHALLENGE</a>]</span>. They illustrate changes each extension could specify.
+Neither draft currently defines these values.<a href="#appendix-B-1" class="pilcrow">¶</a></p>
+<div id="dtr-mapping">
+<section id="appendix-B.1">
+        <h3 id="name-deferred-token-response">
+<a href="#appendix-B.1" class="section-number selfRef">B.1. </a><a href="#name-deferred-token-response" class="section-name selfRef">Deferred Token Response</a>
+        </h3>
+<p id="appendix-B.1-1">Section 5 of <span>[<a href="#DTR" class="cite xref">DTR</a>]</span> lets the client accept deferral while the server
+chooses whether to defer. Two values in <code>client_capabilities</code> could express
+the two current indications in <code>completion_mode</code>:<a href="#appendix-B.1-1" class="pilcrow">¶</a></p>
+<span id="name-dtr-indications-on-an-origi"></span><table class="center" id="table-3">
+          <caption>
+<a href="#table-3" class="selfRef">Table 3</a>:
+<a href="#name-dtr-indications-on-an-origi" class="selfRef">DTR indications on an originating token request</a>
+          </caption>
+<thead>
+            <tr>
+              <th class="text-left" rowspan="1" colspan="1">Existing value</th>
+              <th class="text-left" rowspan="1" colspan="1">Proposed value</th>
+              <th class="text-left" rowspan="1" colspan="1">Meaning</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="text-left" rowspan="1" colspan="1">
+                <code>deferred</code>
+</td>
+              <td class="text-left" rowspan="1" colspan="1">
+                <code>accept-deferred-response</code>
+</td>
+              <td class="text-left" rowspan="1" colspan="1">The client accepts and can process a deferred response.</td>
+            </tr>
+            <tr>
+              <td class="text-left" rowspan="1" colspan="1">
+                <code>deferred_interactive</code>
+</td>
+              <td class="text-left" rowspan="1" colspan="1">
+                <code>deferred-interactive</code>
+</td>
+              <td class="text-left" rowspan="1" colspan="1">The client can also present an interaction to a user or other actor.</td>
+            </tr>
+          </tbody>
+        </table>
+<p id="appendix-B.1-3">Under Section 5.3 of <span>[<a href="#DTR" class="cite xref">DTR</a>]</span>, only the first value permits deferral.
+Although Section 5.1 also describes <code>deferred_interactive</code> as indicating
+willingness to defer, that value alone cannot satisfy Section 5.3. With
+both, the server can choose a path involving client assistance. Section 6.6
+of <span>[<a href="#DTR" class="cite xref">DTR</a>]</span> requires an <code>interaction_uri</code> with <code>interaction_required</code>.
+The client can present the URI to the other actor and continue polling.
+Appendix A.6 of <span>[<a href="#DTR" class="cite xref">DTR</a>]</span> illustrates interaction after signaling only
+<code>deferred</code>. The mapping preserves that possibility.<a href="#appendix-B.1-3" class="pilcrow">¶</a></p>
+<p id="appendix-B.1-4">The first value can also carry the optional advance hint of Section 5.2
+of <span>[<a href="#DTR" class="cite xref">DTR</a>]</span> on an authorization request, including via PAR or a Request
+Object. DTR could also specify it in the form body of a device
+authorization request (<span><a href="https://rfc-editor.org/rfc/rfc8628#section-3.1" class="relref">Section 3.1</a> of [<a href="#RFC8628" class="cite xref">RFC8628</a>]</span>). For the authorization
+challenge endpoint, Section 5.1 of <span>[<a href="#FIPA" class="cite xref">FIPA</a>]</span> allows extension parameters
+but does not generally require unknown ones to be ignored. To meet
+<a href="#param" class="auto internal xref">Section 5.1</a> of this specification, clients wishing to send a hint there
+retain the native encoding until the endpoint or its profile provides
+that guarantee. A hint can route a grant to review without changing the
+preceding response or lowering assurance.<a href="#appendix-B.1-4" class="pilcrow">¶</a></p>
+<p id="appendix-B.1-5">A hint commits the client to include the first value on the resulting
+token request. Omission then causes <code>invalid_request</code>, even if the server
+did not act on the hint. Without a hint the client can still opt in at
+the token endpoint. With no hint and no token opt-in, the server responds
+synchronously or returns an error under the originating grant. Polls
+carry neither DTR value. The deferral code identifies the continuing
+interaction. DTR retains its sender constraints, timers, errors, callbacks,
+and cancellation rules.<a href="#appendix-B.1-5" class="pilcrow">¶</a></p>
+<p id="appendix-B.1-6">A supporting server publishing metadata still sets
+<code>deferred_token_response_supported</code> to true as Section 5.1 of <span>[<a href="#DTR" class="cite xref">DTR</a>]</span>
+requires. That Boolean alone says nothing about the new encoding. A server
+accepting the mapping could list the new values in
+<code>client_capabilities_supported</code>. Clients can still opt in optimistically.
+A client using a legacy hint repeats the legacy opt-in at the token endpoint.<a href="#appendix-B.1-6" class="pilcrow">¶</a></p>
+<p id="appendix-B.1-7">For example, a server supporting both encodings could accept opt-in through
+either parameter on the token request, while requiring each preceding hint
+to be repeated in its own encoding. A client that sent both hints would
+then repeat both. An older server ignores the common parameter, so a
+common-only token opt-in cannot elicit deferral from that server.<a href="#appendix-B.1-7" class="pilcrow">¶</a></p>
+<p id="appendix-B.1-8">Both current indications can move together for peers adopting this mapping.
+Selection of a particular completion method by the client, if introduced,
+would remain a DTR option. Existing peers and profiles using other modes
+would still need their original encoding.<a href="#appendix-B.1-8" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="txn-mapping">
+<section id="appendix-B.2">
+        <h3 id="name-transaction-authorization-c">
+<a href="#appendix-B.2" class="section-number selfRef">B.2. </a><a href="#name-transaction-authorization-c" class="section-name selfRef">Transaction Authorization Challenge</a>
+        </h3>
+<p id="appendix-B.2-1">In Section 4.1 of <span>[<a href="#TXN-CHALLENGE" class="cite xref">TXN-CHALLENGE</a>]</span>, the field in
+<a href="#example-protected-resource" class="auto internal xref">Appendix A.2</a> could replace <code>Accept-Txn-Challenge: ?1</code>.
+An agent signals only with a path to a client that can validate the
+challenge and present it to an authorization server. An agent relying on the field
+signals again on a retry that seeks a challenge after key establishment.<a href="#appendix-B.2-1" class="pilcrow">¶</a></p>
+<p id="appendix-B.2-2">Without the value, the resource can still rely on independent knowledge
+of client support under that extension. Without either basis it sends
+neither a transaction challenge nor a request to establish a binding key
+(Section 4.4.2 of <span>[<a href="#TXN-CHALLENGE" class="cite xref">TXN-CHALLENGE</a>]</span>). It obtains the required authorization
+another way or refuses. A challenge still requires validation of the
+resulting token against the transaction and any required key binding
+(Section 6.2 of <span>[<a href="#TXN-CHALLENGE" class="cite xref">TXN-CHALLENGE</a>]</span>).<a href="#appendix-B.2-2" class="pilcrow">¶</a></p>
+<p id="appendix-B.2-3">During migration a resource could recognize either an affirmative legacy
+field or the new value. Under Section 4.1 of <span>[<a href="#TXN-CHALLENGE" class="cite xref">TXN-CHALLENGE</a>]</span>, a false
+legacy field has the same effect as omission. It cannot cancel the new
+value. A response that depends on both fields varies on both.<a href="#appendix-B.2-3" class="pilcrow">¶</a></p>
+<p id="appendix-B.2-4">The field says nothing about deferral at the token endpoint. That request
+uses DTR's own opt-in rules. Grant discovery and the DTR metadata required
+by Section 5.3 of <span>[<a href="#TXN-CHALLENGE" class="cite xref">TXN-CHALLENGE</a>]</span> remain separate from resource metadata.
+If the client has not opted in to deferral and approval cannot complete
+synchronously, the token endpoint returns <code>access_denied</code> under Section 5.1
+of <span>[<a href="#TXN-CHALLENGE" class="cite xref">TXN-CHALLENGE</a>]</span>. The client can retry with the DTR opt-in.<a href="#appendix-B.2-4" class="pilcrow">¶</a></p>
+</section>
+</div>
+</section>
+</div>
+<div id="rationale">
+<section id="appendix-C">
+      <h2 id="name-design-alternatives-and-ope">
+<a href="#appendix-C" class="section-number selfRef">Appendix C. </a><a href="#name-design-alternatives-and-ope" class="section-name selfRef">Design Alternatives and Open Issues</a>
+      </h2>
+<p id="appendix-C-1">This section is to be removed before publishing as an RFC.<a href="#appendix-C-1" class="pilcrow">¶</a></p>
+<p id="appendix-C-2">These are proposed starting points for working group discussion.<a href="#appendix-C-2" class="pilcrow">¶</a></p>
+<ul class="normal">
+<li class="normal" id="appendix-C-3.1">
+          <p id="appendix-C-3.1.1"><strong>Applicability.</strong> Do both response compatibility and protocol path
+selection justify a common signal (<a href="#eligibility" class="auto internal xref">Section 7.1</a>)?<a href="#appendix-C-3.1.1" class="pilcrow">¶</a></p>
+</li>
+        <li class="normal" id="appendix-C-3.2">
+          <p id="appendix-C-3.2.1"><strong>Integration.</strong> Which dedicated signals could the mappings in
+<a href="#existing-drafts" class="auto internal xref">Appendix B</a> replace without losing behavior or compatibility?<a href="#appendix-C-3.2.1" class="pilcrow">¶</a></p>
+</li>
+        <li class="normal" id="appendix-C-3.3">
+          <p id="appendix-C-3.3.1"><strong>HTTP carrier.</strong> Should a registered <code>Prefer</code> preference <span>[<a href="#RFC7240" class="cite xref">RFC7240</a>]</span>
+carry the values instead? A dedicated Structured Field permits standard
+List parsing and limits <code>Vary</code> to capabilities. Varying on <code>Prefer</code>
+includes unrelated preferences in the cache key.<a href="#appendix-C-3.3.1" class="pilcrow">¶</a></p>
+</li>
+        <li class="normal" id="appendix-C-3.4">
+          <p id="appendix-C-3.4.1"><strong>Authorization and PAR.</strong> Does advance signaling justify supporting
+the parameter on authorization requests, including pushed requests?<a href="#appendix-C-3.4.1" class="pilcrow">¶</a></p>
+</li>
+        <li class="normal" id="appendix-C-3.5">
+          <p id="appendix-C-3.5.1"><strong>Multistep interactions.</strong> Is request-local signaling with
+extension-defined commitments sufficient (<a href="#signal-scope" class="auto internal xref">Section 4.3</a>)?<a href="#appendix-C-3.5.1" class="pilcrow">¶</a></p>
+</li>
+        <li class="normal" id="appendix-C-3.6">
+          <p id="appendix-C-3.6.1"><strong>Discovery.</strong> Do optional advisory lists provide enough information
+for deployment (<a href="#discovery" class="auto internal xref">Section 6</a>)?<a href="#appendix-C-3.6.1" class="pilcrow">¶</a></p>
+</li>
+        <li class="normal" id="appendix-C-3.7">
+          <p id="appendix-C-3.7.1"><strong>Vocabulary.</strong> Should authorization servers and protected resources
+share a registry with applicability defined by each extension?<a href="#appendix-C-3.7.1" class="pilcrow">¶</a></p>
+</li>
+      </ul>
+</section>
+</div>
+<div id="acknowledgments">
+<section id="appendix-D">
+      <h2 id="name-acknowledgments">
+<a href="#name-acknowledgments" class="section-name selfRef">Acknowledgments</a>
+      </h2>
+<p id="appendix-D-1">This work was motivated by <span>[<a href="#DTR" class="cite xref">DTR</a>]</span> and <span>[<a href="#TXN-CHALLENGE" class="cite xref">TXN-CHALLENGE</a>]</span>, which use different
+signals to determine whether a client can process a new response.<a href="#appendix-D-1" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="authors-addresses">
+<section id="appendix-E">
+      <h2 id="name-authors-address">
+<a href="#name-authors-address" class="section-name selfRef">Author's Address</a>
+      </h2>
+<address class="vcard">
+        <div dir="auto" class="left"><span class="fn nameRole">Karl McGuinness</span></div>
+<div dir="auto" class="left"><span class="org">Independent</span></div>
+<div class="email">
+<span>Email:</span>
+<a href="mailto:public@karlmcguinness.com" class="email">public@karlmcguinness.com</a>
+</div>
+</address>
+</section>
+</div>
+<script>const toc = document.getElementById("toc");
+toc.querySelector("h2").addEventListener("click", e => {
+  toc.classList.toggle("active");
+});
+toc.querySelector("nav").addEventListener("click", e => {
+  toc.classList.remove("active");
+});
+</script>
+</body>
+</html>
