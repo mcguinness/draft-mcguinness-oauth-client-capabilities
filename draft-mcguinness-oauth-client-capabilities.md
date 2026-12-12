@@ -209,8 +209,8 @@ one, as independent evidence of support.
 Capabilities can influence how security requirements are satisfied, but
 never which requirements apply. A server MAY use the effective set to select
 among paths that meet those requirements. It MAY decline to exercise a
-behavior even when both parties signal support. If no available path meets
-the requirements, the server MUST refuse the request.
+behavior even when the client signals it and the server advertises it. If no
+available path meets the requirements, the server MUST refuse the request.
 
 For each applicable capability absent from the set, the server MUST apply
 the extension's absent-signal rules ({{extension-contents}}). These can
