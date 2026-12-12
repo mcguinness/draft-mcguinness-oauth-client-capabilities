@@ -487,8 +487,8 @@ A specification defining a capability MUST describe:
 5. Dependencies, combinations, and conflicts with other capabilities. When
    replacing an existing signal, specify how peers discover and process each
    signal, including conflicting indications.
-6. Any state or commitment created, which subsequent requests require a
-   signal, and the outcome when it is omitted.
+6. Any state or commitment a signal creates, which values later requests
+   must carry, and the outcome when they are omitted.
 7. The effects of incorrect, injected, or removed assertions, including
    resource costs, and the protections the extension requires.
 
