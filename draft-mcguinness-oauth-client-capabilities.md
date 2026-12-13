@@ -51,6 +51,7 @@ informative:
   RFC7662:
   RFC8628:
   RFC9449:
+  RFC9470:
   RFC9700:
   FIPA: I-D.ietf-oauth-first-party-apps
   DTR: I-D.ietf-oauth-deferred-token-response
@@ -109,6 +110,12 @@ list syntax, duplicate handling, or metadata format. The extension still
 defines when the behavior is useful and what a server does when support
 is unknown. A new value in a list does not prevent an older implementation
 from acting on the values it recognizes.
+
+Moving the two motivating extensions to the common signal would simplify
+little on the wire by itself, and clients could send both encodings during
+migration ({{existing-drafts}}). The benefit grows as other extensions reuse
+the registry, syntax, and eligibility criteria. {{eligibility}} gives an
+example involving step-up authentication {{RFC9470}}.
 
 Instances or releases sharing a client identifier can signal different
 capabilities without changing their registration. Servers can advertise
@@ -496,7 +503,12 @@ For example, an unrecognized error can cause an older client to abandon a
 request instead of polling. In a different case a client understands a
 challenge but cannot present it to the user in its current environment.
 A server with several acceptable paths can use that distinction to choose
-one the client can complete.
+one the client can complete. Similarly, a protected resource that could meet
+its requirements with either a step-up challenge {{RFC9470}} or a transaction
+authorization challenge needs to know which one the client can complete.
+{{Section 4 of RFC9470}} only recommends that a client use the requested
+authentication context, so a client that ignores it can obtain another token
+that fails the same check.
 
 A common signal is useful when multiple extensions need such distinctions.
 An extra response member that clients already ignore rarely qualifies
