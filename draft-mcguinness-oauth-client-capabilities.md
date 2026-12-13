@@ -931,7 +931,9 @@ These are proposed starting points for working group discussion.
 - **HTTP carrier.** Should a registered `Prefer` preference {{RFC7240}}
   carry the values instead? A dedicated Structured Field permits standard
   List parsing and limits `Vary` to capabilities. Varying on `Prefer`
-  includes unrelated preferences in the cache key. See
+  includes unrelated preferences in the cache key. Neither `Prefer` nor any
+  other HTTP field can replace the parameter on a browser-mediated
+  authorization request. See
   [#35](https://github.com/mcguinness/draft-mcguinness-oauth-client-capabilities/issues/35).
 - **Field name.** If the HTTP carrier stays a field, should it be named
   `Accept-OAuth-Capabilities`? See
