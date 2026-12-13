@@ -569,6 +569,11 @@ and relay it to another user. Under CAP-3 the extension's validation must
 remain effective against that party. For a transaction, approval for one
 operation cannot suffice for another.
 
+A requester can influence which protocol path a server selects. An attacker
+can exploit this influence to induce an interaction it can relay to a victim
+or move to another device. Each offered path needs to meet the applicable
+security requirements even when a malicious requester induces its selection.
+
 ## Stripping and Injection {#downgrade}
 
 A user agent can alter an unprotected authorization URI. An intermediary
@@ -576,7 +581,8 @@ terminating TLS can change the HTTP field. A standard DPoP proof does not
 cover the field ({{Section 4.2 of RFC9449}}). Removal can deny functionality.
 Injection can elicit an incompatible response or create a commitment whose
 later violation causes an error. CAP-1 and the fallback in
-{{extension-contents}} prevent a downgrade in either case.
+{{extension-contents}} keep either case from lowering the required
+assurance.
 
 A client can place the signal inside a signed Request Object or a pushed
 request. Where an attacker can substitute a plain request, protection depends
