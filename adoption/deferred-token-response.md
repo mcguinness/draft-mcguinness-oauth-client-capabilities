@@ -30,7 +30,7 @@ continued polling. Neither value requests a specific delivery channel.
 An authorization server that implements DTR and publishes metadata MUST set
 `deferred_token_response_supported` to true. False or omission from published
 metadata indicates no DTR support. A server implementing this encoding and
-publishing metadata SHOULD also list both values in
+publishing metadata SHOULD list each capability value it implements in
 `client_capabilities_supported`. A client MAY opt in without seeing an
 advertisement. A server without support MUST NOT reject an otherwise valid
 request merely because it carries an unfamiliar indication.
@@ -119,6 +119,10 @@ and recheck consent at resolution as specified in Section 11.7.
 |---|---|---|---|---|---|
 | `accept-deferred-response` | Client accepts deferred token responses | Initial token request of an originating grant. Also a hint on the preceding authorization request, including in a Request Object or pushed request, or on the device authorization request; the token request must then repeat it. Not on polls. | DTR Section 5 | IETF | current |
 | `deferred-interactive` | Client can present an external interaction during deferral | Initial token request of an originating grant, together with `accept-deferred-response`. Not on polls. | DTR Section 5 | IETF | current |
+
+The `deferred-interactive` row is conditional. It becomes a registration
+candidate only once DTR specifies how the value affects path selection and
+what a server does without it (see the author review below).
 
 ## Author review
 

@@ -820,7 +820,10 @@ With both, the server can choose a path involving client assistance. Section 6.6
 of {{DTR}} requires an `interaction_uri` with `interaction_required`.
 The client can present the URI to the other actor and continue polling.
 Appendix A.6 of {{DTR}} illustrates interaction after signaling only
-`deferred`. The mapping preserves that possibility.
+`deferred`. The mapping preserves that possibility. What the second value
+makes available beyond the first is therefore unsettled. It becomes a
+registration candidate only once DTR specifies how it affects path
+selection and what a server does without it.
 
 The first value can also carry the optional advance hint of Section 5.2
 of {{DTR}} on an authorization request, including via PAR or a Request
@@ -857,7 +860,8 @@ to be repeated in its own encoding. A client that sent both hints would
 then repeat both. An older server ignores the common parameter, so a
 common-only token opt-in cannot elicit deferral from that server.
 
-Both current indications can move together for peers adopting this mapping.
+The first indication can move for peers adopting this mapping, and the
+second once DTR settles its meaning.
 Selection of a particular completion method by the client, if introduced,
 would remain a DTR option. Existing peers and profiles using other modes
 would still need their original encoding.
