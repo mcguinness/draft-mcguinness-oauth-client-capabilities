@@ -1,6 +1,6 @@
 {
   "magic": "E!vIA5L86J2I",
-  "timestamp": "2026-12-10T12:35:19.802313+00:00",
+  "timestamp": "2026-12-13T11:17:03.263001+00:00",
   "repo": "mcguinness/draft-mcguinness-oauth-client-capabilities",
   "labels": [
     {
@@ -94,9 +94,17 @@
       "labels": [],
       "body": "Should capabilities on protected resource requests use a registered preference of `Prefer` (RFC 7240) instead of the dedicated `OAuth-Client-Capabilities` field?\n\n**For:** `Prefer` is the closest existing mechanism. A server may ignore a preference, as it may decline to exercise a capability, and `respond-async` already lets a client indicate \"its capability and preference for handling asynchronous responses\" (Section 4.1 of RFC 7240). A registered preference such as `Prefer: oauth-client-capabilities=\"txn-challenge\"` could use the draft's capability registry. A registered preference could carry either motivating behavior on direct HTTP requests.\n\n**Against:**\n- **Caching:** a server whose application of a preference affects caching must list `Prefer` in `Vary` whether or not the request carried it (Section 2 of RFC 7240). Caches would then key on every preference a client sends, not only on its capabilities.\n- **Parsing:** the list would be a quoted string parsed by the draft's `capability-list` ABNF, not a Structured Fields List.\n\n**Unaffected:** the request parameter is needed either way. `Prefer` cannot cross the redirect at the authorization endpoint, and it has no Request Object or pushed-request form. This decision concerns only the protected resource carrier.\n\nRelated: #34 (the field name), which this would make moot.\n\nDraft: Open Issues, Comparison with HTTP Preferences, HTTP Field.\n",
       "createdAt": "2026-12-08T00:26:30Z",
-      "updatedAt": "2026-12-08T00:26:39Z",
+      "updatedAt": "2026-12-10T22:05:02Z",
       "closedAt": null,
-      "comments": []
+      "comments": [
+        {
+          "author": "mcguinness",
+          "authorAssociation": "OWNER",
+          "body": "Two considerations favor a dedicated field even for responses that are never cached.\n\n- **What the client means.** RFC 7240 says `Prefer` indicates that \"particular server behaviors are preferred by the client but are not required for successful completion of the request.\" Its `respond-async` preference lets a client indicate \"its capability and preference for handling asynchronous responses.\" A client signaling `txn-challenge` states only the capability: it can process a challenge even if it would prefer an ordinary response. As Appendix C.3 explains, the server chooses among supported behaviors under its own policy. A registered preference would need to explain what preference that client is expressing. [RFC 7240 \u00a72](https://www.rfc-editor.org/rfc/rfc7240.html#section-2) \u00b7 [RFC 7240 \u00a74.1](https://www.rfc-editor.org/rfc/rfc7240.html#section-4.1)\n- **What the browser can send.** Both fields fall outside the CORS request-header safelist. Preflight permission applies to the header name, so allowing `Prefer` lets a script on an allowed origin send `return` or `respond-async` alongside the capability signal. The resource can still ignore those preferences. A dedicated field lets the resource permit capability signaling while keeping `Prefer` outside its CORS allowlist. [Fetch\u2019s safelisted request-header definition](https://fetch.spec.whatwg.org/#cors-safelisted-request-header) \u00b7 [Fetch\u2019s `Access-Control-Allow-Headers` definition](https://fetch.spec.whatwg.org/#http-access-control-allow-headers)\n",
+          "createdAt": "2026-12-10T22:05:02Z",
+          "updatedAt": "2026-12-10T22:05:02Z"
+        }
+      ]
     },
     {
       "number": 36,
@@ -1471,6 +1479,234 @@
           "body": "Applied items 1\u20136 from the review of #49. Each is folded into the commit for its subsection; force-pushed with lease.\n\n1. **Step 3:** outside a Request Object, the production applies after `application/x-www-form-urlencoded` decoding, so query values are covered (RFC 6749 \u00a74.1.1).\n2. **Step 1:** keeps \"A copy anywhere else, such as in the query component of a POST request, is neither used nor counted.\"\n3. **Step 1:** the extension location applies \"at another endpoint\".\n4. **Table 2, OpenID Connect row:** \"If the Request Object contains `client_capabilities`, use that member. An empty string contributes no values. Use the outside request parameters only when the member is absent.\"\n5. **Table 2, pushed rows:**\n   - Row 3: \"At push time, use only the Request Object.\"\n   - Row 4: \"Use only the value selected at push time, if any, including under OpenID Connect assembly.\"\n6. **Wording:** \"A client with no capabilities to signal omits the parameter.\" and \"The pushed value is\u2026\".\n\nVerification:\n- **Examples:**\n  - `b+c` in a GET query yields `b` and `c`.\n  - A token POST with `b` in the query and `c` in the body yields only `c`.\n  - Under OpenID Connect assembly:\n    - `\"\"` inside with `b` outside yields an empty set.\n    - No member and two outside copies is rejected with `invalid_request`.\n  - A push without the parameter, followed by a `request_uri` request carrying `c`, yields an empty set.\n- **Keywords:** the 64 keywords and their conditions are unchanged.\n- **Build:** every commit builds; the last at 31 pages. Table 2 fits the page width, and `git diff --check` is clean.\n- **Size:** \u00a75.1 is 684 words (main: 943).\n\nThe \u00a72 terminology change stays deferred.\n",
           "createdAt": "2026-12-09T01:33:57Z",
           "updatedAt": "2026-12-09T01:33:57Z"
+        }
+      ],
+      "reviews": []
+    },
+    {
+      "number": 50,
+      "id": "PR_kwDOTlqkzc8AAAABV1a4SQ",
+      "title": "Pre-00 review fixes: Request Object duplicates, vectors, citations",
+      "url": "https://github.com/mcguinness/draft-mcguinness-oauth-client-capabilities/pull/50",
+      "state": "MERGED",
+      "author": "mcguinness",
+      "authorAssociation": "OWNER",
+      "assignees": [],
+      "labels": [],
+      "body": "Pre-00 review fixes: the items the assessment marked \"apply before -00\", plus one rationale sentence. One commit per item, so any can be dropped alone.\n\n## Changes\n\n1. **Duplicate claim names in a Request Object** (Processing the Parameter, step 2). JSON parsers do not expose repeated member names. Section 4 of RFC 7519 lets a JWT parser reject duplicate claim names or keep the lexically last one. New sentence: \"For a Request Object, the authorization server processes duplicate claim names under Section 4 of RFC 7519 before applying this step to the resulting Claims Set.\" The repetition MUST is unchanged. Under OpenID Connect assembly, two outside occurrences still yield `invalid_request`. RFC 7519 is added as a normative reference.\n2. **Cross-request vectors** (test-vectors.md). The premise now states that the extension defines `b` as meaningful at both the authorization and token endpoints. The row with \"possibly because of `b`\" is unchanged.\n3. **Omitted discovery member.** A new vector separates metadata with no `client_capabilities_supported` member (the client has no list) from `[]` (a known empty list). Sending the Parameter now points to Discovery, so its MAY no longer reads as overriding the SHOULD there.\n4. **Citations.**\n   - Section 3.1 of RFC 6749 for POST at the authorization endpoint. Section 3.1.2.1 of OpenID Connect Core stays, for the form serialization.\n   - Section 2.3 of RFC 9126 for `invalid_request` at the pushed authorization request endpoint.\n   - Section 5.3 of OpenID Connect Core on the first mention of UserInfo, in Table 1.\n   - CORS is expanded on first use.\n5. **Why an invalid value does not cause rejection** (end of step 3). New sentence: \"An invalid value contributes no values, so the server can process the request using the extension's absent-signal fallback.\" The review's wording was changed in three places:\n   - \"contributes no values\" replaces \"contributes no capabilities\", matching the Invalid bullet.\n   - \"invalid value\" replaces \"invalid list\", because the bullet also covers a member that is `null` or another JSON type.\n   - \"absent-signal fallback\" replaces \"absent-signal behavior\", as the term defined in What an Extension Defines.\n\n## Verification\n\n- Every commit builds; the draft is 31 pages.\n- The BCP 14 keyword sequence is identical (64 keywords, in the same order). The only keyword sentences that changed are the CORS sentence (expansion) and the step 2 MUST (added citation).\n- No keyword sentence newly opens a paragraph. Anchors and fenced blocks are unchanged, and `git diff --check` is clean.\n- In the rendered text, steps 1\u20133 are numbered once and the rationale paragraph sits inside step 3. Table 1 fits the page width.\n- RFC 7519 \u00a74, RFC 9126 \u00a72.3, RFC 6749 \u00a73.1 and OpenID Connect Core \u00a75.3 were checked against their texts.\n\n## Not in this PR\n\nKept for working-group discussion:\n\n- Authorization endpoint and pushed authorization request scope (#37).\n- Out-of-band knowledge at the authorization server. The token-endpoint MUST does not foreclose a client metadata default (#36).\n- The broader ignore rule for the field at authorization server endpoints that are not parameter endpoints.\n- The Vary rule, field serialization, private-name conventions, registry update policy, and the size floor on GET.\n\nOptional additions, not applied:\n\n- Saying that an extension can name deployment configuration as a source of out-of-band knowledge.\n- A privacy example covering browser history and access logs.\n\nRaised by the reviewer but not yet decided:\n\n- A MUST NOT for clients sending more than one occurrence.\n- Omitting an empty field on send.\n- What \"parameters\" means in Capability Values.\n- Status codes for an over-limit field.\n- An intermediary stripping or injecting the field (Downgrade).\n- Stating the purpose of the Scope of a Signal test up front.\n- The two Prefer points for #35.\n- An RFC 8259 reference.\n",
+      "createdAt": "2026-12-10T18:09:35Z",
+      "updatedAt": "2026-12-10T18:57:10Z",
+      "baseRepository": "mcguinness/draft-mcguinness-oauth-client-capabilities",
+      "baseRefName": "main",
+      "baseRefOid": "fd036eb8ea014545df722da098fb04d2c8da4634",
+      "headRepository": "mcguinness/draft-mcguinness-oauth-client-capabilities",
+      "headRefName": "pre-00-review",
+      "headRefOid": "2431b50a2b6d2c85f763f1f7957b96aaba2b47b2",
+      "closedAt": "2026-12-10T18:57:06Z",
+      "mergedAt": "2026-12-10T18:57:06Z",
+      "mergedBy": "mcguinness",
+      "mergeCommit": {
+        "oid": "848a0bd7187a1adba0927ed241cf6b8fa3780d6c"
+      },
+      "comments": [],
+      "reviews": []
+    },
+    {
+      "number": 51,
+      "id": "PR_kwDOTlqkzc8AAAABV2QlfA",
+      "title": "Clarify pushed capability signals and intermediary handling",
+      "url": "https://github.com/mcguinness/draft-mcguinness-oauth-client-capabilities/pull/51",
+      "state": "MERGED",
+      "author": "mcguinness",
+      "authorAssociation": "OWNER",
+      "assignees": [],
+      "labels": [],
+      "body": "The definition of a request-level signal previously said the signal was carried on the request itself. With a pushed authorization request, the server selects the value at push time and applies it to the later authorization request represented by the issued `request_uri`. Section 2 now describes that case and points to the assembly rule in \u00a75.1.3.\n\nFour related clarifications follow from the pre-00 review.\n\n- Section 2 names deployment configuration as a means an extension can specify for establishing out-of-band knowledge.\n- Section 9.2 covers an HTTP intermediary removing or injecting the capability field on a protected resource request.\n- Section 10 explains when browser history and access logs can record a capability set carried in the authorization request URL.\n- The request-classification test vectors point to Table 1 for the carrier that applies to each kind of request.\n\nThe text and HTML drafts built successfully. The rendered text resolves the assembly reference to \u00a75.1.3 and identifies the carrier table as Table 1. `git diff --check` passed.\n",
+      "createdAt": "2026-12-10T19:03:52Z",
+      "updatedAt": "2026-12-10T19:53:47Z",
+      "baseRepository": "mcguinness/draft-mcguinness-oauth-client-capabilities",
+      "baseRefName": "main",
+      "baseRefOid": "848a0bd7187a1adba0927ed241cf6b8fa3780d6c",
+      "headRepository": "mcguinness/draft-mcguinness-oauth-client-capabilities",
+      "headRefName": "clarify-request-signals",
+      "headRefOid": "2ddb449515a6b8afcb6ed8dd4a16049123165716",
+      "closedAt": "2026-12-10T19:53:43Z",
+      "mergedAt": "2026-12-10T19:53:43Z",
+      "mergedBy": "mcguinness",
+      "mergeCommit": {
+        "oid": "4ef9c29cbc732d5dec627374e24ceb5c6b2bad8f"
+      },
+      "comments": [],
+      "reviews": []
+    },
+    {
+      "number": 52,
+      "id": "PR_kwDOTlqkzc8AAAABV4xQ6A",
+      "title": "Readability subset: step 1 list, Scope of a Signal paragraphs, shorter rules",
+      "url": "https://github.com/mcguinness/draft-mcguinness-oauth-client-capabilities/pull/52",
+      "state": "MERGED",
+      "author": "mcguinness",
+      "authorAssociation": "OWNER",
+      "assignees": [],
+      "labels": [],
+      "body": "A subset of a readability pass. Each edit should let an implementer find a rule faster without changing which requests the rule covers. One commit per edit.\n\n## Restructured without changing coverage\n\n- **Scope of a Signal.** The counterfactual refusal test and its example get their own paragraph, separate from the test of whether a path can complete under the grant's requirements. The extension-parameter exception (Section 5.2 of DTR) moves next to the poll exception, which it introduces. No wording changes.\n- **Processing the Parameter, step 1.** The source rules become a list, with Request Object and `request_uri` assembly first.\n  - The first bullet says assembly \"takes precedence over the remaining rules\". It also says that where assembly uses the outside request parameters, \"the remaining rules locate them\". Under OpenID Connect assembly, the GET and POST rules still say where the outside parameters are.\n  - The stray-copy sentence follows the list. Its example is now \"the query component of a POST request to the token endpoint\", so it cannot be read as overriding a location an extension specifies. Step 2 is unchanged.\n- **Processing the Parameter, step 3.** The fallback sentence is now the last sentence of the Invalid bullet: \"The server can then use the extension's absent-signal fallback.\" The closing paragraph that restated the MUST is gone.\n- **Carriers.** \"is in the last row\" becomes \"has no carrier\". \"unless that endpoint is a parameter endpoint\" is kept.\n\n## Shorter or clearer\n\n- **Capability Values.** The 512-character rationale is a separate sentence from the syntax explanation.\n- **Limits.** The MUST keeps both alternatives and \"using an error response appropriate to the endpoint or application protocol\". The examples move to a sentence conditional on rejection.\n- **Discovery.** The invalid-member rule now reads \"A value of this member that is not an array of strings that each conform to the `capability` production is invalid and MUST be ignored in its entirety.\" `[]` stays valid. `\"a\"` and `[\"a\", \"*b\"]` stay invalid.\n- **Downgrade.** \"injection or removal\" replaces \"either\".\n- **Privacy Considerations.**\n  - The redirect paragraph names `OAuth-Client-Capabilities` on first use.\n  - It names Fetch's \"manual\" and \"error\" redirect modes, instead of implying that every redirect a client does not follow gives an opaque response.\n- **Request Objects and Pushed Requests.** \"Under OpenID Connect assembly, omission from the Request Object leaves the outside parameters eligible. A client using that assembly can protect an empty set by omitting the parameter from a pushed request.\"\n- **Eligibility.** A shorter answer to the proof question.\n- **Naming Guidance.** \"A new revision registers a new value if, under the same signal, a client implementing either revision could receive a response it cannot process from a server implementing the other.\" The test runs in both directions.\n- **Server Behavior.** Dropped \"and a client cannot require support by sending a capability\", which repeated the entitlement sentence before it.\n\n## Verification\n\n- Every commit builds. The draft is 32 pages (31 on main) because of the step 1 list and the new paragraphs.\n- The BCP 14 keyword sequence is identical (64 keywords, in the same order). The only keyword sentences that changed are the Limits MUST (examples moved out) and the Discovery MUST (shortened); both keep their conditions.\n- The source-selection test vectors give the same results under the new step 1:\n  - a token POST with a query copy and a body copy;\n  - an object without the member and two outside copies, under OpenID Connect assembly;\n  - `b` inside with two copies outside;\n  - a POST authorization request with no member, one body copy and one query copy;\n  - the pushed rows.\n- `git diff --check` is clean.\n",
+      "createdAt": "2026-12-10T21:52:24Z",
+      "updatedAt": "2026-12-10T21:57:55Z",
+      "baseRepository": "mcguinness/draft-mcguinness-oauth-client-capabilities",
+      "baseRefName": "main",
+      "baseRefOid": "4ef9c29cbc732d5dec627374e24ceb5c6b2bad8f",
+      "headRepository": "mcguinness/draft-mcguinness-oauth-client-capabilities",
+      "headRefName": "readability-subset",
+      "headRefOid": "5db1671399da96494b9fd76379856a6d81c274d9",
+      "closedAt": "2026-12-10T21:57:51Z",
+      "mergedAt": "2026-12-10T21:57:50Z",
+      "mergedBy": "mcguinness",
+      "mergeCommit": {
+        "oid": "e9ee5a329f04b6b6c4a1993f1db5ed5b49f59ece"
+      },
+      "comments": [
+        {
+          "author": "mcguinness",
+          "authorAssociation": "OWNER",
+          "body": "Applied both review findings, each folded into the commit it belongs to.\n\n- **Naming Guidance** (commit 12, now \"Shorten the revision rule and keep it bidirectional\"). The rule uses the suggested wording: \"A new revision registers a new value if, under the same signal, a client implementing either revision could receive a response it cannot process from a server implementing the other.\" \"The other\" now refers to the revision the client does not implement, so the test runs in both directions.\n- **Processing the Parameter, step 1** (commit 2). The stray-copy example now reads \"the query component of a POST request to the token endpoint\", which matches the test vector at line 48. It can no longer be read as discarding a query value that an extension selects at its own POST endpoint.\n\nOnly commits 2 and 12 changed; the other eleven are identical.\n\nChecks:\n- Every commit builds; the draft is 32 pages.\n- The keyword sequence is identical (64).\n- `git diff --check` is clean.\n",
+          "createdAt": "2026-12-10T21:57:08Z",
+          "updatedAt": "2026-12-10T21:57:08Z"
+        }
+      ],
+      "reviews": []
+    },
+    {
+      "number": 53,
+      "id": "PR_kwDOTlqkzc8AAAABV48oGw",
+      "title": "Say that a capability value does not encode an argument",
+      "url": "https://github.com/mcguinness/draft-mcguinness-oauth-client-capabilities/pull/53",
+      "state": "MERGED",
+      "author": "mcguinness",
+      "authorAssociation": "OWNER",
+      "assignees": [],
+      "labels": [],
+      "body": "\"Capability values MUST NOT carry parameters\" (Capability Values) could be read two ways:\n\n- **Structured Fields parameters on a field member**, such as `txn-challenge;v=2`. Sending the Field and Receiving the Field already cover this: a sender sends each member \"without parameters\", and a recipient \"MUST ignore parameters on a member\".\n- **An argument encoded in the value**, such as `timeout:30`. Only this sentence covered it.\n\nThe single MUST NOT now states the second reading: \"A capability value MUST NOT encode an argument.\" The example says `timeout:30` is one opaque value. A closing sentence points to the two field rules for the first reading.\n\n## Verification\n\n- The draft builds at 32 pages, and `timeout:30` stays on one line in the rendered text.\n- The BCP 14 keyword sequence is identical (64 keywords, in the same order). The only keyword sentence that changed is this MUST NOT, which was already an unconditional paragraph lead.\n- `git diff --check` is clean.\n",
+      "createdAt": "2026-12-10T22:05:20Z",
+      "updatedAt": "2026-12-10T22:58:06Z",
+      "baseRepository": "mcguinness/draft-mcguinness-oauth-client-capabilities",
+      "baseRefName": "main",
+      "baseRefOid": "e9ee5a329f04b6b6c4a1993f1db5ed5b49f59ece",
+      "headRepository": "mcguinness/draft-mcguinness-oauth-client-capabilities",
+      "headRefName": "capability-arguments",
+      "headRefOid": "f48a753476413fd8616677747ede520a5f07ad0b",
+      "closedAt": "2026-12-10T22:57:57Z",
+      "mergedAt": "2026-12-10T22:57:57Z",
+      "mergedBy": "mcguinness",
+      "mergeCommit": {
+        "oid": "fa40cb1af68212deb959566ea950e26ab6b8f289"
+      },
+      "comments": [],
+      "reviews": []
+    },
+    {
+      "number": 54,
+      "id": "PR_kwDOTlqkzc8AAAABV9WXOw",
+      "title": "Fresh-read fixes: empty occurrences, empty-set protection, field-line joins",
+      "url": "https://github.com/mcguinness/draft-mcguinness-oauth-client-capabilities/pull/54",
+      "state": "MERGED",
+      "author": "mcguinness",
+      "authorAssociation": "OWNER",
+      "assignees": [],
+      "labels": [],
+      "body": "Fixes from a fresh read of main at `fa40cb1`: a pasted review plus cold working-group and implementer reads. One commit per decision. The four working-group questions stay open.\n\n## Normative change\n\n1. **Empty occurrences are disregarded before counting** (Processing the Parameter, step 2). Section 3.1 of RFC 6749 treats a parameter sent without a value as omitted, so a stack that drops empty parameters early saw `b` where a literal reader of the draft rejected the request. Step 2 now reads: \"In the selected source, disregard occurrences of `client_capabilities` whose value is the empty string. If more than one occurrence remains, the authorization server MUST reject the request with the `invalid_request` error code.\"\n   - This deliberately changes the documented outcome for `client_capabilities=&client_capabilities=b`, from `invalid_request` to `b`.\n   - Counting still happens before the remaining values are validated, so `b` with `%20` is a repetition.\n   - New vectors cover empty and `b` in either order, two empty values, `b` with `b`, and `b` with `%20`.\n\n## Clarifications\n\n2. **Protecting an empty set.**\n   - The advice now leads with a pushed authorization request, which works whichever assembly rule the server applies, provided the server enforces pushed requests (Downgrade).\n   - One sentence keeps the option of omitting the parameter from a signed Request Object. It applies to a client that knows the server both requires signed Request Objects for that client and uses only the parameters in the object (RFC 9101 \u00a76.3).\n   - Sending the Parameter now says the empty-value ban covers both the form parameter and the Request Object member.\n3. **Counterfactual refusal** (Scope of a Signal). One sentence follows the test: \"For this comparison, a verification started because of the earlier signal remains pending if it is still pending on the current request.\"\n4. **OpenID Connect assembly.** A Request Object member selects the source \"whatever its JSON type\". New vectors cover `null` and an array, each with a valid outside `b`; both give an empty set.\n5. **Field-line joins** (Limits). A recipient counts two octets for each join it introduces between separately received field lines. Within a field line, it counts the octets as received, not a reserialized List. New vectors cover 4096 octets, which every server admits, and a combined value of 4097 octets at a server whose limit is 4096.\n6. **Caching** (Caching and CORS). \"Varying on `OAuth-Client-Capabilities` alone cannot distinguish requests with the same field value but different out-of-band knowledge.\" A resource whose response selection depends on that knowledge accounts for it in its caching policy, or prevents reuse across requests for which the knowledge differs. `Vary: *` remains available, per the preceding paragraph.\n7. **Eligibility.** The Safety ground is renamed **Response compatibility**: \"Exercising the behavior can produce a response that a client lacking the capability cannot process.\" CAP-3 still governs false assertions.\n8. **Pushed values** (Values in the Effective Set). Syntax and limits are checked at push time. Whether the value is meaningful is assessed for the authorization request the `request_uri` represents, not for the pushed authorization request endpoint. A new vector covers a pushed value registered only for the authorization endpoint.\n\n## Small fixes\n\n- The authorization server metadata registration names the IESG as change controller, per RFC 8414's template.\n- \"A recipient MUST treat repeated occurrences of a value in a list as one occurrence\" replaces \"Duplicates MUST be ignored\". The two duplicate vectors now use the same wording.\n- A request that continues a behavior an earlier request elicited, such as a poll, does not elicit it anew.\n- Designated experts now consider whether one of Eligibility's three questions points to a better mechanism.\n- New vectors cover a tab after a comma in the field (valid) and 65 members (rejected at a 64-member limit, admitted by a server with a higher limit).\n- The token request example in A.1 now carries `Content-Length: 205`. This is a separate commit, so it can be dropped alone.\n\n## Verification\n\n- Every commit builds; the draft is 32 pages.\n- The BCP 14 keyword sequence is identical (64 keywords, in the same order). Three keyword sentences changed, each deliberately: the step 2 MUST (empty occurrences disregarded), the empty-value MUST NOT (both forms named), and the repeated-value MUST (\"in a list\").\n- `git diff --check` is clean, and each new vector agrees with the text it tests.\n",
+      "createdAt": "2026-12-11T04:37:41Z",
+      "updatedAt": "2026-12-11T04:55:09Z",
+      "baseRepository": "mcguinness/draft-mcguinness-oauth-client-capabilities",
+      "baseRefName": "main",
+      "baseRefOid": "fa40cb1af68212deb959566ea950e26ab6b8f289",
+      "headRepository": "mcguinness/draft-mcguinness-oauth-client-capabilities",
+      "headRefName": "fresh-read-fixes",
+      "headRefOid": "bc137b08bb3c68b456f75df6426b2a39f9dc4184",
+      "closedAt": "2026-12-11T04:55:06Z",
+      "mergedAt": "2026-12-11T04:55:06Z",
+      "mergedBy": "mcguinness",
+      "mergeCommit": {
+        "oid": "0c0ba1ac7d1481a4306b5e2ed445bdbaf527343f"
+      },
+      "comments": [
+        {
+          "author": "mcguinness",
+          "authorAssociation": "OWNER",
+          "body": "Applied both review findings, each folded into the commit it belongs to.\n\n1. **Signed Request Object** (commit 2). The sentence now states both conditions: \"A client that knows the server requires signed Request Objects for that client and uses only the parameters in the object (Section 6.3 of RFC 9101) can instead omit the parameter from the signed object.\" That matches Downgrade, which counts a signed Request Object as protection only where the server enforces its use. The wording is the suggested text, with the RFC 9101 \u00a76.3 citation kept on the second condition.\n2. **`Vary`** (commit 6, renamed \"Say that varying on the field cannot reflect out-of-band knowledge\"). The first sentence now reads \"Varying on `OAuth-Client-Capabilities` alone cannot distinguish requests with the same field value but different out-of-band knowledge.\" The following sentence is unchanged. `Vary: *` remains available in the preceding paragraph.\n\nOnly commits 2 and 6 changed; the other twelve are identical.\n\nChecks:\n- Every commit builds; the draft is 32 pages.\n- The keyword sequence is identical (64).\n- `git diff --check` is clean.\n",
+          "createdAt": "2026-12-11T04:54:17Z",
+          "updatedAt": "2026-12-11T04:54:17Z"
+        }
+      ],
+      "reviews": []
+    },
+    {
+      "number": 55,
+      "id": "PR_kwDOTlqkzc8AAAABWQNoZQ",
+      "title": "Add paired tests for server behavior and signal scope",
+      "url": "https://github.com/mcguinness/draft-mcguinness-oauth-client-capabilities/pull/55",
+      "state": "MERGED",
+      "author": "mcguinness",
+      "authorAssociation": "OWNER",
+      "assignees": [],
+      "labels": [],
+      "body": "Adds a \"Comparing Server Behavior\" section at the end of `test-vectors.md`. Each test compares two otherwise identical runs, because no single input can show these behaviors.\n\n1. **Required assurance (\"Server Behavior\").** A protected resource requires transaction-specific approval for a payment. The payment request is sent before approval, once signaling the challenge capability in the field and once without it. No out-of-band knowledge applies in either run, so only the first run's effective set contains the capability. The resource can challenge or refuse as its policy and the effective set allow. The test fails if either payment completes before the required approval.\n2. **Earlier signal (\"Scope of a Signal\").** Two equivalent grants differ only in whether one authorization request carried `b`. Once all checks are complete, both get equivalent token requests that omit `b`. The test fails if one is refused only because of the earlier `b`. A verification pending in only one grant makes the grant states differ, so that case is tested with the same verification pending in both grants.\n\nPassing either test cannot prove how a server decided; a failure exposes a violation.\n\nTest vectors only; the draft is unchanged. The four working-group questions stay open.\n",
+      "createdAt": "2026-12-12T05:35:55Z",
+      "updatedAt": "2026-12-12T06:12:48Z",
+      "baseRepository": "mcguinness/draft-mcguinness-oauth-client-capabilities",
+      "baseRefName": "main",
+      "baseRefOid": "0c0ba1ac7d1481a4306b5e2ed445bdbaf527343f",
+      "headRepository": "mcguinness/draft-mcguinness-oauth-client-capabilities",
+      "headRefName": "comparison-tests",
+      "headRefOid": "4125f5fdb7076cb109103e9d9634faab947bc927",
+      "closedAt": "2026-12-12T06:12:45Z",
+      "mergedAt": "2026-12-12T06:12:45Z",
+      "mergedBy": "mcguinness",
+      "mergeCommit": {
+        "oid": "522937d607847e5425d719082ac3d48688968ff4"
+      },
+      "comments": [
+        {
+          "author": "mcguinness",
+          "authorAssociation": "OWNER",
+          "body": "Folded in the review finding on the payment test. At a protected resource the effective set includes values established by out-of-band knowledge as well as the field, so a run without the field could still contain the challenge capability. The test now signals the capability in the field in one run only and requires that no out-of-band knowledge applies in either run, so only the first run's effective set contains it. Amended in place as `4125f5f`.\n",
+          "createdAt": "2026-12-12T06:12:04Z",
+          "updatedAt": "2026-12-12T06:12:04Z"
+        }
+      ],
+      "reviews": []
+    },
+    {
+      "number": 56,
+      "id": "PR_kwDOTlqkzc8AAAABWQvS-A",
+      "title": "Focus the -00 draft on request-local capability signaling",
+      "url": "https://github.com/mcguinness/draft-mcguinness-oauth-client-capabilities/pull/56",
+      "state": "MERGED",
+      "author": "mcguinness",
+      "authorAssociation": "OWNER",
+      "assignees": [],
+      "labels": [],
+      "body": "## Summary\n\nThis revision focuses the initial Internet-Draft on what a client can process on a particular request. It reduces the Markdown source from 8,007 to 5,683 words (29.0%).\n\n- Consolidate server behavior and CAP-1 through CAP-3 in Capability Semantics. Extensions can define commitments across requests, including a requirement to repeat an earlier hint. The earlier signal never supplies a missing value.\n- Derive the effective set from recognized, applicable request values. Leave independent evidence of support to the consuming extension; CAP-1 covers that evidence, and an earlier signal cannot supply it.\n- Retain both wire formats, JAR and PAR processing, caching and CORS. Keep the 4096-octet, 64-member floor every server admits, and add whole-list handling over a limit.\n- Make discovery advisory by default. Keep applicability and fallback rules in the referenced specification, summarized in the registry's Endpoints field, and require designated experts to check them.\n- Update the test vectors and companion analysis. Appendix C lists ten questions for WG discussion and links each open issue.\n\n## Extension review\n\nAppendix B and the proposals in `adoption/` map the published -01 drafts and describe mixed deployments. Neither extension is required to migrate.\n\n- **Deferred Token Response.** The mapping preserves hint consistency and permits interaction after signaling only `deferred`, as in DTR Appendix A.6. Review the role of `deferred_interactive` and the unknown-parameter rule at the authorization challenge endpoint before retiring `completion_mode`.\n- **Transaction Authorization Challenge.** The common field covers both transaction challenges and binding-key establishment. Independent knowledge remains available under the extension. Its existing question about binding the polling credential and the issued token remains separate.\n\n## Validation\n\n- Built the editor\u2019s copy and versioned -00 HTML and text. Checked internal references, tables, JSON examples, HTTP body lengths and whitespace.\n- Submission-mode `idnits` passed on a local XML copy with converter line markers removed. Its rendered text was byte-identical to the build output.\n- Normal-mode `idnits` flags the generated outer References heading in XML and reports references, pagination and indentation diagnostics on the unpaginated text.\n\n",
+      "createdAt": "2026-12-12T06:40:03Z",
+      "updatedAt": "2026-12-12T17:09:21Z",
+      "baseRepository": "mcguinness/draft-mcguinness-oauth-client-capabilities",
+      "baseRefName": "main",
+      "baseRefOid": "522937d607847e5425d719082ac3d48688968ff4",
+      "headRepository": "mcguinness/draft-mcguinness-oauth-client-capabilities",
+      "headRefName": "revise-client-capabilities-00",
+      "headRefOid": "a956cd824c0846f9fde049d98eeb7eec4aa85544",
+      "closedAt": "2026-12-12T17:09:14Z",
+      "mergedAt": "2026-12-12T17:09:14Z",
+      "mergedBy": "mcguinness",
+      "mergeCommit": {
+        "oid": "0c5f356fe2ca969f5ed06ba50ca666c236b3e5ce"
+      },
+      "comments": [
+        {
+          "author": "mcguinness",
+          "authorAssociation": "OWNER",
+          "body": "Review fixes, one commit each on top of `3780e01`:\n\n1. **CAP-1 covers independent evidence** (`05e36c8`). Out-of-band values used to sit in the effective set, so CAP-1 reached them. Independent evidence now sits outside the set, so the required assurance is determined independently of both.\n2. **An earlier signal is not independent evidence** (`a5f9570`). This restores main's no-promotion rule as a constraint on extensions. Commitments across requests can still require repetition. Appendix B and `ADOPTION.md` already assumed it.\n3. **Size floor restored** (`8319635`). A server may reject an over-limit signal, so without a floor it could reject any signal. Restores the 4096-octet / 64-member floor, the client SHOULD NOT, the counting table, the field-line join rule, and the matching test vectors.\n4. **Open issues back in Appendix C** (`da9250b`). Adds #33, #34 and #36, and links #35 and #37.\n5. **Wording** (`010d217`, `19f3a10`, `50467c4`). Fixes What an Extension Defines item 6, changes \"both parties signal\" to \"the client signals it and the server advertises it\", and makes Capability Discovery match the IANA description (\"may act upon\").\n\n6. **Endpoints field restored as a summary** (`a956cd8`). The referenced specification remains the authority for applicability, and designated experts check that the entry agrees with it. The proposed registrations in `adoption/` gain the column.\n",
+          "createdAt": "2026-12-12T14:48:06Z",
+          "updatedAt": "2026-12-12T14:48:06Z"
         }
       ],
       "reviews": []
