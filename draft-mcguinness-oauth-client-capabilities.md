@@ -5,6 +5,7 @@ docname: draft-mcguinness-oauth-client-capabilities-latest
 category: std
 
 ipr: trust200902
+submissiontype: IETF
 area: "Security"
 workgroup: "Web Authorization Protocol"
 
