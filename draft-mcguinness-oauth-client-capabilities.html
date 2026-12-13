@@ -1481,7 +1481,8 @@ among paths that meet those requirements. It <span class="bcp14">MAY</span> decl
 behavior even when the client signals it and the server advertises it. If no
 available path meets the requirements, the server <span class="bcp14">MUST</span> refuse the request.<a href="#section-4.2-1" class="pilcrow">¶</a></p>
 <p id="section-4.2-2">For each applicable capability absent from the set, the server <span class="bcp14">MUST</span> apply
-the extension's absent-signal rules (<a href="#extension-contents" class="auto internal xref">Section 7.2</a>). These can
+the extension's absent-signal rules: its processing for a request whose
+effective set lacks the value (<a href="#extension-contents" class="auto internal xref">Section 7.2</a>). These can
 provide another path, allow independent evidence of support, or require
 refusal. This specification defines no error for an absent capability.<a href="#section-4.2-2" class="pilcrow">¶</a></p>
 </section>
@@ -1495,7 +1496,8 @@ refusal. This specification defines no error for an absent capability.<a href="#
 that a later request signals a capability because an earlier one did.<a href="#section-4.3-1" class="pilcrow">¶</a></p>
 <p id="section-4.3-2">An extension <span class="bcp14">MAY</span> define protocol state or commitments resulting from a
 signal and <span class="bcp14">MAY</span> require a subsequent request to signal particular values
-to continue the interaction. The base mechanism imposes no consistency
+to continue the interaction; such a requirement is a commitment. The base
+mechanism imposes no consistency
 check across requests. A commitment applies only within the interaction its
 extension specifies (<a href="#extension-contents" class="auto internal xref">Section 7.2</a>). An extension <span class="bcp14">MUST NOT</span> apply a
 commitment to a request solely because that request shares a client
@@ -1722,7 +1724,8 @@ select the parameter without relaxing the validation requirements of
         </h3>
 <p id="section-5.2-1">A client <span class="bcp14">MAY</span> send <code>OAuth-Client-Capabilities</code> on a protected resource request.
 The field is a Structured Fields List <span>[<a href="#RFC9651" class="cite xref">RFC9651</a>]</span>. A sender <span class="bcp14">MUST</span> use Token
-Items matching <code>capability</code>, without parameters, for every member.<a href="#section-5.2-1" class="pilcrow">¶</a></p>
+Items matching <code>capability</code>, without parameters, for every member.
+Parameters are reserved for future specifications.<a href="#section-5.2-1" class="pilcrow">¶</a></p>
 <p id="section-5.2-2">A recipient <span class="bcp14">MUST</span> parse the field as a List under <span>[<a href="#RFC9651" class="cite xref">RFC9651</a>]</span>, combining
 field lines per <span><a href="https://rfc-editor.org/rfc/rfc9110#section-5.3" class="relref">Section 5.3</a> of [<a href="#RFC9110" class="cite xref">RFC9110</a>]</span>. It <span class="bcp14">MUST</span> ignore member parameters.
 If parsing fails or any member is not a Token Item matching <code>capability</code>,
@@ -1750,9 +1753,10 @@ method, or other header that it would not otherwise allow.<a href="#section-5.2.
 <p id="section-5.2.1-4">A browser-based client <span class="bcp14">SHOULD NOT</span> send the field on a cross-origin request
 unless it knows that the protected resource allows the field, for example
 because the resource advertises <code>client_capabilities_supported</code>.<a href="#section-5.2.1-4" class="pilcrow">¶</a></p>
-<p id="section-5.2.1-5">The field is not CORS-safelisted <span>[<a href="#FETCH" class="cite xref">FETCH</a>]</span>. For a request with credentials
-mode <code>include</code>, a wildcard in <code>Access-Control-Allow-Headers</code> does not cover
-the field.<a href="#section-5.2.1-5" class="pilcrow">¶</a></p>
+<p id="section-5.2.1-5">The field is not CORS-safelisted <span>[<a href="#FETCH" class="cite xref">FETCH</a>]</span>. A wildcard in
+<code>Access-Control-Allow-Headers</code> does not cover it for a request with
+credentials mode <code>include</code>, and never covers <code>Authorization</code>, which these
+requests usually carry, so a resource lists the header names it allows.<a href="#section-5.2.1-5" class="pilcrow">¶</a></p>
 <p id="section-5.2.1-6">Extensions intended for browser-based clients also need to consider CORS
 access to response fields that the enabled behavior requires. For example, a
 client processing a challenge in <code>WWW-Authenticate</code> needs the resource to
@@ -1950,7 +1954,7 @@ different definitions under one name, can cause a failed exchange.<a href="#sect
       </h2>
 <p id="section-8-1">See <span><a href="https://rfc-editor.org/rfc/rfc6749#section-10" class="relref">Section 10</a> of [<a href="#RFC6749" class="cite xref">RFC6749</a>]</span> and <span>[<a href="#RFC9700" class="cite xref">RFC9700</a>]</span> for general OAuth security
 considerations. <a href="#invariants" class="auto internal xref">Section 4</a> governs both the enabled behavior and the
-fallback.<a href="#section-8-1" class="pilcrow">¶</a></p>
+absent-signal rules.<a href="#section-8-1" class="pilcrow">¶</a></p>
 <div id="unverified-signals">
 <section id="section-8.1">
         <h3 id="name-false-assertions-and-author">
@@ -1965,6 +1969,10 @@ choose its own privileges or bypass a check (CAP-2 and CAP-1).<a href="#section-
 and relay it to another user. Under CAP-3 the extension's validation must
 remain effective against that party. For a transaction, approval for one
 operation cannot suffice for another.<a href="#section-8.1-2" class="pilcrow">¶</a></p>
+<p id="section-8.1-3">A requester can influence which protocol path a server selects. An attacker
+can exploit this influence to induce an interaction it can relay to a victim
+or move to another device. Each offered path needs to meet the applicable
+security requirements even when a malicious requester induces its selection.<a href="#section-8.1-3" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="downgrade">
@@ -1972,12 +1980,17 @@ operation cannot suffice for another.<a href="#section-8.1-2" class="pilcrow">¶
         <h3 id="name-stripping-and-injection">
 <a href="#section-8.2" class="section-number selfRef">8.2. </a><a href="#name-stripping-and-injection" class="section-name selfRef">Stripping and Injection</a>
         </h3>
-<p id="section-8.2-1">A user agent can alter an unprotected authorization URI. An intermediary
-terminating TLS can change the HTTP field. A standard DPoP proof does not
-cover the field (<span><a href="https://rfc-editor.org/rfc/rfc9449#section-4.2" class="relref">Section 4.2</a> of [<a href="#RFC9449" class="cite xref">RFC9449</a>]</span>). Removal can deny functionality.
+<p id="section-8.2-1">A user agent can alter an unprotected authorization URI, and a third party
+can send a victim's user agent to an authorization URI it crafted. An
+intermediary terminating TLS can change the HTTP field or the body of a
+token or pushed authorization request. Client authentication alone does not
+guarantee the integrity of the request body. A standard DPoP proof covers
+neither the field nor the body (<span><a href="https://rfc-editor.org/rfc/rfc9449#section-11.7" class="relref">Section 11.7</a> of [<a href="#RFC9449" class="cite xref">RFC9449</a>]</span>). Removal can
+deny functionality.
 Injection can elicit an incompatible response or create a commitment whose
-later violation causes an error. CAP-1 and the fallback in
-<a href="#extension-contents" class="auto internal xref">Section 7.2</a> prevent a downgrade in either case.<a href="#section-8.2-1" class="pilcrow">¶</a></p>
+later violation causes an error. CAP-1 and the absent-signal rules
+(<a href="#extension-contents" class="auto internal xref">Section 7.2</a>) keep either case from lowering the required
+assurance.<a href="#section-8.2-1" class="pilcrow">¶</a></p>
 <p id="section-8.2-2">A client can place the signal inside a signed Request Object or a pushed
 request. Where an attacker can substitute a plain request, protection depends
 on the server enforcing the chosen mechanism (<span><a href="https://rfc-editor.org/rfc/rfc9101#section-10.5" class="relref">Section 10.5</a> of [<a href="#RFC9101" class="cite xref">RFC9101</a>]</span>
@@ -2095,7 +2108,7 @@ responsible for the registration.<a href="#section-10.1-3.10.1" class="pilcrow">
 </dl>
 <p id="section-10.1-4">The registry is initially empty. The referenced specification is the
 authority for carrier and endpoint applicability, dependencies, and
-absent-signal behavior.<a href="#section-10.1-4" class="pilcrow">¶</a></p>
+absent-signal rules.<a href="#section-10.1-4" class="pilcrow">¶</a></p>
 <p id="section-10.1-5">Designated experts should verify eligibility
 (<a href="#eligibility" class="auto internal xref">Section 7.1</a>), conformance to CAP-1 through CAP-3, and unambiguous
 processing in the referenced specification (<a href="#extension-contents" class="auto internal xref">Section 7.2</a>),

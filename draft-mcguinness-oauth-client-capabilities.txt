@@ -261,7 +261,8 @@ Table of Contents
    requirements, the server MUST refuse the request.
 
    For each applicable capability absent from the set, the server MUST
-   apply the extension's absent-signal rules (Section 7.2).  These can
+   apply the extension's absent-signal rules: its processing for a
+   request whose effective set lacks the value (Section 7.2).  These can
    provide another path, allow independent evidence of support, or
    require refusal.  This specification defines no error for an absent
    capability.
@@ -274,11 +275,12 @@ Table of Contents
 
    An extension MAY define protocol state or commitments resulting from
    a signal and MAY require a subsequent request to signal particular
-   values to continue the interaction.  The base mechanism imposes no
-   consistency check across requests.  A commitment applies only within
-   the interaction its extension specifies (Section 7.2).  An extension
-   MUST NOT apply a commitment to a request solely because that request
-   shares a client identifier with the one that carried the signal.
+   values to continue the interaction; such a requirement is a
+   commitment.  The base mechanism imposes no consistency check across
+   requests.  A commitment applies only within the interaction its
+   extension specifies (Section 7.2).  An extension MUST NOT apply a
+   commitment to a request solely because that request shares a client
+   identifier with the one that carried the signal.
 
    For example, signaling a value on an authorization request can commit
    the client to repeat it on the resulting token request.  If the value
@@ -469,7 +471,7 @@ Table of Contents
    A client MAY send OAuth-Client-Capabilities on a protected resource
    request.  The field is a Structured Fields List [RFC9651].  A sender
    MUST use Token Items matching capability, without parameters, for
-   every member.
+   every member.  Parameters are reserved for future specifications.
 
    A recipient MUST parse the field as a List under [RFC9651], combining
    field lines per Section 5.3 of [RFC9110].  It MUST ignore member
@@ -505,9 +507,11 @@ Table of Contents
    for example because the resource advertises
    client_capabilities_supported.
 
-   The field is not CORS-safelisted [FETCH].  For a request with
-   credentials mode include, a wildcard in Access-Control-Allow-Headers
-   does not cover the field.
+   The field is not CORS-safelisted [FETCH].  A wildcard in Access-
+   Control-Allow-Headers does not cover it for a request with
+   credentials mode include, and never covers Authorization, which these
+   requests usually carry, so a resource lists the header names it
+   allows.
 
    Extensions intended for browser-based clients also need to consider
    CORS access to response fields that the enabled behavior requires.
@@ -668,7 +672,7 @@ Table of Contents
 
    See Section 10 of [RFC6749] and [RFC9700] for general OAuth security
    considerations.  Section 4 governs both the enabled behavior and the
-   fallback.
+   absent-signal rules.
 
 8.1.  False Assertions and Authorization
 
@@ -684,15 +688,25 @@ Table of Contents
    validation must remain effective against that party.  For a
    transaction, approval for one operation cannot suffice for another.
 
+   A requester can influence which protocol path a server selects.  An
+   attacker can exploit this influence to induce an interaction it can
+   relay to a victim or move to another device.  Each offered path needs
+   to meet the applicable security requirements even when a malicious
+   requester induces its selection.
+
 8.2.  Stripping and Injection
 
-   A user agent can alter an unprotected authorization URI.  An
-   intermediary terminating TLS can change the HTTP field.  A standard
-   DPoP proof does not cover the field (Section 4.2 of [RFC9449]).
-   Removal can deny functionality.  Injection can elicit an incompatible
-   response or create a commitment whose later violation causes an
-   error.  CAP-1 and the fallback in Section 7.2 prevent a downgrade in
-   either case.
+   A user agent can alter an unprotected authorization URI, and a third
+   party can send a victim's user agent to an authorization URI it
+   crafted.  An intermediary terminating TLS can change the HTTP field
+   or the body of a token or pushed authorization request.  Client
+   authentication alone does not guarantee the integrity of the request
+   body.  A standard DPoP proof covers neither the field nor the body
+   (Section 11.7 of [RFC9449]).  Removal can deny functionality.
+   Injection can elicit an incompatible response or create a commitment
+   whose later violation causes an error.  CAP-1 and the absent-signal
+   rules (Section 7.2) keep either case from lowering the required
+   assurance.
 
    A client can place the signal inside a signed Request Object or a
    pushed request.  Where an attacker can substitute a plain request,
@@ -784,7 +798,7 @@ Table of Contents
 
    The registry is initially empty.  The referenced specification is the
    authority for carrier and endpoint applicability, dependencies, and
-   absent-signal behavior.
+   absent-signal rules.
 
    Designated experts should verify eligibility (Section 7.1),
    conformance to CAP-1 through CAP-3, and unambiguous processing in the
