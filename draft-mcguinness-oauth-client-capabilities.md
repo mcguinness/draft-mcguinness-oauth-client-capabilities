@@ -924,8 +924,10 @@ of {{TXN-CHALLENGE}}. The client can retry with the DTR opt-in.
 
 These are proposed starting points for working group discussion.
 
-- **Applicability.** Do both response compatibility and protocol path
-  selection justify a common signal ({{eligibility}})?
+- **Eligibility and vocabulary.** Do both response compatibility and protocol
+  path selection justify a common signal ({{eligibility}})? Should authorization
+  servers and protected resources share one registry, with applicability
+  defined by each extension?
 - **Integration.** Which dedicated signals could the mappings in
   {{existing-drafts}} replace without losing behavior or compatibility?
 - **HTTP carrier.** Should a registered `Prefer` preference {{RFC7240}}
@@ -935,9 +937,6 @@ These are proposed starting points for working group discussion.
   other HTTP field can replace the parameter on a browser-mediated
   authorization request. See
   [#35](https://github.com/mcguinness/draft-mcguinness-oauth-client-capabilities/issues/35).
-- **Field name.** If the HTTP carrier stays a field, should it be named
-  `Accept-OAuth-Capabilities`? See
-  [#34](https://github.com/mcguinness/draft-mcguinness-oauth-client-capabilities/issues/34).
 - **Authorization and PAR.** Does advance signaling justify supporting
   the parameter on authorization requests, including pushed requests? See
   [#37](https://github.com/mcguinness/draft-mcguinness-oauth-client-capabilities/issues/37).
@@ -947,14 +946,13 @@ These are proposed starting points for working group discussion.
   for deployment ({{discovery}})? Should publishing the member, even as an
   empty list, oblige a protected resource to allow the field in CORS
   preflights ({{field-caching}})?
-- **Reporting.** Should a server report which capabilities it acted on, as
-  `Preference-Applied` {{RFC7240}} does? See
-  [#33](https://github.com/mcguinness/draft-mcguinness-oauth-client-capabilities/issues/33).
-- **Client metadata.** Should a registered client be able to declare a
-  default capability set in its client metadata? See
-  [#36](https://github.com/mcguinness/draft-mcguinness-oauth-client-capabilities/issues/36).
-- **Vocabulary.** Should authorization servers and protected resources
-  share a registry with applicability defined by each extension?
+
+Other open questions are tracked as repository issues: the field name
+([#34](https://github.com/mcguinness/draft-mcguinness-oauth-client-capabilities/issues/34)),
+reporting which capabilities a server acted on
+([#33](https://github.com/mcguinness/draft-mcguinness-oauth-client-capabilities/issues/33)),
+and a client metadata default
+([#36](https://github.com/mcguinness/draft-mcguinness-oauth-client-capabilities/issues/36)).
 
 # Acknowledgments
 {:numbered="false"}
