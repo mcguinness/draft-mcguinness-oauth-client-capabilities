@@ -178,10 +178,12 @@ malformed lists.
 
 # Capability Semantics {#invariants}
 
-A client signals that it can process each listed behavior, on its own or
-with another component. For example, an agent can relay a challenge to a
-client that completes it. A list implies no preference or ability to combine
-behaviors beyond what their specifications define ({{extension-contents}}).
+A client MUST NOT signal a capability unless it can perform the processing
+defined for that capability in the context of the request, either directly or
+through another component. For example, an agent can relay a challenge to a
+client that completes it. Servers still do not rely on a signal being true
+({{cap-3}}). A list implies no preference or ability to combine behaviors
+beyond what their specifications define ({{extension-contents}}).
 
 ## Effective Capability Set {#precedence}
 
