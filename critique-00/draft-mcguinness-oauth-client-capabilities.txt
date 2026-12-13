@@ -688,13 +688,11 @@ Table of Contents
    validation must remain effective against that party.  For a
    transaction, approval for one operation cannot suffice for another.
 
-   A signal also lets the requester choose among the paths a server
-   accepts.  An attacker can signal a value to steer the server to the
-   path it can best exploit, such as an interaction it can relay to a
-   victim or move to another device.  Each path a server offers
-   therefore needs to meet its requirements against a requester who
-   steers to it, including resistance to relay and to consent phishing,
-   and not only against the client the path was designed for.
+   A requester can influence which protocol path a server selects.  An
+   attacker can exploit this influence to induce an interaction it can
+   relay to a victim or move to another device.  Each offered path needs
+   to meet the applicable security requirements even when a malicious
+   requester induces its selection.
 
 8.2.  Stripping and Injection
 
@@ -702,12 +700,13 @@ Table of Contents
    party can send a victim's user agent to an authorization URI it
    crafted.  An intermediary terminating TLS can change the HTTP field
    or the body of a token or pushed authorization request.  Client
-   authentication does not protect the body, and a standard DPoP proof
-   covers neither the field nor the body (Section 4.2 of [RFC9449]).
-   Removal can deny functionality.  Injection can elicit an incompatible
-   response or create a commitment whose later violation causes an
-   error.  CAP-1 and the absent-signal rules (Section 7.2) keep either
-   case from lowering the required assurance.
+   authentication alone does not guarantee the integrity of the request
+   body.  A standard DPoP proof covers neither the field nor the body
+   (Section 11.7 of [RFC9449]).  Removal can deny functionality.
+   Injection can elicit an incompatible response or create a commitment
+   whose later violation causes an error.  CAP-1 and the absent-signal
+   rules (Section 7.2) keep either case from lowering the required
+   assurance.
 
    A client can place the signal inside a signed Request Object or a
    pushed request.  Where an attacker can substitute a plain request,
