@@ -576,9 +576,13 @@ security requirements even when a malicious requester induces its selection.
 
 ## Stripping and Injection {#downgrade}
 
-A user agent can alter an unprotected authorization URI. An intermediary
-terminating TLS can change the HTTP field. A standard DPoP proof does not
-cover the field ({{Section 4.2 of RFC9449}}). Removal can deny functionality.
+A user agent can alter an unprotected authorization URI, and a third party
+can send a victim's user agent to an authorization URI it crafted. An
+intermediary terminating TLS can change the HTTP field or the body of a
+token or pushed authorization request. Client authentication alone does not
+guarantee the integrity of the request body. A standard DPoP proof covers
+neither the field nor the body ({{Section 11.7 of RFC9449}}). Removal can
+deny functionality.
 Injection can elicit an incompatible response or create a commitment whose
 later violation causes an error. CAP-1 and the fallback in
 {{extension-contents}} keep either case from lowering the required
