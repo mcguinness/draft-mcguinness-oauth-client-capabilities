@@ -336,7 +336,7 @@ An authorization server processes the parameter as follows:
    separates values. A syntax error or a JSON type other than string,
    including `null`, invalidates the entire parameter. The server MUST
    treat it as absent and MUST NOT reject the request solely for that
-   invalidity, subject to {{limits}}.
+   invalidity; {{limits}} governs a signal that also exceeds a limit.
 
 For example, `client_capabilities=&client_capabilities=b` supplies `b`.
 In `client_capabilities=b&client_capabilities=%20`, the space is nonempty,
