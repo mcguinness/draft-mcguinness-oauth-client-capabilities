@@ -942,7 +942,9 @@ These are proposed starting points for working group discussion.
 - **Multistep interactions.** Is request-local signaling with
   extension-defined commitments sufficient ({{signal-scope}})?
 - **Discovery.** Do optional advisory lists provide enough information
-  for deployment ({{discovery}})?
+  for deployment ({{discovery}})? Should publishing the member, even as an
+  empty list, oblige a protected resource to allow the field in CORS
+  preflights ({{field-caching}})?
 - **Reporting.** Should a server report which capabilities it acted on, as
   `Preference-Applied` {{RFC7240}} does? See
   [#33](https://github.com/mcguinness/draft-mcguinness-oauth-client-capabilities/issues/33).
