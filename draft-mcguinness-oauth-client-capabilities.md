@@ -192,8 +192,9 @@ the applicable carrier ({{carriers}}) and keeping the distinct values whose
 behaviors it implements and whose definitions apply to that request and
 carrier. A server MUST ignore other values without rejecting the request on
 their account. An absent, empty, or invalid signal contributes no values.
-The effective set describes only what the request conveys. A request
-for which no carrier is defined has no effective set.
+The effective set describes only what the request conveys. Membership does
+not establish that a value's dependencies are met ({{extension-contents}}).
+A request for which no carrier is defined has no effective set.
 
 For example, suppose a server implements `a` at the authorization endpoint
 and `b` at the token endpoint. On a token request carrying

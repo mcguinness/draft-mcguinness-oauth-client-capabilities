@@ -103,6 +103,20 @@ the client omits the parameter. Assume otherwise valid requests.
 | D | – | (empty) | DTR requires `invalid_request` even if the server ignored the hint for routing. |
 | D | I | I | DTR requires `invalid_request` because I cannot satisfy the commitment. |
 | D | D on the initial request, then a poll with neither value | (empty) on poll | Continue the issued deferral under DTR polling rules. |
+| D | `D,I` (invalid: a comma) | (empty) | The invalid parameter contributes no values, so DTR requires `invalid_request`. |
+
+## Dependencies and Conflicts
+
+Here `d` depends on `p`: its extension exercises `d` only when `p` is also in
+the effective set. The server recognizes `m` and `n`, which their extension
+defines as mutually exclusive.
+
+| Signal | Server recognizes | Effective set | Expected behavior |
+|---|---|---|---|
+| `p d` | `d` only | d | Membership does not satisfy the dependency. The server does not exercise `d` and proceeds as its extension specifies without `p`. |
+| `p d` | `p` only | p | `d` is ignored. The server can exercise `p`. |
+| `m n` | Both | m, n | The base mechanism does not reject. The extension's conflict rule decides which, if either, the server exercises. |
+*Dependency and conflict test vectors*
 
 ## HTTP Field
 
