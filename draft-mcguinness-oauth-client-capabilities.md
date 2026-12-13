@@ -90,8 +90,9 @@ defines its own way for the client to say so.
 
 This specification proposes a common signal that extensions can reuse.
 A client lists the behaviors it can process on a request, using short values
-drawn from one registry ({{iana-registry}}). A server can then select a
-compatible response or interaction while applying the same authorization and
+drawn from one registry ({{iana-registry}}). The signal helps a server avoid
+returning a response the client cannot process or selecting an interaction
+the client cannot complete, while applying the same authorization and
 security requirements. For example, whether or not the client can process a
 challenge, a payment that requires approval still requires approval.
 
