@@ -232,6 +232,8 @@ the client to repeat it on the resulting token request. If the
 value is missing from that request's effective set, the extension can
 require an error. After a successful opt-in, a poll can continue the
 interaction using a handle issued by the server without repeating the signal.
+That handle is protocol state, not independent evidence of support for a new
+request ({{precedence}}).
 
 All extensions using these signals MUST conform to CAP-1 through CAP-3,
 including when they define consequences for subsequent requests or other
@@ -253,10 +255,14 @@ authentication than that assurance demands.
 
 A capability MUST NOT enable a security check on behavior that occurs whether
 or not the value is present, including stricter validation of the client's own
-requests, because removing the value would remove the check. A behavior that a
-capability enables can carry checks of its own, such as sender-constraining an
-artifact that only that behavior issues. A server MUST apply those checks
-whenever it exercises the behavior.
+requests, because removing the value would remove the check. A check that a
+later request's effective set contains a capability value that an earlier
+signal committed the client to repeat ({{signal-scope}}) is a consistency
+check, not a security check, provided that without the earlier value the later
+request is handled under its own effective set and the absent-signal rules.
+A behavior that a capability enables can carry checks of its own, such as
+sender-constraining an artifact that only that behavior issues. A server MUST
+apply those checks whenever it exercises the behavior.
 
 ## CAP-2: Capability Signals Do Not Authorize {#cap-2}
 
