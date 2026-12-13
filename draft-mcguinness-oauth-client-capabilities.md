@@ -812,12 +812,14 @@ The first value can also carry the optional advance hint of Section 5.2
 of {{DTR}} on an authorization request, including via PAR or a Request
 Object. DTR could also specify it in the form body of a device
 authorization request ({{Section 3.1 of RFC8628}}). For the authorization
-challenge endpoint, Section 5.1 of {{FIPA}} allows extension parameters
-but does not generally require unknown ones to be ignored. To meet
-{{param}} of this specification, clients wishing to send a hint there
-retain the native encoding until the endpoint or its profile provides
-that guarantee. A hint can route a grant to review without changing the
-preceding response or lowering assurance.
+challenge endpoint, Section 5.1 of {{FIPA}} allows extension parameters,
+and Section 4.1 of {{FIPA}} leaves the handling of a parameter without
+meaning in that use case out of scope. Neither requires ignoring
+unrecognized parameters. Until a specification of that endpoint does,
+{{param}} of this specification does not let DTR define the common
+parameter for it, so a hint at that endpoint keeps the native encoding.
+A hint can route a grant to review without changing the preceding response
+or lowering assurance.
 
 A hint commits the client to include the first value on the resulting
 token request. Omission then causes `invalid_request`, even if the server
