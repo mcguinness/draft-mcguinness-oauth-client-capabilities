@@ -424,7 +424,9 @@ DPoP.
 Servers MUST bound the input size and resources consumed parsing a signal.
 Those limits MUST admit any otherwise-valid signal of at most 4096 octets and
 at most 64 members, counting members before duplicates or unrecognized values
-are removed; a recipient MAY accept larger signals.
+are removed; a recipient MAY accept larger signals. The floor ensures that a
+list of ordinary size is not lost to a recipient's capability-processing
+limit.
 
 A client SHOULD NOT send a signal that exceeds 4096 octets or contains more
 than 64 members, measured as specified in this section.
