@@ -136,8 +136,8 @@ the client omits the parameter. Assume otherwise valid requests.
 
 Under the proposed [challenge mapping](ADOPTION.md), assume no legacy field.
 Both a transaction challenge and a binding-key request need support. Neither
-authorizes the transaction. Independent knowledge affects that extension's
-decision only.
+authorizes the transaction. Independent evidence of support affects that
+extension's decision only.
 
 | Field | Independent support | Effective set | May offer either response if appropriate? |
 |---|---|---|---|
@@ -193,7 +193,8 @@ The client omits `c` in all rows above and may send it for `["c"]`.
   require transaction-specific approval for a payment. In two otherwise
   identical runs, send the payment request before approval, once signaling the
   challenge capability in the field and once without it. Ensure that no
-  independent knowledge or legacy signal applies. The resource may challenge
+  independent evidence of support or legacy signal applies. The resource may
+  challenge
   only in the first run. Completing either payment before approval fails the test.
 - **Earlier signal ("Scope of a Signal").** Configure a server to exercise
   the behavior for `b` whenever signaled, with no extension-defined commitment.
