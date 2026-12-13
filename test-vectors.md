@@ -94,7 +94,7 @@ the client omits the parameter. Assume otherwise valid requests.
 
 | Authorization | Token request | Token effective set | Expected behavior |
 |---|---|---|---|
-| `b` | – | (empty) | Apply the fallback for `b`. No inherited support or consistency error. |
+| `b` | – | (empty) | Apply the absent-signal rules for `b`. No inherited support or consistency error. |
 | `b` | `c` | c | Only `c` applies. |
 | – | – | (empty) | Synchronous result or grant error |
 | – | D | D | Deferral possible without an earlier hint |
