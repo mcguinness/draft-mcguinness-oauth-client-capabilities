@@ -801,9 +801,9 @@ the two current indications in `completion_mode`:
 {: title="DTR indications on an originating token request"}
 
 Under Section 5.3 of {{DTR}}, only the first value permits deferral.
-Although Section 5.1 also describes `deferred_interactive` as indicating
-willingness to defer, that value alone cannot satisfy Section 5.3. With
-both, the server can choose a path involving client assistance. Section 6.6
+Although Sections 5.1 and 13.2 also describe `deferred_interactive` as
+indicating willingness to defer, that value alone cannot satisfy Section 5.3.
+With both, the server can choose a path involving client assistance. Section 6.6
 of {{DTR}} requires an `interaction_uri` with `interaction_required`.
 The client can present the URI to the other actor and continue polling.
 Appendix A.6 of {{DTR}} illustrates interaction after signaling only
