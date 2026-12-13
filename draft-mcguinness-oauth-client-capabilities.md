@@ -386,6 +386,7 @@ select the parameter without relaxing the validation requirements of
 A client MAY send `OAuth-Client-Capabilities` on a protected resource request.
 The field is a Structured Fields List {{RFC9651}}. A sender MUST use Token
 Items matching `capability`, without parameters, for every member.
+Parameters are reserved for future specifications.
 
 A recipient MUST parse the field as a List under {{RFC9651}}, combining
 field lines per {{Section 5.3 of RFC9110}}. It MUST ignore member parameters.
