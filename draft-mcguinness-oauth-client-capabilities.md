@@ -713,7 +713,8 @@ Reference:
 
 # Examples {#examples}
 
-The following requests use illustrative values from {{existing-drafts}}.
+The following requests use illustrative values from {{existing-drafts}} and
+assume servers that implement those mappings.
 Credentials and proofs are abbreviated. Line breaks within form bodies
 and field values are for display only.
 
