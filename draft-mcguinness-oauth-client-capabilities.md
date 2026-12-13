@@ -410,6 +410,13 @@ The field is not CORS-safelisted {{FETCH}}. For a request with credentials
 mode `include`, a wildcard in `Access-Control-Allow-Headers` does not cover
 the field.
 
+Extensions intended for browser-based clients also need to consider CORS
+access to response fields that the enabled behavior requires. For example, a
+client processing a challenge in `WWW-Authenticate` needs the resource to
+expose that field, for example by listing it in
+`Access-Control-Expose-Headers`, as {{Section 7.1 of RFC9449}} notes for
+DPoP.
+
 ## Limits {#limits}
 
 Servers MUST bound the input size and resources consumed parsing a signal.
