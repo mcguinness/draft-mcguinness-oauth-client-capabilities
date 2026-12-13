@@ -31,7 +31,7 @@ unless at least one of these conditions holds:
 The resource evaluates these conditions for each request, including a
 retry with a binding key. The agent repeats the signal on that retry if
 it relies on the field to establish support. The absence of a usable field
-leaves independent knowledge unaffected.
+leaves independent evidence of support unaffected.
 
 If neither condition holds, the resource MUST refuse an operation requiring
 transaction authorization unless it can obtain that authorization by
@@ -107,7 +107,8 @@ A dual resource keeps the legacy Boolean parser and accepts a true
 `Accept-Txn-Challenge` as another independent indication. False, absent
 or invalid contributes nothing. Parse the List separately. A positive
 indication in either encoding suffices. A sender relying on withdrawal
-omits both, subject to independent knowledge. Vary on both fields when
+omits both, subject to independent evidence of support. Vary on both fields
+when
 both affect selection, or use `Vary: *`. Existing agents keep using the
 Boolean until the resource supports the common field.
 

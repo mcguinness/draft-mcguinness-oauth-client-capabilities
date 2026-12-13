@@ -198,9 +198,10 @@ and `b` at the token endpoint. On a token request carrying
 contains only `b`. Sharing an implementation across endpoints does not
 change which values apply.
 
-An extension MAY define an independent means of establishing client support,
-such as a deployment agreement. The extension defines when that evidence
-applies and how it affects processing. It does not change the effective set.
+An extension MAY define independent evidence of support: a means other than
+the signal, such as a deployment agreement, of establishing that a client
+supports a capability. The extension defines when that evidence applies and
+how it affects processing. It does not change the effective set.
 An extension MUST NOT treat a signal from an earlier request, or a record of
 one, as independent evidence of support.
 
@@ -236,8 +237,8 @@ That handle is protocol state, not independent evidence of support for a new
 request ({{precedence}}).
 
 All extensions using these signals MUST conform to CAP-1 through CAP-3,
-including when they define consequences for subsequent requests or other
-means of establishing support.
+including when they define consequences for subsequent requests or
+independent evidence of support.
 
 ## CAP-1: Security Requirements Are Independent of Capability Signals {#cap-1}
 
@@ -490,8 +491,8 @@ A specification defining a capability MUST describe:
 1. The processing ability the client asserts.
 2. The requests, endpoints, and carriers where the value applies.
 3. The behaviors the server can select and any discovery requirements.
-4. Safe processing in the absence of the value, including any independent
-   basis for establishing support.
+4. Safe processing in the absence of the value, including the use of any
+   independent evidence of support.
 5. Dependencies, combinations, and conflicts with other capabilities. When
    replacing an existing signal, specify how peers discover and process each
    signal, including conflicting indications.
@@ -853,8 +854,9 @@ An agent signals only with a path to a client that can validate the
 challenge and present it to an authorization server. An agent relying on the field
 signals again on a retry that seeks a challenge after key establishment.
 
-Without the value, the resource can still rely on independent knowledge
-of client support under that extension. Without either basis it sends
+Without the value, the resource can still rely on the out-of-band knowledge
+of client support that Section 4.1 of {{TXN-CHALLENGE}} allows, as
+independent evidence of support ({{precedence}}). Without either basis it sends
 neither a transaction challenge nor a request to establish a binding key
 (Section 4.4.2 of {{TXN-CHALLENGE}}). It obtains the required authorization
 another way or refuses. A challenge still requires validation of the
