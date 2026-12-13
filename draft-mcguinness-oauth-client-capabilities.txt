@@ -4,8 +4,8 @@
 
 Web Authorization Protocol                                 K. McGuinness
 Internet-Draft                                               Independent
-Intended status: Standards Track                        12 December 2026
-Expires: 15 June 2027
+Intended status: Standards Track                        13 December 2026
+Expires: 16 June 2027
 
 
                      OAuth 2.0 Client Capabilities
@@ -37,7 +37,7 @@ Status of This Memo
    time.  It is inappropriate to use Internet-Drafts as reference
    material or to cite them other than as "work in progress."
 
-   This Internet-Draft will expire on 15 June 2027.
+   This Internet-Draft will expire on 16 June 2027.
 
 Copyright Notice
 
@@ -116,11 +116,12 @@ Table of Contents
 
    This specification proposes a common signal that extensions can
    reuse.  A client lists the behaviors it can process on a request,
-   using short values drawn from one registry (Section 10.1).  A server
-   can then select a compatible response or interaction while applying
-   the same authorization and security requirements.  For example,
-   whether or not the client can process a challenge, a payment that
-   requires approval still requires approval.
+   using short values drawn from one registry (Section 10.1).  The
+   signal helps a server avoid returning a response the client cannot
+   process or selecting an interaction the client cannot complete, while
+   applying the same authorization and security requirements.  For
+   example, whether or not the client can process a challenge, a payment
+   that requires approval still requires approval.
 
    The proposal uses two carriers (Section 5).
 
@@ -138,6 +139,13 @@ Table of Contents
    extension still defines when the behavior is useful and what a server
    does when support is unknown.  A new value in a list does not prevent
    an older implementation from acting on the values it recognizes.
+
+   Moving the two motivating extensions to the common signal would
+   simplify little on the wire by itself, and clients could send both
+   encodings during migration (Appendix B).  The benefit grows as other
+   extensions reuse the registry, syntax, and eligibility criteria.
+   Section 7.1 gives an example involving step-up authentication
+   [RFC9470].
 
    Instances or releases sharing a client identifier can signal
    different capabilities without changing their registration.  Servers
@@ -209,9 +217,11 @@ Table of Contents
 
 4.  Capability Semantics
 
-   A client signals that it can process each listed behavior, on its own
-   or with another component.  For example, an agent can relay a
-   challenge to a client that completes it.  A list implies no
+   A client MUST NOT signal a capability unless it can perform the
+   processing defined for that capability in the context of the request,
+   either directly or through another component.  For example, an agent
+   can relay a challenge to a client that completes it.  Servers still
+   do not rely on a signal being true (Section 4.6).  A list implies no
    preference or ability to combine behaviors beyond what their
    specifications define (Section 7.2).
 
@@ -223,8 +233,9 @@ Table of Contents
    that request and carrier.  A server MUST ignore other values without
    rejecting the request on their account.  An absent, empty, or invalid
    signal contributes no values.  The effective set describes only what
-   the request conveys.  A request for which no carrier is defined has
-   no effective set.
+   the request conveys.  Membership does not establish that a value's
+   dependencies are met (Section 7.2).  A request for which no carrier
+   is defined has no effective set.
 
    For example, suppose a server implements a at the authorization
    endpoint and b at the token endpoint.  On a token request carrying
@@ -232,12 +243,13 @@ Table of Contents
    contains only b.  Sharing an implementation across endpoints does not
    change which values apply.
 
-   An extension MAY define an independent means of establishing client
-   support, such as a deployment agreement.  The extension defines when
-   that evidence applies and how it affects processing.  It does not
-   change the effective set.  An extension MUST NOT treat a signal from
-   an earlier request, or a record of one, as independent evidence of
-   support.
+   An extension MAY define independent evidence of support: a means
+   other than the signal, such as a deployment agreement, of
+   establishing that a client supports a capability.  The extension
+   defines when that evidence applies and how it affects processing.  It
+   does not change the effective set.  An extension MUST NOT treat a
+   signal from an earlier request, or a record of one, as independent
+   evidence of support.
 
 4.2.  Server Behavior
 
@@ -263,18 +275,22 @@ Table of Contents
    An extension MAY define protocol state or commitments resulting from
    a signal and MAY require a subsequent request to signal particular
    values to continue the interaction.  The base mechanism imposes no
-   consistency check across requests.
+   consistency check across requests.  A commitment applies only within
+   the interaction its extension specifies (Section 7.2).  An extension
+   MUST NOT apply a commitment to a request solely because that request
+   shares a client identifier with the one that carried the signal.
 
    For example, signaling a value on an authorization request can commit
    the client to repeat it on the resulting token request.  If the value
    is missing from that request's effective set, the extension can
    require an error.  After a successful opt-in, a poll can continue the
    interaction using a handle issued by the server without repeating the
-   signal.
+   signal.  That handle is protocol state, not independent evidence of
+   support for a new request (Section 4.1).
 
    All extensions using these signals MUST conform to CAP-1 through CAP-
    3, including when they define consequences for subsequent requests or
-   other means of establishing support.
+   independent evidence of support.
 
 4.4.  CAP-1: Security Requirements Are Independent of Capability Signals
 
@@ -294,17 +310,24 @@ Table of Contents
    A capability MUST NOT enable a security check on behavior that occurs
    whether or not the value is present, including stricter validation of
    the client's own requests, because removing the value would remove
-   the check.  A behavior that a capability enables can carry checks of
-   its own, such as sender-constraining an artifact that only that
-   behavior issues.  A server MUST apply those checks whenever it
-   exercises the behavior.
+   the check.  A check that a later request's effective set contains a
+   capability value that an earlier signal committed the client to
+   repeat (Section 4.3) is a consistency check, not a security check,
+   provided that without the earlier value the later request is handled
+   under its own effective set and the absent-signal rules.  A behavior
+   that a capability enables can carry checks of its own, such as
+   sender-constraining an artifact that only that behavior issues.  A
+   server MUST apply those checks whenever it exercises the behavior.
 
 4.5.  CAP-2: Capability Signals Do Not Authorize
 
    A capability MUST NOT establish what a client is permitted to obtain
    or be accepted as evidence in an authorization decision.  Servers
    MUST NOT grant scope, relax consent requirements, or extend token
-   lifetimes on the basis of a signaled capability.
+   lifetimes on the basis of a signaled capability.  Refusing a request
+   because no available path meets requirements determined without the
+   signal (Section 4.2) does not use the signal as evidence in an
+   authorization decision.
 
 4.6.  CAP-3: Servers Do Not Rely on Capability Signals Being True
 
@@ -390,7 +413,8 @@ Table of Contents
        separates values.  A syntax error or a JSON type other than
        string, including null, invalidates the entire parameter.  The
        server MUST treat it as absent and MUST NOT reject the request
-       solely for that invalidity, subject to Section 5.3.
+       solely for that invalidity; Section 5.3 governs a signal that
+       also exceeds a limit.
 
    For example, client_capabilities=&client_capabilities=b supplies b.
    In client_capabilities=b&client_capabilities=%20, the space is
@@ -485,13 +509,21 @@ Table of Contents
    credentials mode include, a wildcard in Access-Control-Allow-Headers
    does not cover the field.
 
+   Extensions intended for browser-based clients also need to consider
+   CORS access to response fields that the enabled behavior requires.
+   For example, a client processing a challenge in WWW-Authenticate
+   needs the resource to expose that field, for example by listing it in
+   Access-Control-Expose-Headers, as Section 7.1 of [RFC9449] notes for
+   DPoP.
+
 5.3.  Limits
 
    Servers MUST bound the input size and resources consumed parsing a
    signal.  Those limits MUST admit any otherwise-valid signal of at
    most 4096 octets and at most 64 members, counting members before
    duplicates or unrecognized values are removed; a recipient MAY accept
-   larger signals.
+   larger signals.  The floor ensures that a list of ordinary size is
+   not lost to a recipient's capability-processing limit.
 
    A client SHOULD NOT send a signal that exceeds 4096 octets or
    contains more than 64 members, measured as specified in this section.
@@ -524,6 +556,13 @@ Table of Contents
    On exceeding a limit, a server MUST treat the entire signal as absent
    or reject the request using an error appropriate to the endpoint.  It
    MUST NOT process a partial list.
+
+   These limits apply to capability processing of a request that the
+   underlying protocol has received within its own limits.  They do not
+   override field size limits, including the 4xx response that
+   Section 5.4 of [RFC9110] requires for a field larger than a server
+   wishes to process, or limits on a URI, Request Object, or message as
+   a whole.
 
 6.  Capability Discovery
 
@@ -566,7 +605,13 @@ Table of Contents
    abandon a request instead of polling.  In a different case a client
    understands a challenge but cannot present it to the user in its
    current environment.  A server with several acceptable paths can use
-   that distinction to choose one the client can complete.
+   that distinction to choose one the client can complete.  Similarly, a
+   protected resource that could meet its requirements with either a
+   step-up challenge [RFC9470] or a transaction authorization challenge
+   needs to know which one the client can complete.  Section 4 of
+   [RFC9470] only recommends that a client use the requested
+   authentication context, so a client that ignores it can obtain
+   another token that fails the same check.
 
    A common signal is useful when multiple extensions need such
    distinctions.  An extra response member that clients already ignore
@@ -590,16 +635,17 @@ Table of Contents
    3.  The behaviors the server can select and any discovery
        requirements.
 
-   4.  Safe processing in the absence of the value, including any
-       independent basis for establishing support.
+   4.  Safe processing in the absence of the value, including the use of
+       any independent evidence of support.
 
    5.  Dependencies, combinations, and conflicts with other
        capabilities.  When replacing an existing signal, specify how
        peers discover and process each signal, including conflicting
        indications.
 
-   6.  Any state or commitment a signal creates, which values later
-       requests must carry, and the outcome when they are omitted.
+   6.  Any state or commitment a signal creates, the interaction it
+       governs and when that ends, which values later requests must
+       carry, and the outcome when they are omitted.
 
    7.  The effects of incorrect, injected, or removed assertions,
        including resource costs, and the protections the extension
@@ -615,8 +661,8 @@ Table of Contents
 
    Extensions SHOULD register stable values (Section 10.1).  Use of
    unregistered values SHOULD be confined to parties that agree on their
-   meaning and applicability.  A collision can cause a failed exchange
-   even when both parties recognize the same token.
+   meaning and applicability.  A collision, in which parties implement
+   different definitions under one name, can cause a failed exchange.
 
 8.  Security Considerations
 
@@ -726,8 +772,9 @@ Table of Contents
       obsolete to record that a superseding value exists.  An obsolete
       value remains registered.
 
-   Endpoints:  A summary of the requests, endpoints, or carriers where
-      the value applies, including any later request that must carry it.
+   Applicability:  A summary of the requests, endpoints, or carriers
+      where the value applies, including any later request that must
+      carry it.
 
    Change Controller:  For values defined in IETF stream documents, the
       IETF.  Otherwise, the party responsible for the registration.
@@ -743,7 +790,7 @@ Table of Contents
    conformance to CAP-1 through CAP-3, and unambiguous processing in the
    referenced specification (Section 7.2), particularly applicability
    and safe behavior when the value is absent.  They should check that
-   the Endpoints entry agrees with that specification.  They should
+   the Applicability entry agrees with that specification.  They should
    reject redundant definitions and names differing from an existing
    value only in case.  They may consult the OAuth working group or its
    successor.  Working group consensus is not required.
@@ -923,6 +970,11 @@ Table of Contents
               Possession (DPoP)", RFC 9449, DOI 10.17487/RFC9449,
               September 2023, <https://www.rfc-editor.org/rfc/rfc9449>.
 
+   [RFC9470]  Bertocci, V. and B. Campbell, "OAuth 2.0 Step Up
+              Authentication Challenge Protocol", RFC 9470,
+              DOI 10.17487/RFC9470, September 2023,
+              <https://www.rfc-editor.org/rfc/rfc9470>.
+
    [RFC9700]  Lodderstedt, T., Bradley, J., Labunets, A., and D. Fett,
               "Best Current Practice for OAuth 2.0 Security", BCP 240,
               RFC 9700, DOI 10.17487/RFC9700, January 2025,
@@ -938,9 +990,10 @@ Table of Contents
 
 Appendix A.  Examples
 
-   The following requests use illustrative values from Appendix B.
-   Credentials and proofs are abbreviated.  Line breaks within form
-   bodies and field values are for display only.
+   The following requests use illustrative values from Appendix B and
+   assume servers that implement those mappings.  Credentials and proofs
+   are abbreviated.  Line breaks within form bodies and field values are
+   for display only.
 
 A.1.  Token Request
 
@@ -1036,25 +1089,30 @@ B.1.  Deferred Token Response
          Table 4: DTR indications on an originating token request
 
    Under Section 5.3 of [DTR], only the first value permits deferral.
-   Although Section 5.1 also describes deferred_interactive as
+   Although Sections 5.1 and 13.2 also describe deferred_interactive as
    indicating willingness to defer, that value alone cannot satisfy
    Section 5.3.  With both, the server can choose a path involving
    client assistance.  Section 6.6 of [DTR] requires an interaction_uri
    with interaction_required.  The client can present the URI to the
    other actor and continue polling.  Appendix A.6 of [DTR] illustrates
    interaction after signaling only deferred.  The mapping preserves
-   that possibility.
+   that possibility.  What the second value makes available beyond the
+   first is therefore unsettled.  It becomes a registration candidate
+   only once DTR specifies how it affects path selection and what a
+   server does without it.
 
    The first value can also carry the optional advance hint of
    Section 5.2 of [DTR] on an authorization request, including via PAR
    or a Request Object.  DTR could also specify it in the form body of a
    device authorization request (Section 3.1 of [RFC8628]).  For the
    authorization challenge endpoint, Section 5.1 of [FIPA] allows
-   extension parameters but does not generally require unknown ones to
-   be ignored.  To meet Section 5.1 of this specification, clients
-   wishing to send a hint there retain the native encoding until the
-   endpoint or its profile provides that guarantee.  A hint can route a
-   grant to review without changing the preceding response or lowering
+   extension parameters, and Section 4.1 of [FIPA] leaves the handling
+   of a parameter without meaning in that use case out of scope.
+   Neither requires ignoring unrecognized parameters.  Until a
+   specification of that endpoint does, Section 5.1 of this
+   specification does not let DTR define the common parameter for it, so
+   a hint at that endpoint keeps the native encoding.  A hint can route
+   a grant to review without changing the preceding response or lowering
    assurance.
 
    A hint commits the client to include the first value on the resulting
@@ -1081,27 +1139,29 @@ B.1.  Deferred Token Response
    common parameter, so a common-only token opt-in cannot elicit
    deferral from that server.
 
-   Both current indications can move together for peers adopting this
-   mapping.  Selection of a particular completion method by the client,
-   if introduced, would remain a DTR option.  Existing peers and
-   profiles using other modes would still need their original encoding.
+   The first indication can move for peers adopting this mapping, and
+   the second once DTR settles its meaning.  Selection of a particular
+   completion method by the client, if introduced, would remain a DTR
+   option.  Existing peers and profiles using other modes would still
+   need their original encoding.
 
 B.2.  Transaction Authorization Challenge
 
    In Section 4.1 of [TXN-CHALLENGE], the field in Appendix A.2 could
-   replace Accept-Txn-Challenge: ?1.  An agent signals only with a path
-   to a client that can validate the challenge and present it to an
-   authorization server.  An agent relying on the field signals again on
-   a retry that seeks a challenge after key establishment.
+   replace Accept-Txn-Challenge: ?1.  An agent signals only when it has
+   a path to a client that can validate the challenge and present it to
+   an authorization server.  An agent relying on the field signals again
+   on a retry that seeks a challenge after key establishment.
 
-   Without the value, the resource can still rely on independent
-   knowledge of client support under that extension.  Without either
-   basis it sends neither a transaction challenge nor a request to
-   establish a binding key (Section 4.4.2 of [TXN-CHALLENGE]).  It
-   obtains the required authorization another way or refuses.  A
-   challenge still requires validation of the resulting token against
-   the transaction and any required key binding (Section 6.2 of
-   [TXN-CHALLENGE]).
+   Without the value, the resource can still rely on the out-of-band
+   knowledge of client support that Section 4.1 of [TXN-CHALLENGE]
+   allows, as independent evidence of support (Section 4.1).  Without
+   either basis it sends neither a transaction challenge nor a request
+   to establish a binding key (Section 4.1 of [TXN-CHALLENGE]).  Under
+   Section 4.2, it obtains the required authorization another way or
+   refuses.  A challenge still requires validation of the resulting
+   token against the transaction and any required key binding
+   (Section 6.2 of [TXN-CHALLENGE]).
 
    During migration a resource could recognize either an affirmative
    legacy field or the new value.  Under Section 4.1 of [TXN-CHALLENGE],
@@ -1123,8 +1183,10 @@ Appendix C.  Design Alternatives and Open Issues
 
    These are proposed starting points for working group discussion.
 
-   *  *Applicability.* Do both response compatibility and protocol path
-      selection justify a common signal (Section 7.1)?
+   *  *Eligibility and vocabulary.* Do both response compatibility and
+      protocol path selection justify a common signal (Section 7.1)?
+      Should authorization servers and protected resources share one
+      registry, with applicability defined by each extension?
 
    *  *Integration.* Which dedicated signals could the mappings in
       Appendix B replace without losing behavior or compatibility?
@@ -1132,14 +1194,11 @@ Appendix C.  Design Alternatives and Open Issues
    *  *HTTP carrier.* Should a registered Prefer preference [RFC7240]
       carry the values instead?  A dedicated Structured Field permits
       standard List parsing and limits Vary to capabilities.  Varying on
-      Prefer includes unrelated preferences in the cache key.  See #35
+      Prefer includes unrelated preferences in the cache key.  Neither
+      Prefer nor any other HTTP field can replace the parameter on a
+      browser-mediated authorization request.  See #35
       (https://github.com/mcguinness/draft-mcguinness-oauth-client-
       capabilities/issues/35).
-
-   *  *Field name.* If the HTTP carrier stays a field, should it be
-      named Accept-OAuth-Capabilities?  See #34
-      (https://github.com/mcguinness/draft-mcguinness-oauth-client-
-      capabilities/issues/34).
 
    *  *Authorization and PAR.* Does advance signaling justify supporting
       the parameter on authorization requests, including pushed
@@ -1150,20 +1209,17 @@ Appendix C.  Design Alternatives and Open Issues
       extension-defined commitments sufficient (Section 4.3)?
 
    *  *Discovery.* Do optional advisory lists provide enough information
-      for deployment (Section 6)?
+      for deployment (Section 6)?  Should publishing the member, even as
+      an empty list, oblige a protected resource to allow the field in
+      CORS preflights (Section 5.2.1)?
 
-   *  *Reporting.* Should a server report which capabilities it acted
-      on, as Preference-Applied [RFC7240] does?  See #33
-      (https://github.com/mcguinness/draft-mcguinness-oauth-client-
-      capabilities/issues/33).
-
-   *  *Client metadata.* Should a registered client be able to declare a
-      default capability set in its client metadata?  See #36
-      (https://github.com/mcguinness/draft-mcguinness-oauth-client-
-      capabilities/issues/36).
-
-   *  *Vocabulary.* Should authorization servers and protected resources
-      share a registry with applicability defined by each extension?
+   Other open questions are tracked as repository issues: the field name
+   (#34 (https://github.com/mcguinness/draft-mcguinness-oauth-client-
+   capabilities/issues/34)), reporting which capabilities a server acted
+   on (#33 (https://github.com/mcguinness/draft-mcguinness-oauth-client-
+   capabilities/issues/33)), and a client metadata default (#36
+   (https://github.com/mcguinness/draft-mcguinness-oauth-client-
+   capabilities/issues/36)).
 
 Acknowledgments
 
