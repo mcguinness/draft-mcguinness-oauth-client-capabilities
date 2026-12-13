@@ -434,6 +434,12 @@ On exceeding a limit, a server MUST treat the entire signal as absent or
 reject the request using an error appropriate to the endpoint. It MUST NOT
 process a partial list.
 
+These limits apply to capability processing of a request that the underlying
+protocol has received within its own limits. They do not override field size
+limits, including the 4xx response that {{Section 5.4 of RFC9110}} requires
+for a field larger than a server wishes to process, or limits on a URI,
+Request Object, or message as a whole.
+
 # Capability Discovery {#discovery}
 
 The OPTIONAL `client_capabilities_supported` member of authorization server
