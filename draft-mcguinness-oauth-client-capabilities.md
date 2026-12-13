@@ -511,8 +511,8 @@ numbers.
 
 Extensions SHOULD register stable values ({{iana-registry}}). Use of
 unregistered values SHOULD be confined to parties that agree on their
-meaning and applicability. A collision can cause a failed exchange even
-when both parties recognize the same token.
+meaning and applicability. A collision, in which parties implement
+different definitions under one name, can cause a failed exchange.
 
 # Security Considerations {#security-considerations}
 
