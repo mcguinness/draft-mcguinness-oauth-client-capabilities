@@ -850,7 +850,7 @@ would still need their original encoding.
 
 In Section 4.1 of {{TXN-CHALLENGE}}, the field in
 {{example-protected-resource}} could replace `Accept-Txn-Challenge: ?1`.
-An agent signals only with a path to a client that can validate the
+An agent signals only when it has a path to a client that can validate the
 challenge and present it to an authorization server. An agent relying on the field
 signals again on a retry that seeks a challenge after key establishment.
 
@@ -858,10 +858,10 @@ Without the value, the resource can still rely on the out-of-band knowledge
 of client support that Section 4.1 of {{TXN-CHALLENGE}} allows, as
 independent evidence of support ({{precedence}}). Without either basis it sends
 neither a transaction challenge nor a request to establish a binding key
-(Section 4.4.2 of {{TXN-CHALLENGE}}). It obtains the required authorization
-another way or refuses. A challenge still requires validation of the
-resulting token against the transaction and any required key binding
-(Section 6.2 of {{TXN-CHALLENGE}}).
+(Section 4.1 of {{TXN-CHALLENGE}}). Under {{server-behavior}}, it obtains the
+required authorization another way or refuses. A challenge still requires
+validation of the resulting token against the transaction and any required
+key binding (Section 6.2 of {{TXN-CHALLENGE}}).
 
 During migration a resource could recognize either an affirmative legacy
 field or the new value. Under Section 4.1 of {{TXN-CHALLENGE}}, a false
