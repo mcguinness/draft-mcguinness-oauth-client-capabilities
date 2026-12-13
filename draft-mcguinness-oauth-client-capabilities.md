@@ -226,7 +226,8 @@ behavior even when the client signals it and the server advertises it. If no
 available path meets the requirements, the server MUST refuse the request.
 
 For each applicable capability absent from the set, the server MUST apply
-the extension's absent-signal rules ({{extension-contents}}). These can
+the extension's absent-signal rules: its processing for a request whose
+effective set lacks the value ({{extension-contents}}). These can
 provide another path, allow independent evidence of support, or require
 refusal. This specification defines no error for an absent capability.
 
@@ -237,7 +238,8 @@ that a later request signals a capability because an earlier one did.
 
 An extension MAY define protocol state or commitments resulting from a
 signal and MAY require a subsequent request to signal particular values
-to continue the interaction. The base mechanism imposes no consistency
+to continue the interaction; such a requirement is a commitment. The base
+mechanism imposes no consistency
 check across requests. A commitment applies only within the interaction its
 extension specifies ({{extension-contents}}). An extension MUST NOT apply a
 commitment to a request solely because that request shares a client
@@ -554,7 +556,7 @@ different definitions under one name, can cause a failed exchange.
 
 See {{Section 10 of RFC6749}} and {{RFC9700}} for general OAuth security
 considerations. {{invariants}} governs both the enabled behavior and the
-fallback.
+absent-signal rules.
 
 ## False Assertions and Authorization {#unverified-signals}
 
@@ -584,8 +586,8 @@ guarantee the integrity of the request body. A standard DPoP proof covers
 neither the field nor the body ({{Section 11.7 of RFC9449}}). Removal can
 deny functionality.
 Injection can elicit an incompatible response or create a commitment whose
-later violation causes an error. CAP-1 and the fallback in
-{{extension-contents}} keep either case from lowering the required
+later violation causes an error. CAP-1 and the absent-signal rules
+({{extension-contents}}) keep either case from lowering the required
 assurance.
 
 A client can place the signal inside a signed Request Object or a pushed
@@ -674,7 +676,7 @@ Specification Document(s):
 
 The registry is initially empty. The referenced specification is the
 authority for carrier and endpoint applicability, dependencies, and
-absent-signal behavior.
+absent-signal rules.
 
 Designated experts should verify eligibility
 ({{eligibility}}), conformance to CAP-1 through CAP-3, and unambiguous
