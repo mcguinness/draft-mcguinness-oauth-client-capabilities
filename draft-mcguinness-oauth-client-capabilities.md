@@ -229,7 +229,10 @@ that a later request signals a capability because an earlier one did.
 An extension MAY define protocol state or commitments resulting from a
 signal and MAY require a subsequent request to signal particular values
 to continue the interaction. The base mechanism imposes no consistency
-check across requests.
+check across requests. A commitment applies only within the interaction its
+extension specifies ({{extension-contents}}). An extension MUST NOT apply a
+commitment to a request solely because that request shares a client
+identifier with the one that carried the signal.
 
 For example, signaling a value on an authorization request can commit
 the client to repeat it on the resulting token request. If the
@@ -505,8 +508,9 @@ A specification defining a capability MUST describe:
 5. Dependencies, combinations, and conflicts with other capabilities. When
    replacing an existing signal, specify how peers discover and process each
    signal, including conflicting indications.
-6. Any state or commitment a signal creates, which values later requests
-   must carry, and the outcome when they are omitted.
+6. Any state or commitment a signal creates, the interaction it governs and
+   when that ends, which values later requests must carry, and the outcome
+   when they are omitted.
 7. The effects of incorrect, injected, or removed assertions, including
    resource costs, and the protections the extension requires.
 
