@@ -550,7 +550,7 @@ and {{Section 5 of RFC9126}}). OpenID Connect assembly can still draw an
 omitted member from outside a signed object ({{param-assembly}}). An
 enforced push can protect omission as well as presence.
 
-## Request and Carrier Confusion
+## Request and Carrier Confusion {#confusion}
 
 Reusing a cached capability list across requests can send a response to
 an instance that cannot process it. Combining a field with a parameter can
