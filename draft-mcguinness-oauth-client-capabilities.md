@@ -418,9 +418,10 @@ A browser-based client SHOULD NOT send the field on a cross-origin request
 unless it knows that the protected resource allows the field, for example
 because the resource advertises `client_capabilities_supported`.
 
-The field is not CORS-safelisted {{FETCH}}. For a request with credentials
-mode `include`, a wildcard in `Access-Control-Allow-Headers` does not cover
-the field.
+The field is not CORS-safelisted {{FETCH}}. A wildcard in
+`Access-Control-Allow-Headers` does not cover it for a request with
+credentials mode `include`, and never covers `Authorization`, which these
+requests usually carry, so a resource lists the header names it allows.
 
 Extensions intended for browser-based clients also need to consider CORS
 access to response fields that the enabled behavior requires. For example, a
