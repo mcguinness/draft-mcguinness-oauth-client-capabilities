@@ -269,7 +269,9 @@ apply those checks whenever it exercises the behavior.
 A capability MUST NOT establish what a client is permitted to obtain or be
 accepted as evidence in an authorization decision. Servers MUST NOT grant
 scope, relax consent requirements, or extend token lifetimes on the basis of a
-signaled capability.
+signaled capability. Refusing a request because no available path meets
+requirements determined without the signal ({{server-behavior}}) does not use
+the signal as evidence in an authorization decision.
 
 ## CAP-3: Servers Do Not Rely on Capability Signals Being True {#cap-3}
 
