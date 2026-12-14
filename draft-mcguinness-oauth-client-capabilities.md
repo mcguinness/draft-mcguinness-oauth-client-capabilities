@@ -559,8 +559,10 @@ A specification defining a capability MUST describe:
 6. Any state or commitment a signal creates, the interaction it governs and
    when that ends, which values later requests must carry, and the outcome
    when they are omitted.
-7. The effects of incorrect, injected, or removed assertions, including
-   resource costs, and the protections the extension requires.
+7. The risks of the signal and the protections the extension requires:
+   the effects of incorrect, injected, or removed assertions, including
+   resource costs, and, for a signal that depends on the deployment
+   environment, the fingerprinting risk ({{privacy-considerations}}).
 
 ## Naming {#naming}
 
@@ -648,9 +650,10 @@ rollout cohort. A client SHOULD NOT signal a value whose definition does not
 apply to the request ({{extension-contents}}). The defining extension
 determines applicability; advertisement does not change it. Capability values
 MUST NOT encode information about
-a user or specific device. Extensions whose signals depend on the deployment
-environment MUST assess fingerprinting risk and SHOULD avoid disclosing
-implementation details in capability names.
+a user or specific device. An extension whose signals depend on the
+deployment environment describes their fingerprinting risk
+({{extension-contents}}) and SHOULD avoid disclosing implementation details in
+capability names.
 
 An authorization request that carries the capability set on the front channel,
 other than in an encrypted Request Object, exposes it to the user agent. If the
