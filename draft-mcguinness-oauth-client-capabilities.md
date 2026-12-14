@@ -90,7 +90,7 @@ transaction authorization challenge. Before taking either path, the server
 needs to know whether the client can handle the response. Each extension
 defines its own way for the client to say so.
 
-This specification proposes a common signal that extensions can reuse.
+This specification defines a common signal that extensions can reuse.
 A client lists the behaviors it can process on a request, using short values
 drawn from one registry ({{iana-registry}}). The signal helps a server avoid
 returning a response the client cannot process or selecting an interaction
@@ -106,7 +106,7 @@ OAuth-Client-Capabilities: txn-challenge
 Whether or not the client can process a challenge, a payment that requires
 approval still requires approval.
 
-The proposal uses two carriers ({{carriers}}).
+The mechanism uses two carriers ({{carriers}}).
 
 - The `client_capabilities` request parameter fits the OAuth parameters a
   client sends to the token endpoint or includes in an authorization URI.
