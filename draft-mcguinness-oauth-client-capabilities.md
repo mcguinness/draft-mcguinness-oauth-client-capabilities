@@ -50,6 +50,7 @@ informative:
   RFC7592:
   RFC7662:
   RFC8628:
+  RFC9111:
   RFC9449:
   RFC9470:
   RFC9700:
@@ -284,21 +285,26 @@ apply those checks whenever it exercises the behavior.
 
 ## CAP-2: Capability Signals Do Not Authorize {#cap-2}
 
-A capability MUST NOT establish what a client is permitted to obtain or be
-accepted as evidence in an authorization decision. Servers MUST NOT grant
-scope, relax consent requirements, or extend token lifetimes on the basis of a
-signaled capability. Refusing a request because no available path meets
-requirements determined without the signal ({{server-behavior}}) does not use
-the signal as evidence in an authorization decision.
+A capability, whether signaled or established by independent evidence of
+support ({{precedence}}), MUST NOT establish what a client is permitted to
+obtain or be accepted as evidence in an authorization decision. Servers
+MUST NOT grant scope, relax consent requirements, or extend token lifetimes
+on the basis of a signaled capability or of independent evidence of support.
+Refusing a request because no available path meets requirements determined
+independently of both ({{server-behavior}}) does not use either as evidence
+in an authorization decision.
 
 ## CAP-3: Servers Do Not Rely on Capability Signals Being True {#cap-3}
 
-A server MUST NOT rely on a capability signal being truthful. The security
-properties of the enabled behavior MUST hold even when the client does not
-implement the capability, and when a party other than the client asserts it,
-including one that relays the enabled behavior to someone else. A capability
-MUST NOT substitute for client authentication, proof of possession, protocol
-validation, or other evidence required by the behavior it enables.
+A server MUST NOT rely on a capability signal being truthful, or on
+independent evidence of support being accurate for the client instance making
+the request. The security properties of the enabled behavior MUST hold even
+when the client does not implement the capability, when a party other than
+the client asserts it, including one that relays the enabled behavior to
+someone else, and when independent evidence of support is stale, incorrect,
+or associated with another client instance. A capability MUST NOT substitute
+for client authentication, proof of possession, protocol validation, or other
+evidence required by the behavior it enables.
 
 # Capability Signaling {#carriers}
 
@@ -406,7 +412,8 @@ or changed the `OAuth-Client-Capabilities` field. This includes a response to a
 request that omits the field.
 
 If independent evidence of support affects the response, the resource also
-needs to prevent reuse across requests for which that evidence differs.
+needs to prevent reuse across requests for which that evidence differs, for
+example by sending `Cache-Control: no-store` ({{Section 5.2.2.5 of RFC9111}}).
 
 A protected resource that advertises `client_capabilities_supported`
 ({{discovery}}) MUST allow the `OAuth-Client-Capabilities` field in any
@@ -567,6 +574,12 @@ assertion without proving it true. Servers MUST NOT treat a signal as
 evidence of client identity, software version, or trustworthiness. Using
 it to grant more access or to lower required assurance would let a sender
 choose its own privileges or bypass a check (CAP-2 and CAP-1).
+
+A client identifier is not a secret and cannot alone authenticate a client
+({{Section 2.2 of RFC6749}}). If a server associates independent evidence of
+support with a public client identifier alone, any party presenting that
+identifier can cause the server to select the associated behavior. Under
+CAP-3, the security properties of that behavior must hold in this case.
 
 A party holding a stolen credential can assert support, obtain a challenge,
 and relay it to another user. Under CAP-3 the extension's validation must
@@ -912,9 +925,9 @@ An agent signals only when it has a path to a client that can validate the
 challenge and present it to an authorization server. An agent relying on the field
 signals again on a retry that seeks a challenge after key establishment.
 
-Without the value, the resource can still rely on the out-of-band knowledge
-of client support that Section 4.1 of {{TXN-CHALLENGE}} allows, as
-independent evidence of support ({{precedence}}). Without either basis it sends
+Without the value, the resource can still use the out-of-band knowledge of
+client support that Section 4.1 of {{TXN-CHALLENGE}} allows, as independent
+evidence of support ({{precedence}}). Without either basis it sends
 neither a transaction challenge nor a request to establish a binding key
 (Section 4.1 of {{TXN-CHALLENGE}}). Under {{server-behavior}}, it obtains the
 required authorization another way or refuses. A challenge still requires
