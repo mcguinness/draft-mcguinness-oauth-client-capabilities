@@ -4,8 +4,8 @@
 
 Web Authorization Protocol                                 K. McGuinness
 Internet-Draft                                               Independent
-Intended status: Standards Track                        13 December 2026
-Expires: 16 June 2027
+Intended status: Standards Track                        14 December 2026
+Expires: 17 June 2027
 
 
                      OAuth 2.0 Client Capabilities
@@ -37,7 +37,7 @@ Status of This Memo
    time.  It is inappropriate to use Internet-Drafts as reference
    material or to cite them other than as "work in progress."
 
-   This Internet-Draft will expire on 16 June 2027.
+   This Internet-Draft will expire on 17 June 2027.
 
 Copyright Notice
 
@@ -65,7 +65,8 @@ Table of Contents
      4.4.  CAP-1: Security Requirements Are Independent of Capability
            Signals
      4.5.  CAP-2: Capability Signals Do Not Authorize
-     4.6.  CAP-3: Servers Do Not Rely on Capability Signals Being True
+     4.6.  CAP-3: Security Does Not Depend on Accurate Capability
+           Information
    5.  Capability Signaling
      5.1.  Request Parameter
        5.1.1.  Processing the Parameter
@@ -114,16 +115,22 @@ Table of Contents
    to know whether the client can handle the response.  Each extension
    defines its own way for the client to say so.
 
-   This specification proposes a common signal that extensions can
-   reuse.  A client lists the behaviors it can process on a request,
-   using short values drawn from one registry (Section 10.1).  The
-   signal helps a server avoid returning a response the client cannot
-   process or selecting an interaction the client cannot complete, while
-   applying the same authorization and security requirements.  For
-   example, whether or not the client can process a challenge, a payment
-   that requires approval still requires approval.
+   This specification defines a common signal that extensions can reuse.
+   A client lists the behaviors it can process on a request, using short
+   values drawn from one registry (Section 10.1).  The signal helps a
+   server avoid returning a response the client cannot process or
+   selecting an interaction the client cannot complete, while applying
+   the same authorization and security requirements.  For example, a
+   client sending a payment request to a protected resource could signal
+   that it can process a challenge with the following HTTP field, using
+   an illustrative value (Appendix B.2):
 
-   The proposal uses two carriers (Section 5).
+   OAuth-Client-Capabilities: txn-challenge
+
+   Whether or not the client can process a challenge, a payment that
+   requires approval still requires approval.
+
+   The mechanism uses two carriers (Section 5).
 
    *  The client_capabilities request parameter fits the OAuth
       parameters a client sends to the token endpoint or includes in an
@@ -323,23 +330,30 @@ Table of Contents
 
 4.5.  CAP-2: Capability Signals Do Not Authorize
 
-   A capability MUST NOT establish what a client is permitted to obtain
-   or be accepted as evidence in an authorization decision.  Servers
-   MUST NOT grant scope, relax consent requirements, or extend token
-   lifetimes on the basis of a signaled capability.  Refusing a request
-   because no available path meets requirements determined without the
-   signal (Section 4.2) does not use the signal as evidence in an
-   authorization decision.
+   A capability, whether signaled or established by independent evidence
+   of support (Section 4.1), MUST NOT establish what a client is
+   permitted to obtain or be accepted as evidence in an authorization
+   decision.  Servers MUST NOT grant scope, relax consent requirements,
+   or extend token lifetimes on the basis of a signaled capability or of
+   independent evidence of support.  Refusing a request because no
+   available path meets requirements determined independently of both
+   (Section 4.2) does not use either as evidence in an authorization
+   decision.
 
-4.6.  CAP-3: Servers Do Not Rely on Capability Signals Being True
+4.6.  CAP-3: Security Does Not Depend on Accurate Capability Information
 
-   A server MUST NOT rely on a capability signal being truthful.  The
-   security properties of the enabled behavior MUST hold even when the
-   client does not implement the capability, and when a party other than
-   the client asserts it, including one that relays the enabled behavior
-   to someone else.  A capability MUST NOT substitute for client
-   authentication, proof of possession, protocol validation, or other
-   evidence required by the behavior it enables.
+   A server MUST NOT rely on a capability signal being truthful, or on
+   independent evidence of support being accurate for the client
+   instance making the request.  The security properties of the enabled
+   behavior MUST hold even when the client does not implement the
+   capability, when a party other than the client asserts it, including
+   one that relays the enabled behavior to someone else, and when
+   independent evidence of support is stale, incorrect, or associated
+   with another client instance.  A capability MUST NOT substitute for
+   client authentication, proof of possession, protocol validation, or
+   other evidence required by the behavior it enables.  A server MUST
+   NOT treat a signal as evidence of client identity, software version,
+   or trustworthiness.
 
 5.  Capability Signaling
 
@@ -426,8 +440,9 @@ Table of Contents
 
 5.1.2.  Request Objects and Pushed Requests
 
-   Process duplicate JWT claim names under Section 4 of [RFC7519] before
-   selecting a source.
+   After processing duplicate JWT claim names under Section 4 of
+   [RFC7519], an authorization server MUST select the parameter source
+   as follows:
 
       +=======================+=====================================+
       | How the request is    | Parameter source                    |
@@ -459,12 +474,13 @@ Table of Contents
 
         Table 2: Source used with a Request Object or pushed request
 
-   Validate the parameter at push time.  A push has no effective set of
-   its own.  Determine applicability for the authorization request it
-   represents.  A value alongside the resulting request_uri cannot add
-   to or replace the pushed values, even when the push contained no
-   signal.  These rules select the parameter without relaxing the
-   validation requirements of [RFC9101] or [RFC9126].
+   When it receives a pushed authorization request, the authorization
+   server MUST process the parameter as Section 5.1.1 specifies.  A push
+   has no effective set of its own.  Determine applicability for the
+   authorization request it represents.  A value alongside the resulting
+   request_uri cannot add to or replace the pushed values, even when the
+   push contained no signal.  These rules select the parameter without
+   relaxing the validation requirements of [RFC9101] or [RFC9126].
 
 5.2.  HTTP Field
 
@@ -493,19 +509,24 @@ Table of Contents
 
    If independent evidence of support affects the response, the resource
    also needs to prevent reuse across requests for which that evidence
-   differs.
+   differs, for example by sending Cache-Control: no-store
+   (Section 5.2.2.5 of [RFC9111]).
 
-   A protected resource that advertises client_capabilities_supported
-   (Section 6) MUST allow the OAuth-Client-Capabilities field in any
-   Cross-Origin Resource Sharing (CORS) preflight that it would allow if
-   the preflight did not name the field.  This never requires it to
-   allow an origin, method, or other header that it would not otherwise
-   allow.
+   A protected resource that recognizes at least one capability
+   applicable through the HTTP field MUST allow the OAuth-Client-
+   Capabilities field in any Cross-Origin Resource Sharing (CORS)
+   preflight that it would allow if the preflight did not name the
+   field.  This never requires it to allow an origin, method, or other
+   header that it would not otherwise allow.
 
    A browser-based client SHOULD NOT send the field on a cross-origin
-   request unless it knows that the protected resource allows the field,
-   for example because the resource advertises
-   client_capabilities_supported.
+   request unless it knows that the protected resource allows the field.
+   A valid, nonempty client_capabilities_supported array in protected
+   resource metadata (Section 6) shows that the resource recognizes a
+   capability and so allows the field in otherwise permitted preflights,
+   even if the client recognizes none of the listed values.  An empty
+   array, an omitted member, or a member the client ignores as invalid
+   does not.
 
    The field is not CORS-safelisted [FETCH].  A wildcard in Access-
    Control-Allow-Headers does not cover it for a request with
@@ -615,7 +636,10 @@ Table of Contents
    needs to know which one the client can complete.  Section 4 of
    [RFC9470] only recommends that a client use the requested
    authentication context, so a client that ignores it can obtain
-   another token that fails the same check.
+   another token that fails the same check.  A resource can offer
+   multiple challenges in one response (Section 11.6.1 of [RFC9110]),
+   but each challenge remains subject to its own conditions for
+   issuance.
 
    A common signal is useful when multiple extensions need such
    distinctions.  An extra response member that clients already ignore
@@ -651,9 +675,11 @@ Table of Contents
        governs and when that ends, which values later requests must
        carry, and the outcome when they are omitted.
 
-   7.  The effects of incorrect, injected, or removed assertions,
-       including resource costs, and the protections the extension
-       requires.
+   7.  The risks of the signal and the protections the extension
+       requires: the effects of incorrect, injected, or removed
+       assertions, including resource costs, and, for a signal that
+       depends on the deployment environment, the fingerprinting risk
+       (Section 9).
 
 7.3.  Naming
 
@@ -677,11 +703,18 @@ Table of Contents
 8.1.  False Assertions and Authorization
 
    Client authentication or a signed Request Object can establish who
-   made an assertion without proving it true.  Servers MUST NOT treat a
-   signal as evidence of client identity, software version, or
-   trustworthiness.  Using it to grant more access or to lower required
-   assurance would let a sender choose its own privileges or bypass a
-   check (CAP-2 and CAP-1).
+   made an assertion without proving it true.  CAP-3 therefore forbids
+   treating a signal as evidence of client identity, software version,
+   or trustworthiness.  Using a signal to grant more access or to lower
+   required assurance would let a sender choose its own privileges or
+   bypass a check (CAP-2 and CAP-1).
+
+   A client identifier is not a secret and cannot alone authenticate a
+   client (Section 2.2 of [RFC6749]).  If a server associates
+   independent evidence of support with a public client identifier
+   alone, any party presenting that identifier can cause the server to
+   select the associated behavior.  Under CAP-3, the security properties
+   of that behavior must hold in this case.
 
    A party holding a stolen credential can assert support, obtain a
    challenge, and relay it to another user.  Under CAP-3 the extension's
@@ -735,12 +768,13 @@ Table of Contents
 9.  Privacy Considerations
 
    A set of capabilities can identify a release, deployment environment,
-   or rollout cohort.  Clients can reduce fingerprinting by signaling
-   only abilities relevant to the request.  Capability values MUST NOT
-   encode information about a user or specific device.  Extensions whose
-   signals depend on the deployment environment MUST assess
-   fingerprinting risk and SHOULD avoid disclosing implementation
-   details in capability names.
+   or rollout cohort.  A client SHOULD NOT signal a value whose
+   definition does not apply to the request (Section 7.2).  The defining
+   extension determines applicability; advertisement does not change it.
+   Capability values MUST NOT encode information about a user or
+   specific device.  An extension whose signals depend on the deployment
+   environment describes their fingerprinting risk (Section 7.2) and
+   SHOULD avoid disclosing implementation details in capability names.
 
    An authorization request that carries the capability set on the front
    channel, other than in an encrypted Request Object, exposes it to the
@@ -872,6 +906,12 @@ Table of Contents
    [FETCH]    WHATWG, "Fetch Living Standard",
               <https://fetch.spec.whatwg.org/>.
 
+   [OIDC]     Sakimura, N., Bradley, J., Jones, M., de Medeiros, B., and
+              C. Mortimore, "OpenID Connect Core 1.0 incorporating
+              errata set 2", 15 December 2023,
+              <https://openid.net/specs/openid-connect-core-
+              1_0-errata2.html>.
+
    [RFC2119]  Bradner, S., "Key words for use in RFCs to Indicate
               Requirement Levels", BCP 14, RFC 2119,
               DOI 10.17487/RFC2119, March 1997,
@@ -942,12 +982,6 @@ Table of Contents
               <https://datatracker.ietf.org/doc/html/draft-ietf-oauth-
               first-party-apps-04>.
 
-   [OIDC]     Sakimura, N., Bradley, J., Jones, M., de Medeiros, B., and
-              C. Mortimore, "OpenID Connect Core 1.0 incorporating
-              errata set 2", 15 December 2023,
-              <https://openid.net/specs/openid-connect-core-
-              1_0-errata2.html>.
-
    [RFC7009]  Lodderstedt, T., Ed., Dronia, S., and M. Scurtescu, "OAuth
               2.0 Token Revocation", RFC 7009, DOI 10.17487/RFC7009,
               August 2013, <https://www.rfc-editor.org/rfc/rfc7009>.
@@ -978,6 +1012,11 @@ Table of Contents
               "OAuth 2.0 Device Authorization Grant", RFC 8628,
               DOI 10.17487/RFC8628, August 2019,
               <https://www.rfc-editor.org/rfc/rfc8628>.
+
+   [RFC9111]  Fielding, R., Ed., Nottingham, M., Ed., and J. Reschke,
+              Ed., "HTTP Caching", STD 98, RFC 9111,
+              DOI 10.17487/RFC9111, June 2022,
+              <https://www.rfc-editor.org/rfc/rfc9111>.
 
    [RFC9449]  Fett, D., Campbell, B., Bradley, J., Lodderstedt, T.,
               Jones, M., and D. Waite, "OAuth 2.0 Demonstrating Proof of
@@ -1167,7 +1206,7 @@ B.2.  Transaction Authorization Challenge
    an authorization server.  An agent relying on the field signals again
    on a retry that seeks a challenge after key establishment.
 
-   Without the value, the resource can still rely on the out-of-band
+   Without the value, the resource can still use the out-of-band
    knowledge of client support that Section 4.1 of [TXN-CHALLENGE]
    allows, as independent evidence of support (Section 4.1).  Without
    either basis it sends neither a transaction challenge nor a request
@@ -1202,17 +1241,22 @@ Appendix C.  Design Alternatives and Open Issues
       Should authorization servers and protected resources share one
       registry, with applicability defined by each extension?
 
-   *  *Integration.* Which dedicated signals could the mappings in
-      Appendix B replace without losing behavior or compatibility?
+   *  *Adoption.* Would Deferred Token Response [DTR] and Transaction
+      Authorization Challenge [TXN-CHALLENGE] adopt the mappings in
+      Appendix B?  Which other OAuth extensions would benefit from the
+      common mechanism, and what dedicated signaling would it replace?
 
    *  *HTTP carrier.* Should a registered Prefer preference [RFC7240]
-      carry the values instead?  A dedicated Structured Field permits
-      standard List parsing and limits Vary to capabilities.  Varying on
-      Prefer includes unrelated preferences in the cache key.  Neither
-      Prefer nor any other HTTP field can replace the parameter on a
-      browser-mediated authorization request.  See #35
-      (https://github.com/mcguinness/draft-mcguinness-oauth-client-
-      capabilities/issues/35).
+      carry the values instead?  A client can be prepared to process a
+      transaction authorization challenge while preferring immediate
+      completion.  A capability signal communicates processing ability
+      without expressing a preference for the associated behavior.  A
+      dedicated Structured Field permits standard List parsing and
+      limits Vary to capabilities.  Varying on Prefer includes unrelated
+      preferences in the cache key.  Neither Prefer nor any other HTTP
+      field can replace the parameter on a browser-mediated
+      authorization request.  See #35 (https://github.com/mcguinness/
+      draft-mcguinness-oauth-client-capabilities/issues/35).
 
    *  *Authorization and PAR.* Does advance signaling justify supporting
       the parameter on authorization requests, including pushed
@@ -1223,9 +1267,7 @@ Appendix C.  Design Alternatives and Open Issues
       extension-defined commitments sufficient (Section 4.3)?
 
    *  *Discovery.* Do optional advisory lists provide enough information
-      for deployment (Section 6)?  Should publishing the member, even as
-      an empty list, oblige a protected resource to allow the field in
-      CORS preflights (Section 5.2.1)?
+      for deployment (Section 6)?
 
    Other open questions are tracked as repository issues: the field name
    (#34 (https://github.com/mcguinness/draft-mcguinness-oauth-client-
