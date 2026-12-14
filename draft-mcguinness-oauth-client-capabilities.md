@@ -294,7 +294,7 @@ Refusing a request because no available path meets requirements determined
 independently of both ({{server-behavior}}) does not use either as evidence
 in an authorization decision.
 
-## CAP-3: Servers Do Not Rely on Capability Signals Being True {#cap-3}
+## CAP-3: Security Does Not Depend on Accurate Capability Information {#cap-3}
 
 A server MUST NOT rely on a capability signal being truthful, or on
 independent evidence of support being accurate for the client instance making
