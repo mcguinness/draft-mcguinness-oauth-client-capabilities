@@ -35,6 +35,16 @@ normative:
   RFC9126:
   RFC9651:
   RFC9728:
+  OIDC:
+    target: https://openid.net/specs/openid-connect-core-1_0-errata2.html
+    title: "OpenID Connect Core 1.0 incorporating errata set 2"
+    author:
+      - ins: N. Sakimura
+      - ins: J. Bradley
+      - ins: M. Jones
+      - ins: B. de Medeiros
+      - ins: C. Mortimore
+    date: 2023-12-15
   FETCH:
     target: https://fetch.spec.whatwg.org/
     title: "Fetch Living Standard"
@@ -57,16 +67,6 @@ informative:
   FIPA: I-D.ietf-oauth-first-party-apps
   DTR: I-D.ietf-oauth-deferred-token-response
   TXN-CHALLENGE: I-D.rosomakho-oauth-txn-challenge
-  OIDC:
-    target: https://openid.net/specs/openid-connect-core-1_0-errata2.html
-    title: "OpenID Connect Core 1.0 incorporating errata set 2"
-    author:
-      - ins: N. Sakimura
-      - ins: J. Bradley
-      - ins: M. Jones
-      - ins: B. de Medeiros
-      - ins: C. Mortimore
-    date: 2023-12-15
 
 --- abstract
 
