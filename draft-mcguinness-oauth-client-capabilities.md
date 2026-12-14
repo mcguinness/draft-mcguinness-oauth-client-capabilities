@@ -634,8 +634,10 @@ state, rate controls, and replay protections ({{extension-contents}}).
 # Privacy Considerations {#privacy-considerations}
 
 A set of capabilities can identify a release, deployment environment, or
-rollout cohort. Clients can reduce fingerprinting by signaling only abilities
-relevant to the request. Capability values MUST NOT encode information about
+rollout cohort. A client SHOULD NOT signal a value whose definition does not
+apply to the request ({{extension-contents}}). The defining extension
+determines applicability; advertisement does not change it. Capability values
+MUST NOT encode information about
 a user or specific device. Extensions whose signals depend on the deployment
 environment MUST assess fingerprinting risk and SHOULD avoid disclosing
 implementation details in capability names.
