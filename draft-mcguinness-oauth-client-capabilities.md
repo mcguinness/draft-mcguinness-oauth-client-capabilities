@@ -95,8 +95,16 @@ A client lists the behaviors it can process on a request, using short values
 drawn from one registry ({{iana-registry}}). The signal helps a server avoid
 returning a response the client cannot process or selecting an interaction
 the client cannot complete, while applying the same authorization and
-security requirements. For example, whether or not the client can process a
-challenge, a payment that requires approval still requires approval.
+security requirements. For example, a client sending a payment request to a
+protected resource could signal that it can process a challenge with the
+following HTTP field, using an illustrative value ({{txn-mapping}}):
+
+~~~
+OAuth-Client-Capabilities: txn-challenge
+~~~
+
+Whether or not the client can process a challenge, a payment that requires
+approval still requires approval.
 
 The proposal uses two carriers ({{carriers}}).
 
