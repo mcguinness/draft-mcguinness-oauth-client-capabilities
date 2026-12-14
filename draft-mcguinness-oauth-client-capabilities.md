@@ -961,8 +961,10 @@ These are proposed starting points for working group discussion.
   path selection justify a common signal ({{eligibility}})? Should authorization
   servers and protected resources share one registry, with applicability
   defined by each extension?
-- **Integration.** Which dedicated signals could the mappings in
-  {{existing-drafts}} replace without losing behavior or compatibility?
+- **Adoption.** Would Deferred Token Response {{DTR}} and Transaction
+  Authorization Challenge {{TXN-CHALLENGE}} adopt the mappings in
+  {{existing-drafts}}? Which other OAuth extensions would benefit from the
+  common mechanism, and what dedicated signaling would it replace?
 - **HTTP carrier.** Should a registered `Prefer` preference {{RFC7240}}
   carry the values instead? A dedicated Structured Field permits standard
   List parsing and limits `Vary` to capabilities. Varying on `Prefer`
