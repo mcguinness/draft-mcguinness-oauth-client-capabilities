@@ -3,7 +3,7 @@
 This is the working area for the individual Internet-Draft, "OAuth 2.0 Client Capabilities".
 
 OAuth extensions can require a client to handle a new response or complete
-another interaction. This draft proposes a shared vocabulary for signaling
+another interaction. This draft defines a shared vocabulary for signaling
 those abilities on each request. It uses the `client_capabilities` parameter
 at OAuth endpoints and the `OAuth-Client-Capabilities` HTTP field at protected
 resources. A server can choose a compatible path while applying the same
