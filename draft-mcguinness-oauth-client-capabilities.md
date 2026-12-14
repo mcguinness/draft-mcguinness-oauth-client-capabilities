@@ -378,8 +378,8 @@ spaces after decoding. It contributes no capabilities.
 
 ### Request Objects and Pushed Requests {#param-assembly}
 
-Process duplicate JWT claim names under {{Section 4 of RFC7519}} before
-selecting a source.
+After processing duplicate JWT claim names under {{Section 4 of RFC7519}}, an
+authorization server MUST select the parameter source as follows:
 
 | How the request is processed | Parameter source |
 |---|---|
@@ -389,7 +389,9 @@ selecting a source.
 | Authorization request using a `request_uri` issued by the pushed authorization request endpoint ({{Section 4 of RFC9126}}) | Use only the value selected at push time, if any, including under OpenID Connect assembly. |
 {: title="Source used with a Request Object or pushed request"}
 
-Validate the parameter at push time. A push has no effective set of its own.
+When it receives a pushed authorization request, the authorization server
+MUST process the parameter as {{param-processing}} specifies. A push has no
+effective set of its own.
 Determine applicability for the authorization request it represents.
 A value alongside the resulting `request_uri` cannot add to or replace
 the pushed values, even when the push contained no signal. These rules
