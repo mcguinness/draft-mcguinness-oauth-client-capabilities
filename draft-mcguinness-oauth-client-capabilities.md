@@ -415,15 +415,19 @@ If independent evidence of support affects the response, the resource also
 needs to prevent reuse across requests for which that evidence differs, for
 example by sending `Cache-Control: no-store` ({{Section 5.2.2.5 of RFC9111}}).
 
-A protected resource that advertises `client_capabilities_supported`
-({{discovery}}) MUST allow the `OAuth-Client-Capabilities` field in any
+A protected resource that recognizes at least one capability applicable
+through the HTTP field MUST allow the `OAuth-Client-Capabilities` field in any
 Cross-Origin Resource Sharing (CORS) preflight that it would allow if the
 preflight did not name the field. This never requires it to allow an origin,
 method, or other header that it would not otherwise allow.
 
 A browser-based client SHOULD NOT send the field on a cross-origin request
-unless it knows that the protected resource allows the field, for example
-because the resource advertises `client_capabilities_supported`.
+unless it knows that the protected resource allows the field. A valid,
+nonempty `client_capabilities_supported` array in protected resource metadata
+({{discovery}}) shows that the resource recognizes a capability and so allows
+the field in otherwise permitted preflights, even if the client recognizes
+none of the listed values. An empty array, an omitted member, or a member the
+client ignores as invalid does not.
 
 The field is not CORS-safelisted {{FETCH}}. A wildcard in
 `Access-Control-Allow-Headers` does not cover it for a request with
@@ -970,9 +974,7 @@ These are proposed starting points for working group discussion.
 - **Multistep interactions.** Is request-local signaling with
   extension-defined commitments sufficient ({{signal-scope}})?
 - **Discovery.** Do optional advisory lists provide enough information
-  for deployment ({{discovery}})? Should publishing the member, even as an
-  empty list, oblige a protected resource to allow the field in CORS
-  preflights ({{field-caching}})?
+  for deployment ({{discovery}})?
 
 Other open questions are tracked as repository issues: the field name
 ([#34](https://github.com/mcguinness/draft-mcguinness-oauth-client-capabilities/issues/34)),
