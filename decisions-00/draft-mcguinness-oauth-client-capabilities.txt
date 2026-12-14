@@ -65,7 +65,8 @@ Table of Contents
      4.4.  CAP-1: Security Requirements Are Independent of Capability
            Signals
      4.5.  CAP-2: Capability Signals Do Not Authorize
-     4.6.  CAP-3: Servers Do Not Rely on Capability Signals Being True
+     4.6.  CAP-3: Security Does Not Depend on Accurate Capability
+           Information
    5.  Capability Signaling
      5.1.  Request Parameter
        5.1.1.  Processing the Parameter
@@ -339,7 +340,7 @@ Table of Contents
    (Section 4.2) does not use either as evidence in an authorization
    decision.
 
-4.6.  CAP-3: Servers Do Not Rely on Capability Signals Being True
+4.6.  CAP-3: Security Does Not Depend on Accurate Capability Information
 
    A server MUST NOT rely on a capability signal being truthful, or on
    independent evidence of support being accurate for the client
@@ -519,10 +520,13 @@ Table of Contents
    header that it would not otherwise allow.
 
    A browser-based client SHOULD NOT send the field on a cross-origin
-   request unless it knows that the protected resource allows the field,
-   for example because the resource lists at least one value in
-   client_capabilities_supported (Section 6).  An empty list does not
-   show that the resource allows the field.
+   request unless it knows that the protected resource allows the field.
+   A valid, nonempty client_capabilities_supported array in protected
+   resource metadata (Section 6) shows that the resource recognizes a
+   capability and so allows the field in otherwise permitted preflights,
+   even if the client recognizes none of the listed values.  An empty
+   array, an omitted member, or a member the client ignores as invalid
+   does not.
 
    The field is not CORS-safelisted [FETCH].  A wildcard in Access-
    Control-Allow-Headers does not cover it for a request with
@@ -706,10 +710,11 @@ Table of Contents
    bypass a check (CAP-2 and CAP-1).
 
    A client identifier is not a secret and cannot alone authenticate a
-   client (Section 2.2 of [RFC6749]).  For a public client, independent
-   evidence of support associated with its identifier therefore applies
-   to any party that presents the identifier.  Under CAP-3 the security
-   properties of the enabled behavior must hold in that case.
+   client (Section 2.2 of [RFC6749]).  If a server associates
+   independent evidence of support with a public client identifier
+   alone, any party presenting that identifier can cause the server to
+   select the associated behavior.  Under CAP-3, the security properties
+   of that behavior must hold in this case.
 
    A party holding a stolen credential can assert support, obtain a
    challenge, and relay it to another user.  Under CAP-3 the extension's
