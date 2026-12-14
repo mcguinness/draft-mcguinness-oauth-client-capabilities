@@ -201,6 +201,19 @@ applicable token request, assuming no extension-specific discovery rule.
 For a control, use an extension that requires prior advertisement of `c`.
 The client omits `c` in all rows above and may send it for `["c"]`.
 
+A browser-based client that recognizes `a` reads protected resource metadata
+before a cross-origin request. Each row shows whether the member establishes
+that the resource allows `OAuth-Client-Capabilities` in otherwise permitted
+preflights.
+
+| `client_capabilities_supported` | Field allowed |
+|---|---|
+| `["a"]` | Yes |
+| `["x"]` | Yes, although the client recognizes no listed value |
+| `[]` | Not established |
+| (member omitted) | Not established |
+| `["a", "*b"]` | Not established; the client ignores the invalid member |
+
 ## Comparing Server Behavior
 
 - **Required assurance ("Server Behavior").** Configure a protected resource to
