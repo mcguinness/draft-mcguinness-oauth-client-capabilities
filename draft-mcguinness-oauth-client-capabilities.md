@@ -966,11 +966,14 @@ These are proposed starting points for working group discussion.
   {{existing-drafts}}? Which other OAuth extensions would benefit from the
   common mechanism, and what dedicated signaling would it replace?
 - **HTTP carrier.** Should a registered `Prefer` preference {{RFC7240}}
-  carry the values instead? A dedicated Structured Field permits standard
-  List parsing and limits `Vary` to capabilities. Varying on `Prefer`
-  includes unrelated preferences in the cache key. Neither `Prefer` nor any
-  other HTTP field can replace the parameter on a browser-mediated
-  authorization request. See
+  carry the values instead? A client can be prepared to process a
+  transaction authorization challenge while preferring immediate completion.
+  A capability signal communicates processing ability without expressing a
+  preference for the associated behavior. A dedicated Structured Field
+  permits standard List parsing and limits `Vary` to capabilities. Varying
+  on `Prefer` includes unrelated preferences in the cache key. Neither
+  `Prefer` nor any other HTTP field can replace the parameter on a
+  browser-mediated authorization request. See
   [#35](https://github.com/mcguinness/draft-mcguinness-oauth-client-capabilities/issues/35).
 - **Authorization and PAR.** Does advance signaling justify supporting
   the parameter on authorization requests, including pushed requests? See
