@@ -312,7 +312,8 @@ the client asserts it, including one that relays the enabled behavior to
 someone else, and when independent evidence of support is stale, incorrect,
 or associated with another client instance. A capability MUST NOT substitute
 for client authentication, proof of possession, protocol validation, or other
-evidence required by the behavior it enables.
+evidence required by the behavior it enables. A server MUST NOT treat a
+signal as evidence of client identity, software version, or trustworthiness.
 
 # Capability Signaling {#carriers}
 
@@ -586,10 +587,10 @@ absent-signal rules.
 ## False Assertions and Authorization {#unverified-signals}
 
 Client authentication or a signed Request Object can establish who made an
-assertion without proving it true. Servers MUST NOT treat a signal as
-evidence of client identity, software version, or trustworthiness. Using
-it to grant more access or to lower required assurance would let a sender
-choose its own privileges or bypass a check (CAP-2 and CAP-1).
+assertion without proving it true. CAP-3 therefore forbids treating a signal
+as evidence of client identity, software version, or trustworthiness. Using
+a signal to grant more access or to lower required assurance would let a
+sender choose its own privileges or bypass a check (CAP-2 and CAP-1).
 
 A client identifier is not a secret and cannot alone authenticate a client
 ({{Section 2.2 of RFC6749}}). If a server associates independent evidence of
