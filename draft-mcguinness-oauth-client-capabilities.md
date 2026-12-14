@@ -523,7 +523,9 @@ its requirements with either a step-up challenge {{RFC9470}} or a transaction
 authorization challenge needs to know which one the client can complete.
 {{Section 4 of RFC9470}} only recommends that a client use the requested
 authentication context, so a client that ignores it can obtain another token
-that fails the same check.
+that fails the same check. A resource can offer multiple challenges in one
+response ({{Section 11.6.1 of RFC9110}}), but each challenge remains subject
+to its own conditions for issuance.
 
 A common signal is useful when multiple extensions need such distinctions.
 An extra response member that clients already ignore rarely qualifies
