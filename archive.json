@@ -1,6 +1,6 @@
 {
   "magic": "E!vIA5L86J2I",
-  "timestamp": "2026-12-13T11:17:03.263001+00:00",
+  "timestamp": "2026-12-15T17:58:06.458099+00:00",
   "repo": "mcguinness/draft-mcguinness-oauth-client-capabilities",
   "labels": [
     {
@@ -125,16 +125,16 @@
     {
       "number": 37,
       "id": "I_kwDOTlqkzc8AAAABmNgo4A",
-      "title": "Which extension needs a capability signal at the authorization endpoint?",
+      "title": "Does advance signaling at the authorization endpoint justify its cost?",
       "url": "https://github.com/mcguinness/draft-mcguinness-oauth-client-capabilities/issues/37",
       "state": "OPEN",
       "author": "mcguinness",
       "authorAssociation": "OWNER",
       "assignees": [],
       "labels": [],
-      "body": "The draft defines the `client_capabilities` request parameter at the authorization and pushed authorization request endpoints, as well as the token endpoint. That brings in rules for front-channel integrity, Request Object precedence, OpenID Connect request assembly and pushed-request assembly (\"Request Parameter\", \"Downgrade\").\n\n**The question:** which extension needs a per-request capability signal at the authorization endpoint, and what in the authorization response changes as a result?\n\n**Why it matters:**\n- **No motivating use:** both motivating extensions signal on direct requests. DTR opts in at the token endpoint, and TXN-CHALLENGE signals on protected resource requests. The only front-channel use in the proposed adoptions was DTR's optional pre-token hint, which Appendix B now leaves to the DTR authors (#31).\n- **A cheaper alternative:** on direct requests, a registered `Prefer` preference could also carry the signal (\"Comparison with HTTP Preferences\").\n- **Highest cost:** the authorization endpoint is where the parameter costs implementers the most.\n\n**What an answer decides:** with a concrete extension and the authorization response change it needs, the parameter stays at the authorization endpoint with a real example. Without one, a later revision may drop it at the authorization and pushed authorization request endpoints and keep it at the token endpoint.\n\nDraft: Open Issues, Two Request Carriers, Request Parameter.\n",
+      "body": "The draft defines `client_capabilities` at the authorization and pushed authorization request endpoints as well as the token endpoint (\"Request Parameter\", \"Request Objects and Pushed Requests\").\n\n**Decision for -00:** keep authorization and PAR signaling. This issue stays open for working group discussion.\n\n**The motivating use.** Section 5.2 of [DTR -01](https://datatracker.ietf.org/doc/html/draft-ietf-oauth-deferred-token-response-01#section-5.2) defines a pre-token hint, `completion_mode=deferred`, sent on the authorization request, including in a pushed request or a Request Object. Appendix B.1 of the draft maps it to the common parameter.\n\n- The authorization server MAY act on the hint by selecting a deferral-aware path for the originating grant, for example by collecting different consent, presenting a different verification UX, or routing the request to a review queue.\n- The hint never alters the response shape of the preceding endpoint.\n- A client that sent the hint MUST include `deferred` on the resulting token request. If it omits it, the server rejects the request with `invalid_request`.\n\nSo advance signaling buys early path selection and creates a commitment checked at the token endpoint, while the authorization response is unchanged.\n\n**The remaining question:** does that benefit justify the implementation cost?\n\n- source selection for Request Objects and pushed requests, with two assembly procedures (Table 2);\n- front-channel exposure of the capability set (Privacy Considerations);\n- commitments across requests, and the consistency-check proviso in CAP-1.\n\n**What -00 keeps:**\n\n- Both Request Object procedures: Section 6.3 of RFC 9101 and Section 6.3.3 of OpenID Connect Core. This answers the question in the earlier comment: the difference between the two is accepted.\n- Request-local assertions and extension-defined commitments.\n- Commitments bound to the originating interaction, with an authorization code or an equivalent server-issued artifact as an example. This binding is being added before -00. It introduces no generic grant-state model.\n\n**What an answer decides:** if the benefit does not justify the cost, a later revision can drop the parameter at the authorization and pushed authorization request endpoints and keep it at the token endpoint. Table 2, the pushed-request rules, the commitments and the CAP-1 proviso would go with it.\n\nDraft: Request Parameter, Request Objects and Pushed Requests, Scope of a Signal, Appendix B.1, Appendix C.\n",
       "createdAt": "2026-12-08T00:26:32Z",
-      "updatedAt": "2026-12-08T23:25:02Z",
+      "updatedAt": "2026-12-15T01:47:55Z",
       "closedAt": null,
       "comments": [
         {
@@ -143,8 +143,31 @@
           "body": "**This issue also decides a second open question: which copy of `client_capabilities` applies when an authorization request has a Request Object.**\n\nSection 5.1.3 (\"Request Objects and Pushed Requests\") and its Table 2 give two answers when the Request Object omits `client_capabilities` and the parameter appears outside it:\n\n- An authorization server that builds the request from the Request Object alone (Section 6.3 of RFC 9101) does not use the outside copy.\n- An OpenID provider that assembles the request from both sources (Section 6.3.3 of OpenID Connect Core) uses it.\n\nA client cannot tell which kind of server it is talking to, so the same request can produce different effective sets. The draft accepts this. Section 5.1.3 tells a client that needs its signal protected to put the value inside the Request Object or a pushed request, and tells it how to protect an empty set.\n\n**How this issue's outcome settles it:**\n\n- **If a later revision drops the parameter at the authorization and pushed authorization request endpoints,** Section 5.1.3, Table 2 and the assembly rules go with it, and so does this question.\n- **If the parameter stays,** two options remain:\n  - **One rule:** use only the value inside the Request Object, even under OpenID Connect assembly. An empty set would be protected automatically, and the guidance on protecting one would go. But for this parameter, it departs from OIDC Core Section 6.3.3's \"MUST assemble\", and it reverses text merged in #30.\n  - **Keep both procedures:** state that the difference is accepted. The latest review takes this view. Table 2 describes two assembly procedures that already have different rules. The repetition rule answers a later question, once the source is selected, so the two can coexist.\n\n**Text that changes with the answer:** Table 2 and the paragraph after it, and the rows in the Request Object table of `test-vectors.md` that compare the two kinds of server.\n",
           "createdAt": "2026-12-08T23:25:02Z",
           "updatedAt": "2026-12-08T23:25:02Z"
+        },
+        {
+          "author": "mcguinness",
+          "authorAssociation": "OWNER",
+          "body": "Rewrote the description and title. The motivating use is now DTR -01 Section 5.2's pre-token hint: early path selection plus a commitment checked at the token endpoint, with no change to the authorization response. Decision for -00: keep authorization and PAR signaling, keep both Request Object procedures (which settles the question in the previous comment), and bind commitments to the originating interaction. The open question is whether that benefit justifies the implementation cost. The previous title was \"Which extension needs a capability signal at the authorization endpoint?\"",
+          "createdAt": "2026-12-15T01:47:55Z",
+          "updatedAt": "2026-12-15T01:47:55Z"
         }
       ]
+    },
+    {
+      "number": 60,
+      "id": "I_kwDOTlqkzc8AAAABoi1OYg",
+      "title": "Clarify HTTP field size rejection versus capability-processing limits",
+      "url": "https://github.com/mcguinness/draft-mcguinness-oauth-client-capabilities/issues/60",
+      "state": "OPEN",
+      "author": "mcguinness",
+      "authorAssociation": "OWNER",
+      "assignees": [],
+      "labels": [],
+      "body": "Two size rules can apply to one `OAuth-Client-Capabilities` field, and the draft should say how they relate.\n\n**HTTP's rule.** Section 5.4 of RFC 9110: \"A server that receives a request header field line, field value, or set of fields larger than it wishes to process MUST respond with an appropriate 4xx (Client Error) status code. Ignoring such header fields would increase the server's vulnerability to request smuggling attacks.\"\n\n**The draft's rule (Limits).** \"On exceeding a limit, a server MUST treat the entire signal as absent or reject the request using an error appropriate to the endpoint. It MUST NOT process a partial list.\" The limits must admit any otherwise-valid signal of at most 4096 octets and 64 members.\n\n**What -00 already says.** The last paragraph of Limits: \"These limits apply to capability processing of a request that the underlying protocol has received within its own limits. They do not override field size limits, including the 4xx response that Section 5.4 of RFC 9110 requires for a field larger than a server wishes to process, or limits on a URI, Request Object, or message as a whole.\"\n\n**The open question.** A field that HTTP accepted can still exceed a capability-processing limit. Treating it as absent then looks like ignoring a field, which Section 5.4 warns about, even though HTTP processing has already accepted the message. Possible directions:\n\n- keep -00 as is: the capability limit is application processing after HTTP acceptance, and smuggling concerns stop at the HTTP layer;\n- say explicitly that \"treat as absent\" applies only to a field the HTTP layer accepted, and that a server that does not wish to process the field at the HTTP layer follows Section 5.4;\n- require rejection, not \"treat as absent\", for the HTTP field (and keep both options for the request parameter).\n\nNo change for -00; tracked for working group discussion. Draft: Limits.\n",
+      "createdAt": "2026-12-15T01:47:23Z",
+      "updatedAt": "2026-12-15T01:47:23Z",
+      "closedAt": null,
+      "comments": []
     }
   ],
   "pulls": [
@@ -1707,6 +1730,114 @@
           "body": "Review fixes, one commit each on top of `3780e01`:\n\n1. **CAP-1 covers independent evidence** (`05e36c8`). Out-of-band values used to sit in the effective set, so CAP-1 reached them. Independent evidence now sits outside the set, so the required assurance is determined independently of both.\n2. **An earlier signal is not independent evidence** (`a5f9570`). This restores main's no-promotion rule as a constraint on extensions. Commitments across requests can still require repetition. Appendix B and `ADOPTION.md` already assumed it.\n3. **Size floor restored** (`8319635`). A server may reject an over-limit signal, so without a floor it could reject any signal. Restores the 4096-octet / 64-member floor, the client SHOULD NOT, the counting table, the field-line join rule, and the matching test vectors.\n4. **Open issues back in Appendix C** (`da9250b`). Adds #33, #34 and #36, and links #35 and #37.\n5. **Wording** (`010d217`, `19f3a10`, `50467c4`). Fixes What an Extension Defines item 6, changes \"both parties signal\" to \"the client signals it and the server advertises it\", and makes Capability Discovery match the IANA description (\"may act upon\").\n\n6. **Endpoints field restored as a summary** (`a956cd8`). The referenced specification remains the authority for applicability, and designated experts check that the entry agrees with it. The proposed registrations in `adoption/` gain the column.\n",
           "createdAt": "2026-12-12T14:48:06Z",
           "updatedAt": "2026-12-12T14:48:06Z"
+        }
+      ],
+      "reviews": []
+    },
+    {
+      "number": 57,
+      "id": "PR_kwDOTlqkzc8AAAABWifcuA",
+      "title": "Apply the fresh -00 review and a second review of main",
+      "url": "https://github.com/mcguinness/draft-mcguinness-oauth-client-capabilities/pull/57",
+      "state": "MERGED",
+      "author": "mcguinness",
+      "authorAssociation": "OWNER",
+      "assignees": [],
+      "labels": [],
+      "body": "Fresh review of main (`0c5f356`) as the -00 draft, plus a second review of main folded in. One commit per finding, so any can be dropped alone.\n\nSources: an own read of the rendered text; three cold readers (working-group reviewer, implementer for AS/RS/client/extension author, DTR and TXN extension author with the dependency texts); a pasted review of main; a cold read of these commits, whose fixes are folded into them. Citations re-verified against RFC 9110 \u00a75.4, RFC 9449 \u00a77.1, RFC 9470 \u00a74, DTR -01 \u00a7\u00a75.1\u20135.3, 6.4, 13.2, TXN -01 \u00a74.1, FIPA -04 \u00a7\u00a74.1, 5.1, Fetch and OIDC Core.\n\n## Review findings (commits 1\u201311)\n\n| # | Commit | Finding |\n|---|---|---|\n| 1 | State that a commitment check is not a security check under CAP-1 | All three readers read CAP-1's ban on \"stricter validation of the client's own requests\" as forbidding the commitment error that \u00a74.3 allows and B.1 uses. Puts the reasoning of 16a0e4d in the text, as a condition, so a real security check cannot be relabelled a commitment. A handle continuing an interaction is protocol state, not evidence of support. |\n| 2 | Say that refusing when no path meets fixed requirements is not authorization | CAP-2 vs \u00a74.2's \"require refusal\" and the A.2 example. |\n| 3 | Use one term for independent evidence of support | Five variants (means, evidence, other means, basis, knowledge); also in test-vectors.md and the TXN adoption file. |\n| 4 | Correct the transaction challenge mapping's citation and attribution | The prohibition is TXN \u00a74.1, not \u00a74.4.2; \"obtains ... another way or refuses\" is this draft's \u00a74.2. |\n| 5 | Cite FIPA Section 4.1 and say the parameter rule binds DTR, not clients | FIPA \u00a74.1 holds the out-of-scope sentence; \u00a75.1 of this draft constrains extensions. |\n| 6 | Say the examples assume servers that implement the Appendix B mappings | A DTR -01 server never defers without `completion_mode`. |\n| 7 | Cite DTR's registry description of deferred_interactive as well | DTR \u00a713.2 also describes it as accepting deferral. |\n| 8 | Describe a name collision without misusing \"recognize\" | Terminology defines \"recognize\" as implementing. |\n| 9 | Name the over-limit case in the invalid-parameter rule | \"subject to Limits\" was unspecific. |\n| 10 | Declare the IETF submission stream | Clears an xml2rfc warning. |\n| 11 | Give the request and carrier confusion section an anchor | Only heading without one. |\n\n## Second review of main (commits 12\u201324)\n\nCalled out as before -00:\n\n| # | Commit |\n|---|---|\n| 12 | Keep capability limits separate from HTTP and request size limits (RFC 9110 \u00a75.4) |\n| 13 | Require a client to signal only capabilities it can process (new MUST NOT; cf. TXN \u00a74.1) |\n| 14 | Bound an extension-defined commitment to the interaction it governs (new MUST NOT; \u00a77.2 item 6) |\n| 15 | Present the interactive DTR value as conditional on DTR (draft and DTR adoption file; the adoption text now recommends advertising only the values a server implements) |\n| 16 | Note CORS access to response fields the enabled behavior needs (exposure, with `Access-Control-Expose-Headers` as an example; cites RFC 9449 \u00a77.1) |\n| 17 | Say that membership does not satisfy a value's dependencies (plus four test vectors) |\n\nRecommended or offered as options:\n\n| # | Commit |\n|---|---|\n| 18 | Say early what a capability signal helps a server avoid |\n| 19 | Give the purpose of the limits floor |\n| 20 | Rename the registry's Endpoints field to Applicability (draft and both adoption tables) |\n| 21 | Acknowledge the migration cost and show a use outside the motivating drafts (RFC 9470 step-up in \u00a77.1, illustrative) |\n| 22 | Ask whether publishing discovery metadata should carry the CORS obligation |\n| 23 | Say why Prefer cannot carry the signal on authorization requests |\n| 24 | Reduce Appendix C to six questions and list the rest as issues |\n\n## For the author\n\n- Commits 1\u20132 add a sentence inside CAP-1 and CAP-2, which the second review listed under \"leave alone\".\n- Commit 20 revisits a field decided twice before; the review said \"consider\".\n- Commit 24 reverses `da9250b` from #56; #34, #33 and #36 stay linked in a closing paragraph.\n\n## Dropped in review\n\n- The change-controller edit for authorization server metadata: RFC 8414 \u00a77.1.1 says to list the IESG for Standards Track registrations, so \u00a710.3 keeps IESG. Protected resource metadata keeps IETF under RFC 9728's template.\n\n## Normative changes\n\nAdded: the client MUST NOT in \u00a74 and the commitment MUST NOT in \u00a74.3. Reworded: \u00a74.1's MAY, \u00a74.3's CAP conformance sentence, \u00a75.1.1 step 3, \u00a77.2 items 4 and 6. Nothing removed. Keywords 64 \u2192 66; words 5,683 \u2192 6,206.\n\n## Checks\n\n`make lint` clean; `make next` renders -00; idnits3 only INVALID_REFERENCES_NAME, LINE_PI, NON_ASCII_UTF8; no line over 72 columns; xml2rfc warnings none; 26 pages; citations resolve.\n\n## Not in this PR\n\n- Author decisions from the review: [OIDC] normative; \u00a79 fingerprinting MUST; \u00a78.1 MUST; \"proposes\" vs \"defines\"; CORS rewrite; ability vs acceptance (commit 14 does not settle it); \u00a75.1.2 imperatives.\n- Possible issues: per-member vs all-or-nothing list validation; collision-resistant unregistered names; Token vs String (RFC 9651 \u00a73.3.4).\n- Settling the interactive DTR value with the DTR authors.\n",
+      "createdAt": "2026-12-13T17:23:07Z",
+      "updatedAt": "2026-12-13T17:52:17Z",
+      "baseRepository": "mcguinness/draft-mcguinness-oauth-client-capabilities",
+      "baseRefName": "main",
+      "baseRefOid": "0c5f356fe2ca969f5ed06ba50ca666c236b3e5ce",
+      "headRepository": "mcguinness/draft-mcguinness-oauth-client-capabilities",
+      "headRefName": "fresh-review-00",
+      "headRefOid": "98b314c119309806d8f97e6ebd51eb307611aa84",
+      "closedAt": "2026-12-13T17:52:14Z",
+      "mergedAt": "2026-12-13T17:52:13Z",
+      "mergedBy": "mcguinness",
+      "mergeCommit": {
+        "oid": "398bbef0323c656b69e14b27b2861ba26a290a13"
+      },
+      "comments": [
+        {
+          "author": "mcguinness",
+          "authorAssociation": "OWNER",
+          "body": "Folded the PR review into the branch by replaying it from main; 24 commits now.\n\n- **P2, change controller:** dropped the IESG \u2192 IETF commit. RFC 8414 \u00a77.1.1: \"For Standards Track RFCs, list the 'IESG'.\" \u00a710.3 keeps IESG; \u00a710.4 keeps IETF under RFC 9728's template.\n- **P2, DTR advertising:** the adoption text now reads \"A server implementing this encoding and publishing metadata SHOULD list each capability value it implements in `client_capabilities_supported`\" (folded into \"Present the interactive DTR value as conditional on DTR\").\n- **P3, CORS exposure:** the example now says the resource needs to expose `WWW-Authenticate`, \"for example by listing it in `Access-Control-Expose-Headers`\" (folded into \"Note CORS access to response fields the enabled behavior needs\").\n\nChecks: build and citations clean, `git diff --check` clean, no lines over 80 in the source. Range-diff against the previous head shows only the dropped commit, the two folded commits, and a hunk-header context change in \"Give the purpose of the limits floor\".\n",
+          "createdAt": "2026-12-13T17:51:25Z",
+          "updatedAt": "2026-12-13T17:51:25Z"
+        }
+      ],
+      "reviews": []
+    },
+    {
+      "number": 58,
+      "id": "PR_kwDOTlqkzc8AAAABWjbyBw",
+      "title": "Apply the informative items from the -00 critique",
+      "url": "https://github.com/mcguinness/draft-mcguinness-oauth-client-capabilities/pull/58",
+      "state": "MERGED",
+      "author": "mcguinness",
+      "authorAssociation": "OWNER",
+      "assignees": [],
+      "labels": [],
+      "body": "Applies the cheap, informative items (A1\u2013A5) from a critique of main (`398bbef`) as the -00 draft. One commit per finding. No normative change: keyword count stays at 66; two keyword sentences gain a definition clause.\n\nSources: own read plus three cold readers (HTTP directorate, security directorate, a skeptical working-group participant). Citations checked this pass: RFC 9110 \u00a7\u00a75.4, 6.5.1, 11.2, 11.6.1, 12.5.5, 16.3.2; RFC 9111 \u00a73.5; RFC 7240 \u00a72; RFC 9651 \u00a74.1; RFC 9449 \u00a711.7.\n\n| # | Commit | Finding |\n|---|---|---|\n| 1 | Warn that a signal lets the requester steer among accepted paths | CAP-1 and Server Behavior compare requirements, not paths, so a value can steer a server to the weakest path it accepts (for example a relayable or cross-device interaction). Adding \"a more permissive policy\" to CAP-1 does not stop that case, so \u00a78.1 says each offered path needs to meet the applicable security requirements even when a malicious requester induces its selection. \u00a78.2's \"prevent a downgrade\" narrowed to \"keep ... from lowering the required assurance\". |\n| 2 | Name crafted authorization links and altered request bodies as threats | \u00a78.2 named only a user agent and the HTTP field. Adds third parties crafting authorization URIs, and TLS-terminating intermediaries altering token or PAR bodies, whose integrity client authentication alone does not guarantee and which a DPoP proof does not cover (RFC 9449 \u00a711.7). |\n| 3 | Define absent-signal rules and commitments where they first appear | Both were used undefined; \"the fallback\" (\u00a78, \u00a78.2), \"absent-signal behavior\" (\u00a710.1) and one test vector now say \"absent-signal rules\". |\n| 4 | Reserve field member parameters for future specifications | Senders send none and recipients ignore them. Trailers and empty Lists need no text (RFC 9110 \u00a76.5.1, RFC 9651 \u00a74.1). |\n| 5 | Say why a resource lists allowed header names explicitly | A wildcard never covers `Authorization` and covers nothing under credentials mode `include`. No retry or failure advice. |\n\n## Checks\n\n`make lint` clean; `make next` renders -00; idnits3 only INVALID_REFERENCES_NAME, LINE_PI, NON_ASCII_UTF8; no line over 72 columns; no xml2rfc warnings; `git diff --check` clean. Words 6,206 \u2192 6,338.\n\n## Not in this PR (author decisions)\n\n- #37: keep the authorization-endpoint carrier and bind commitments to a server-issued artifact presented on the later request, or drop the carrier for -00.\n- B2\u2013B10 from the review of this PR (independent evidence in CAP-2/CAP-3, CORS trigger, privacy SHOULD NOT, Appendix C wording, Prefer rationale, introductory example, normative consistency) follow in a separate PR. B4 (oversized-field handling vs RFC 9110 \u00a75.4) becomes an issue; the -00 text stays.\n- Issue candidates: list strictness, unregistered names, Token vs String, stable member order, designated-expert load, Vary MUST vs RFC 9110's SHOULD.\n",
+      "createdAt": "2026-12-13T19:00:27Z",
+      "updatedAt": "2026-12-13T19:59:03Z",
+      "baseRepository": "mcguinness/draft-mcguinness-oauth-client-capabilities",
+      "baseRefName": "main",
+      "baseRefOid": "398bbef0323c656b69e14b27b2861ba26a290a13",
+      "headRepository": "mcguinness/draft-mcguinness-oauth-client-capabilities",
+      "headRefName": "critique-00",
+      "headRefOid": "1d54e580be2b69868596393e3e06d626d8b24591",
+      "closedAt": "2026-12-13T19:59:01Z",
+      "mergedAt": "2026-12-13T19:59:01Z",
+      "mergedBy": "mcguinness",
+      "mergeCommit": {
+        "oid": "164cef91f92416862b83a3e6326e0144d1c6b7ba"
+      },
+      "comments": [
+        {
+          "author": "mcguinness",
+          "authorAssociation": "OWNER",
+          "body": "Folded the review of this PR into the branch (history rewritten, same five commits):\n\n- **\u00a78.1 (commit 1):** replaced with the suggested paragraph. The requester influences the path; the server keeps its discretion (Server Behavior), and each offered path needs to meet the applicable security requirements even when a malicious requester induces its selection.\n- **\u00a78.2 (commit 2):** \"Client authentication alone does not guarantee the integrity of the request body. A standard DPoP proof covers neither the field nor the body.\" The citation is now RFC 9449 \u00a711.7 (Request Integrity), which replaces \u00a74.2 instead of being added beside it.\n\nGates rerun on the new head: lint clean, -00 renders, idnits3 only the three expected nits, no line over 72 columns, `git diff --check` clean. Keywords unchanged at 66.\n\nB2\u2013B10 are prepared as a separate, normative PR stacked on this one. B4 (HTTP field size rejection versus capability-processing limits) is to be tracked as an issue; the -00 text stays.\n",
+          "createdAt": "2026-12-13T19:42:04Z",
+          "updatedAt": "2026-12-13T19:42:04Z"
+        }
+      ],
+      "reviews": []
+    },
+    {
+      "number": 59,
+      "id": "PR_kwDOTlqkzc8AAAABW2EsHw",
+      "title": "Apply B2\u2013B10 decisions from the review of #58",
+      "url": "https://github.com/mcguinness/draft-mcguinness-oauth-client-capabilities/pull/59",
+      "state": "MERGED",
+      "author": "mcguinness",
+      "authorAssociation": "OWNER",
+      "assignees": [],
+      "labels": [],
+      "body": "Applies the B2\u2013B10 decisions from the review of #58, revised after the review of this PR. One commit per decision. **This PR changes requirements**, unlike #58: keywords go from 66 to 68 (+1 SHOULD NOT, +2 MUST, \u22121 MUST moved under a list MUST).\n\nCitations checked this pass: RFC 6749 \u00a72.2; RFC 9111 \u00a75.2.2.5; RFC 9110 \u00a711.6.1; RFC 7240 \u00a72.\n\n| # | Decision | Commit | Change |\n|---|---|---|---|\n| 1 | B2 | Apply CAP-2 and CAP-3 to independent evidence of support | CAP-2 names both sources of support, including in the refusal sentence. CAP-3 covers evidence that is stale, incorrect, or about another client instance. \u00a78.1 adds the public-client case (RFC 6749 \u00a72.2): a server that associates evidence with a public client identifier alone lets anyone presenting it select the behavior, which CAP-3 must still make safe. \u00a75.2.1 gives `Cache-Control: no-store` as the example (RFC 9111 \u00a75.2.2.5; adds RFC 9111 as informative). B.2 says \"use\" instead of \"rely on\" out-of-band knowledge, to match CAP-3. |\n| 2 | P3 of the #59 review (optional) | Rename CAP-3 to cover independent evidence of support | Heading becomes \"Security Does Not Depend on Accurate Capability Information\"; anchor unchanged. Can be dropped alone. |\n| 3 | B3 (revises #57) | Require CORS allowance from any resource recognizing a field capability | The preflight MUST applies to a protected resource that recognizes at least one capability applicable through the HTTP field, not one that advertises metadata. Browser guidance: a valid, nonempty array in resource metadata shows allowance even if the client recognizes none of its values; an empty, omitted, or invalid member does not. Test vectors cover the five cases. The Appendix C clause from #57 is removed. |\n| 4 | B5 | Ask clients not to signal values that do not apply to the request | New SHOULD NOT in \u00a79. The defining extension determines applicability; advertisement does not. |\n| 5 | B6 | Ask whether the motivating extensions and others would adopt the mechanism | Appendix C \"Integration\" becomes \"Adoption\", with the reviewer's wording. |\n| 6 | B7 | Distinguish a capability from a preference in the HTTP carrier question | Adds the semantic argument against `Prefer`; keeps the Structured Fields and `Vary` arguments; no refusal argument. |\n| 7 | B8 | Note that several offered challenges keep their own issuance conditions | The reviewer's optional sentence, with RFC 9110 \u00a711.6.1. Kept after the #59 review. |\n| 8 | B9 | Show the HTTP field in the introductory payment example | One illustrative field line in \u00a71. |\n| 9 | B10 | Make OpenID Connect Core a normative reference | \u00a75.1.2 and Table 1 depend on it. |\n| 10 | B10 | Move the fingerprinting assessment into what an extension defines | \u00a79's \"MUST assess\" becomes part of \u00a77.2 item 7 (MUST describe). The SHOULD on names stays in \u00a79, with its original scope. |\n| 11 | B10 | Move the prohibition on treating a signal as identity evidence into CAP-3 | \u00a78.1 points to CAP-3. |\n| 12 | B10 | Say the specification defines the signal rather than proposes it | \u00a71 and the README. Appendix C and the \"Proposed value\" column keep proposal language. |\n| 13 | B10 | State source selection and push-time validation as requirements | One MUST introduces Table 2; a second requires processing the parameter under \u00a75.1.1 at push time, so an invalid list is still treated as absent. |\n\nNot changed: B4 (oversized fields versus RFC 9110 \u00a75.4) stays as in -00, to be tracked as an issue. B10 \"ability\": the existing definition stays.\n\n## Removed or reworded requirements (normative_diff against #58)\n\n- CAP-2, CAP-3, the CORS MUST, and the browser SHOULD NOT: reworded as above. The browser SHOULD NOT loses its \"for example\" clause; the metadata inference is now a separate sentence.\n- \u00a78.1 \"Servers MUST NOT treat a signal as evidence of \u2026\": moved to CAP-3.\n- \u00a79 \"MUST assess fingerprinting risk\": moved to \u00a77.2 item 7.\n\n## Checks\n\n`make lint` clean; `make next` renders -00; idnits3 only INVALID_REFERENCES_NAME, LINE_PI, NON_ASCII_UTF8; no line over 72 columns; no xml2rfc warnings; `git diff --check` clean. Words 6,338 \u2192 6,653.\n",
+      "createdAt": "2026-12-14T18:32:02Z",
+      "updatedAt": "2026-12-14T18:42:11Z",
+      "baseRepository": "mcguinness/draft-mcguinness-oauth-client-capabilities",
+      "baseRefName": "main",
+      "baseRefOid": "164cef91f92416862b83a3e6326e0144d1c6b7ba",
+      "headRepository": "mcguinness/draft-mcguinness-oauth-client-capabilities",
+      "headRefName": "decisions-00",
+      "headRefOid": "8fb3e0c9e5037a4c8a823177069e82001e36e0db",
+      "closedAt": "2026-12-14T18:42:08Z",
+      "mergedAt": "2026-12-14T18:42:07Z",
+      "mergedBy": "mcguinness",
+      "mergeCommit": {
+        "oid": "0154d12b05f2771b250724c7503c27ac38418f68"
+      },
+      "comments": [
+        {
+          "author": "mcguinness",
+          "authorAssociation": "OWNER",
+          "body": "Folded the review of this PR into the branch (history rewritten, now 13 commits):\n\n- **P2 \u00a78.1 (commit 1):** the public-client sentence is now conditional, as suggested: \"If a server associates independent evidence of support with a public client identifier alone, any party presenting that identifier can cause the server to select the associated behavior. Under CAP-3, the security properties of that behavior must hold in this case.\" The RFC 6749 \u00a72.2 sentence before it stays.\n- **P2 \u00a75.2.1 (commit 3):** the browser SHOULD NOT now ends at \"allows the field\". A new sentence says a valid, nonempty `client_capabilities_supported` array in protected resource metadata shows that the resource recognizes a capability and so allows the field in otherwise permitted preflights, even if the client recognizes none of the listed values; an empty array, an omitted member, or a member the client ignores as invalid does not. `test-vectors.md` adds the five cases.\n- **P3 (new commit 2, optional):** CAP-3 is now \"Security Does Not Depend on Accurate Capability Information\". The anchor is unchanged, so the commit can be dropped alone.\n- B8 and B9 are kept, as recommended.\n\nKeywords are unchanged by this round (still 66 \u2192 68 against main); the only keyword sentence touched is the browser SHOULD NOT, which loses its \"for example\" clause. Gates rerun on the new head: lint clean, -00 renders, idnits3 only the three expected nits, no line over 72 columns, `git diff --check` clean.\n\nCAP-2's heading (\"Capability Signals Do Not Authorize\") also still names only signals, although its text now covers independent evidence; not changed here.\n",
+          "createdAt": "2026-12-14T18:41:16Z",
+          "updatedAt": "2026-12-14T18:41:16Z"
         }
       ],
       "reviews": []
