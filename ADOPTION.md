@@ -29,6 +29,30 @@ metadata members and two sets of parsing rules. The benefit is reuse of the
 same carriers and review criteria by additional behaviors. No decrease in
 total implementation size is assumed.
 
+## Two extensions sharing a field
+
+Appendix A.2 pairs `txn-challenge` with a hypothetical `step-up` value
+for [RFC 9470](https://www.rfc-editor.org/rfc/rfc9470.html#section-4).
+The resource parses the field once. A transaction handler can use the
+result even if the resource has no step-up handler. Adding that handler
+gives the resource another choice only for operations whose policy
+permits either path. The [test vectors](test-vectors.md#two-capabilities-in-one-field)
+cover both deployments and the effect of a malformed member.
+
+## Deployed example of claims challenge support
+
+[Microsoft's MSAL for Python](https://learn.microsoft.com/en-us/entra/msal/python/advanced/client-capabilities)
+lets an application set `CP1` through its `client_capabilities` option.
+Microsoft Entra ID can convey that the client handles claims challenges
+to an API through the [optional `xms_cc` access token claim](https://learn.microsoft.com/en-us/entra/identity-platform/claims-challenge).
+
+The timing matters when the same client uses a token in different contexts.
+For example, an interactive request might have a way to present a
+challenge while a background task using the same token has none. The
+token claim stays the same. A request field lets the client signal a
+different ability on each request. The proposed mappings define no
+translation between `CP1` and a capability value.
+
 ## DTR interoperability checks
 
 The proposed mapping expresses both -01 indications. It preserves the
