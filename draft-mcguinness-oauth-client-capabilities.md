@@ -160,6 +160,11 @@ Capability:
 Signal:
 : The capability values a client conveys for a request.
 
+Carrier:
+: The request parameter ({{param}}) or the HTTP field ({{field}}) that
+  conveys a signal. {{carrier-table}} assigns at most one carrier to each
+  request.
+
 Server:
 : The authorization server or protected resource receiving the request.
 
@@ -171,6 +176,13 @@ Recognize:
 Parameter endpoint:
 : An endpoint where {{carrier-table}} assigns the request parameter as
   the carrier.
+
+Interaction:
+: In {{signal-scope}} and {{extension-contents}}, when a signal creates
+  protocol state or a commitment: the request that carried the signal and
+  the related requests and responses that continue it. The extension
+  defining the state or commitment specifies how a later request is bound
+  to the interaction and when the interaction ends.
 
 # Capability Values {#values}
 
