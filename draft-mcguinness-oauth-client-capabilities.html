@@ -1892,8 +1892,8 @@ at least one of these purposes:<a href="#section-7.1-1" class="pilcrow">¶</a></
 <dt id="section-7.1-2.3">Protocol path selection:</dt>
           <dd style="margin-left: 1.5em" id="section-7.1-2.4">
             <p id="section-7.1-2.4.1">A server choosing among paths could otherwise initiate an interaction
-the client cannot complete. The choice must affect the ability to complete
-the operation, beyond convenience or preference.<a href="#section-7.1-2.4.1" class="pilcrow">¶</a></p>
+the client cannot complete. The choice qualifies only if it affects the
+ability to complete the operation, not merely convenience or preference.<a href="#section-7.1-2.4.1" class="pilcrow">¶</a></p>
 </dd>
         <dd class="break"></dd>
 </dl>
@@ -2569,8 +2569,9 @@ the two current indications in <code>completion_mode</code>:<a href="#appendix-B
           </tbody>
         </table>
 <p id="appendix-B.1-3">Under Section 5.3 of <span>[<a href="#DTR" class="cite xref">DTR</a>]</span>, only the first value permits deferral.
-Although Sections 5.1 and 13.2 also describe <code>deferred_interactive</code> as
-indicating willingness to defer, that value alone cannot satisfy Section 5.3.
+Although Sections 5.1 and 13.2 of <span>[<a href="#DTR" class="cite xref">DTR</a>]</span> also describe <code>deferred_interactive</code>
+as indicating willingness to defer, that value alone cannot satisfy
+Section 5.3 of <span>[<a href="#DTR" class="cite xref">DTR</a>]</span>.
 With both, the server can choose a path involving client assistance. Section 6.6
 of <span>[<a href="#DTR" class="cite xref">DTR</a>]</span> requires an <code>interaction_uri</code> with <code>interaction_required</code>.
 The client can present the URI to the other actor and continue polling.
@@ -2622,16 +2623,18 @@ would still need their original encoding.<a href="#appendix-B.1-8" class="pilcro
         <h3 id="name-transaction-authorization-c">
 <a href="#appendix-B.2" class="section-number selfRef">B.2. </a><a href="#name-transaction-authorization-c" class="section-name selfRef">Transaction Authorization Challenge</a>
         </h3>
-<p id="appendix-B.2-1">In Section 4.1 of <span>[<a href="#TXN-CHALLENGE" class="cite xref">TXN-CHALLENGE</a>]</span>, the field in
-<a href="#example-protected-resource" class="auto internal xref">Appendix A.2</a> could replace <code>Accept-Txn-Challenge: ?1</code>.
+<p id="appendix-B.2-1">The field with the illustrative value <code>txn-challenge</code>, as in
+<a href="#example-protected-resource" class="auto internal xref">Appendix A.2</a>, could replace the <code>Accept-Txn-Challenge: ?1</code>
+field of Section 4.1 of <span>[<a href="#TXN-CHALLENGE" class="cite xref">TXN-CHALLENGE</a>]</span>.
 An agent signals only when it has a path to a client that can validate the
 challenge and present it to an authorization server. An agent relying on the field
 signals again on a retry that seeks a challenge after key establishment.<a href="#appendix-B.2-1" class="pilcrow">¶</a></p>
 <p id="appendix-B.2-2">Without the value, the resource can still use the out-of-band knowledge of
 client support that Section 4.1 of <span>[<a href="#TXN-CHALLENGE" class="cite xref">TXN-CHALLENGE</a>]</span> allows, as independent
-evidence of support (<a href="#precedence" class="auto internal xref">Section 4.1</a>). Without either basis it sends
-neither a transaction challenge nor a request to establish a binding key
-(Section 4.1 of <span>[<a href="#TXN-CHALLENGE" class="cite xref">TXN-CHALLENGE</a>]</span>). Under <a href="#server-behavior" class="auto internal xref">Section 4.2</a>, it obtains the
+evidence of support (<a href="#precedence" class="auto internal xref">Section 4.1</a> of this document). Without either basis
+it sends neither a transaction challenge nor a request to establish a binding
+key (Section 4.1 of <span>[<a href="#TXN-CHALLENGE" class="cite xref">TXN-CHALLENGE</a>]</span>). Under <a href="#server-behavior" class="auto internal xref">Section 4.2</a> of this
+document, it obtains the
 required authorization another way or refuses. A challenge still requires
 validation of the resulting token against the transaction and any required
 key binding (Section 6.2 of <span>[<a href="#TXN-CHALLENGE" class="cite xref">TXN-CHALLENGE</a>]</span>).<a href="#appendix-B.2-2" class="pilcrow">¶</a></p>

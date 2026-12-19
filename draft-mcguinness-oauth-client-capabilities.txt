@@ -628,8 +628,8 @@ Table of Contents
 
    Protocol path selection:  A server choosing among paths could
       otherwise initiate an interaction the client cannot complete.  The
-      choice must affect the ability to complete the operation, beyond
-      convenience or preference.
+      choice qualifies only if it affects the ability to complete the
+      operation, not merely convenience or preference.
 
    For example, an unrecognized error can cause an older client to
    abandon a request instead of polling.  In a different case a client
@@ -1148,17 +1148,17 @@ B.1.  Deferred Token Response
          Table 4: DTR indications on an originating token request
 
    Under Section 5.3 of [DTR], only the first value permits deferral.
-   Although Sections 5.1 and 13.2 also describe deferred_interactive as
-   indicating willingness to defer, that value alone cannot satisfy
-   Section 5.3.  With both, the server can choose a path involving
-   client assistance.  Section 6.6 of [DTR] requires an interaction_uri
-   with interaction_required.  The client can present the URI to the
-   other actor and continue polling.  Appendix A.6 of [DTR] illustrates
-   interaction after signaling only deferred.  The mapping preserves
-   that possibility.  What the second value makes available beyond the
-   first is therefore unsettled.  It becomes a registration candidate
-   only once DTR specifies how it affects path selection and what a
-   server does without it.
+   Although Sections 5.1 and 13.2 of [DTR] also describe
+   deferred_interactive as indicating willingness to defer, that value
+   alone cannot satisfy Section 5.3 of [DTR].  With both, the server can
+   choose a path involving client assistance.  Section 6.6 of [DTR]
+   requires an interaction_uri with interaction_required.  The client
+   can present the URI to the other actor and continue polling.
+   Appendix A.6 of [DTR] illustrates interaction after signaling only
+   deferred.  The mapping preserves that possibility.  What the second
+   value makes available beyond the first is therefore unsettled.  It
+   becomes a registration candidate only once DTR specifies how it
+   affects path selection and what a server does without it.
 
    The first value can also carry the optional advance hint of
    Section 5.2 of [DTR] on an authorization request, including via PAR
@@ -1206,21 +1206,22 @@ B.1.  Deferred Token Response
 
 B.2.  Transaction Authorization Challenge
 
-   In Section 4.1 of [TXN-CHALLENGE], the field in Appendix A.2 could
-   replace Accept-Txn-Challenge: ?1.  An agent signals only when it has
-   a path to a client that can validate the challenge and present it to
-   an authorization server.  An agent relying on the field signals again
-   on a retry that seeks a challenge after key establishment.
+   The field with the illustrative value txn-challenge, as in
+   Appendix A.2, could replace the Accept-Txn-Challenge: ?1 field of
+   Section 4.1 of [TXN-CHALLENGE].  An agent signals only when it has a
+   path to a client that can validate the challenge and present it to an
+   authorization server.  An agent relying on the field signals again on
+   a retry that seeks a challenge after key establishment.
 
    Without the value, the resource can still use the out-of-band
    knowledge of client support that Section 4.1 of [TXN-CHALLENGE]
-   allows, as independent evidence of support (Section 4.1).  Without
-   either basis it sends neither a transaction challenge nor a request
-   to establish a binding key (Section 4.1 of [TXN-CHALLENGE]).  Under
-   Section 4.2, it obtains the required authorization another way or
-   refuses.  A challenge still requires validation of the resulting
-   token against the transaction and any required key binding
-   (Section 6.2 of [TXN-CHALLENGE]).
+   allows, as independent evidence of support (Section 4.1 of this
+   document).  Without either basis it sends neither a transaction
+   challenge nor a request to establish a binding key (Section 4.1 of
+   [TXN-CHALLENGE]).  Under Section 4.2 of this document, it obtains the
+   required authorization another way or refuses.  A challenge still
+   requires validation of the resulting token against the transaction
+   and any required key binding (Section 6.2 of [TXN-CHALLENGE]).
 
    During migration a resource could recognize either an affirmative
    legacy field or the new value.  Under Section 4.1 of [TXN-CHALLENGE],
