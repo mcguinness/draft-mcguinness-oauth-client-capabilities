@@ -120,6 +120,16 @@ defines when the behavior is useful and what a server does when support
 is unknown. A new value in a list does not prevent an older implementation
 from acting on the values it recognizes.
 
+When several extensions share a carrier, a server parses one list and can
+advertise the values it recognizes in one metadata member ({{discovery}}).
+A browser-facing protected resource allows one field name in its CORS
+preflights, and a response that depends on the field lists that one name in
+`Vary` ({{field-caching}}). Fields that an extension uses for other purposes
+keep their own CORS and caching treatment, and because `Vary` covers the
+whole field, values that do not affect a response can still reduce cache
+reuse. {{example-protected-resource}} shows a transaction authorization
+challenge and a step-up challenge sharing the field.
+
 Moving the two motivating extensions to the common signal would simplify
 little on the wire by itself, and clients could send both encodings during
 migration ({{existing-drafts}}). The benefit grows as other extensions reuse
@@ -149,6 +159,11 @@ Capability:
 Signal:
 : The capability values a client conveys for a request.
 
+Carrier:
+: The request parameter ({{param}}) or the HTTP field ({{field}}) that
+  conveys a signal. {{carrier-table}} assigns at most one carrier to each
+  request.
+
 Server:
 : The authorization server or protected resource receiving the request.
 
@@ -160,6 +175,13 @@ Recognize:
 Parameter endpoint:
 : An endpoint where {{carrier-table}} assigns the request parameter as
   the carrier.
+
+Interaction:
+: In {{signal-scope}} and {{extension-contents}}, when a signal creates
+  protocol state or a commitment: the request that carried the signal and
+  the related requests and responses that continue it. The extension
+  defining the state or commitment specifies how a later request is bound
+  to the interaction and when the interaction ends.
 
 # Capability Values {#values}
 
@@ -206,6 +228,12 @@ A client can implement a behavior without signaling it on every request.
 For example, a client that supports deferred responses but cannot wait
 for a deferred result in a particular operation omits both the advance
 hint and the token request opt-in described in {{dtr-mapping}}.
+
+{{precedence}}, {{server-behavior}}, and {{signal-scope}} define the
+effective capability set, how a server uses it, and the scope of a signal.
+Three invariants then apply to every capability ({{eligibility}}) and to
+every extension that uses these signals ({{signal-scope}}): CAP-1
+({{cap-1}}), CAP-2 ({{cap-2}}), and CAP-3 ({{cap-3}}).
 
 ## Effective Capability Set {#precedence}
 
@@ -384,10 +412,13 @@ An authorization server processes the parameter as follows:
    invalidity; {{limits}} governs a signal that also exceeds a limit.
 
 For example, `client_capabilities=&client_capabilities=b` supplies `b`.
-In `client_capabilities=b&client_capabilities=%20`, the space is nonempty,
+In `client_capabilities=a&client_capabilities=b`, two occurrences remain,
+so the server rejects the request with `invalid_request`. The same applies
+to `client_capabilities=b&client_capabilities=%20`: the space is nonempty,
 so the server rejects the repeated parameter before checking list syntax.
-A single `client_capabilities=b++c` contains two consecutive
-spaces after decoding. It contributes no capabilities.
+A single `client_capabilities=b++c` contains two consecutive spaces after
+decoding. It contributes no capabilities, and the server continues under
+the absent-signal rules ({{server-behavior}}).
 
 ### Request Objects and Pushed Requests {#param-assembly}
 
@@ -409,7 +440,7 @@ Determine applicability for the authorization request it represents.
 A value alongside the resulting `request_uri` cannot add to or replace
 the pushed values, even when the push contained no signal. These rules
 select the parameter without relaxing the validation requirements of
-{{RFC9101}} or {{RFC9126}}.
+{{RFC9101}} or {{RFC9126}}. {{example-sources}} illustrates them.
 
 ## HTTP Field {#field}
 
@@ -813,7 +844,7 @@ Reference:
 
 # Examples {#examples}
 
-The following requests use illustrative values and assume servers that
+The following examples use illustrative values and assume servers that
 implement the mappings in {{existing-drafts}}.
 Credentials and proofs are abbreviated. Line breaks within form bodies
 and field values are for display only.
@@ -897,6 +928,54 @@ transaction challenge, because the payment requires transaction-specific
 approval. For a different operation where
 either path meets its requirements ({{eligibility}}), the resource could
 choose either challenge.
+
+## Selecting the Parameter Source {#example-sources}
+
+The following cases apply {{param-assembly}} to the illustrative advance
+hint in {{dtr-mapping}}. The authorization server recognizes
+`accept-deferred-response` at the authorization endpoint, each request to
+that endpoint uses GET, and each request is otherwise valid. A Request
+Object that carries the value includes this member:
+
+~~~ json
+{
+  "client_capabilities": "accept-deferred-response"
+}
+~~~
+{: title="Request Object member with an illustrative value"}
+
+- An authorization request without a Request Object carries
+  `client_capabilities=accept-deferred-response` in its query component.
+  The request conveys the hint.
+- An authorization request carries a Request Object that omits the member,
+  and its query component carries the parameter. A server that processes
+  the Request Object under {{Section 6.3 of RFC9101}} uses only the Request
+  Object, so the request conveys no hint. Under OpenID Connect assembly,
+  the query component supplies the value, so the request conveys the hint.
+- A pushed authorization request carries a Request Object that includes
+  the member. The authorization request that uses the issued `request_uri`
+  conveys the hint.
+- A pushed authorization request carries no value. A copy of the parameter
+  alongside the issued `request_uri` cannot add one, so the authorization
+  request conveys no hint.
+
+## Protected Resource Metadata {#example-metadata}
+
+The protected resource in {{example-protected-resource}} could publish the
+following metadata ({{RFC9728}}):
+
+~~~ json
+{
+  "resource": "https://api.example.com",
+  "authorization_servers": ["https://as.example.com"],
+  "client_capabilities_supported": ["txn-challenge"]
+}
+~~~
+{: title="Protected resource metadata with an illustrative value"}
+
+The member shows that the resource recognizes `txn-challenge`
+({{discovery}}). It promises no challenge on any particular request, and it
+says nothing about deferral at the token endpoint.
 
 # Integration with Existing Extensions {#existing-drafts}
 
