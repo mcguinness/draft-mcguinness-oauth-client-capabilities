@@ -202,10 +202,11 @@ client that completes it. Servers still do not rely on a signal being true
 ({{cap-3}}). A list implies no preference or ability to combine behaviors
 beyond what their specifications define ({{extension-contents}}).
 
-An extension can use a signal to indicate that the client accepts a
-behavior on this request. For example, a client that implements deferral
-but needs a synchronous result can omit both the advance hint and the
-token request opt-in described in {{dtr-mapping}}.
+Because a client signals only what it can process in the context of the
+request, a client that implements a behavior omits its value on a request
+where it cannot use that behavior. For example, a client that implements
+deferral but cannot wait for a deferred result omits both the advance
+hint and the token request opt-in described in {{dtr-mapping}}.
 
 ## Effective Capability Set {#precedence}
 
