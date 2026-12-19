@@ -97,6 +97,8 @@ Table of Contents
    Appendix A.  Examples
      A.1.  Token Request
      A.2.  Protected Resource Request
+     A.3.  Selecting the Parameter Source
+     A.4.  Protected Resource Metadata
    Appendix B.  Integration with Existing Extensions
      B.1.  Deferred Token Response
      B.2.  Transaction Authorization Challenge
@@ -147,6 +149,17 @@ Table of Contents
    does when support is unknown.  A new value in a list does not prevent
    an older implementation from acting on the values it recognizes.
 
+   When several extensions share a carrier, a server parses one list and
+   can advertise the values it recognizes in one metadata member
+   (Section 6).  A browser-facing protected resource can allow one field
+   name in CORS preflights and use that same name in Vary on responses
+   that depend on the field (Section 5.2.1).  Fields that an extension
+   uses for other purposes keep their own CORS and caching treatment,
+   and because Vary covers the whole field, values that do not affect a
+   response can still reduce cache reuse.  Appendix A.2 shows a client
+   signaling in one field that it can handle either a transaction
+   authorization challenge or a step-up challenge.
+
    Moving the two motivating extensions to the common signal would
    simplify little on the wire by itself, and clients could send both
    encodings during migration (Appendix B).  The benefit grows as other
@@ -181,6 +194,10 @@ Table of Contents
 
    Signal:  The capability values a client conveys for a request.
 
+   Carrier:  The request parameter (Section 5.1) or the HTTP field
+      (Section 5.2) that conveys a signal.  Table 1 assigns at most one
+      carrier to each request.
+
    Server:  The authorization server or protected resource receiving the
       request.
 
@@ -190,6 +207,13 @@ Table of Contents
 
    Parameter endpoint:  An endpoint where Table 1 assigns the request
       parameter as the carrier.
+
+   Interaction:  In Section 4.3 and Section 7.2, when a signal creates
+      protocol state or a commitment: the request that carried the
+      signal and the related requests and responses that continue it.
+      The extension defining the state or commitment specifies how a
+      later request is bound to the interaction and when the interaction
+      ends.
 
 3.  Capability Values
 
@@ -237,6 +261,12 @@ Table of Contents
    cannot wait for a deferred result in a particular operation omits
    both the advance hint and the token request opt-in described in
    Appendix B.1.
+
+   Section 4.1, Section 4.2, and Section 4.3 define the effective
+   capability set, how a server uses it, and the scope of a signal.
+   Three invariants then apply to every capability (Section 7.1) and to
+   every extension that uses these signals (Section 4.3): CAP-1
+   (Section 4.4), CAP-2 (Section 4.5), and CAP-3 (Section 4.6).
 
 4.1.  Effective Capability Set
 
@@ -449,10 +479,14 @@ Table of Contents
        also exceeds a limit.
 
    For example, client_capabilities=&client_capabilities=b supplies b.
-   In client_capabilities=b&client_capabilities=%20, the space is
-   nonempty, so the server rejects the repeated parameter before
-   checking list syntax.  A single client_capabilities=b++c contains two
-   consecutive spaces after decoding.  It contributes no capabilities.
+   In client_capabilities=a&client_capabilities=b, two occurrences
+   remain, so the server rejects the request with invalid_request.  The
+   same applies to client_capabilities=b&client_capabilities=%20: the
+   space is nonempty, so the server rejects the repeated parameter
+   before checking list syntax.  A single client_capabilities=b++c
+   contains two consecutive spaces after decoding.  It contributes no
+   capabilities, and the server continues under the absent-signal rules
+   (Section 4.2).
 
 5.1.2.  Request Objects and Pushed Requests
 
@@ -497,6 +531,7 @@ Table of Contents
    request_uri cannot add to or replace the pushed values, even when the
    push contained no signal.  These rules select the parameter without
    relaxing the validation requirements of [RFC9101] or [RFC9126].
+   Appendix A.3 illustrates them.
 
 5.2.  HTTP Field
 
@@ -1060,7 +1095,7 @@ Table of Contents
 
 Appendix A.  Examples
 
-   The following requests use illustrative values and assume servers
+   The following examples use illustrative values and assume servers
    that implement the mappings in Appendix B.  Credentials and proofs
    are abbreviated.  Line breaks within form bodies and field values are
    for display only.
@@ -1140,6 +1175,57 @@ A.2.  Protected Resource Request
    specific approval.  For a different operation where either path meets
    its requirements (Section 7.1), the resource could choose either
    challenge.
+
+A.3.  Selecting the Parameter Source
+
+   The following cases apply Section 5.1.2 to the illustrative advance
+   hint in Appendix B.1.  The authorization server recognizes accept-
+   deferred-response at the authorization endpoint, each request to that
+   endpoint uses GET, and each request is otherwise valid.  A Request
+   Object that carries the value includes this member:
+
+   {
+     "client_capabilities": "accept-deferred-response"
+   }
+
+         Figure 6: Request Object member with an illustrative value
+
+   *  An authorization request without a Request Object carries
+      client_capabilities=accept-deferred-response in its query
+      component.  The request conveys the hint.
+
+   *  An authorization request carries a Request Object that omits the
+      member, and its query component carries the parameter.  A server
+      that processes the Request Object under Section 6.3 of [RFC9101]
+      uses only the Request Object, so the request conveys no hint.
+      Under OpenID Connect assembly, the query component supplies the
+      value, so the request conveys the hint.
+
+   *  A pushed authorization request carries a Request Object that
+      includes the member.  The authorization request that uses the
+      issued request_uri conveys the hint.
+
+   *  A pushed authorization request carries no value.  A copy of the
+      parameter alongside the issued request_uri cannot add one, so the
+      authorization request conveys no hint.
+
+A.4.  Protected Resource Metadata
+
+   The protected resource in Appendix A.2 could publish the following
+   metadata ([RFC9728]):
+
+   {
+     "resource": "https://api.example.com",
+     "authorization_servers": ["https://as.example.com"],
+     "client_capabilities_supported": ["txn-challenge"]
+   }
+
+      Figure 7: Protected resource metadata with an illustrative value
+
+   The member shows that the resource recognizes txn-challenge
+   (Section 6).  Advertising the value does not guarantee that the
+   resource will issue a challenge on any particular request.  The
+   member also says nothing about deferral at the token endpoint.
 
 Appendix B.  Integration with Existing Extensions
 
