@@ -202,6 +202,11 @@ client that completes it. Servers still do not rely on a signal being true
 ({{cap-3}}). A list implies no preference or ability to combine behaviors
 beyond what their specifications define ({{extension-contents}}).
 
+An extension can use a signal to indicate that the client accepts a
+behavior on this request. For example, a client that implements deferral
+but needs a synchronous result can omit both the advance hint and the
+token request opt-in described in {{dtr-mapping}}.
+
 ## Effective Capability Set {#precedence}
 
 A server MUST determine the effective capability set for a request by parsing
@@ -339,6 +344,11 @@ operation. An authorization server can host such a resource. Introspection
 configuration {{RFC7592}}, and device authorization {{RFC8628}} are OAuth
 operations, even when an endpoint is itself protected. They have no carrier
 unless an extension defines the parameter there.
+
+When several components contribute values to one request, the client can
+collect and validate the values before serializing the list once. This
+avoids repeated parameters ({{param-processing}}) and malformed members
+that would invalidate the whole HTTP field ({{field}}).
 
 ## Request Parameter {#param}
 
@@ -803,8 +813,8 @@ Reference:
 
 # Examples {#examples}
 
-The following requests use illustrative values from {{existing-drafts}} and
-assume servers that implement those mappings.
+The following requests use illustrative values and assume servers that
+implement the mappings in {{existing-drafts}}.
 Credentials and proofs are abbreviated. Line breaks within form bodies
 and field values are for display only.
 
@@ -860,8 +870,9 @@ Content-Length: 61
 {: title="Signaling on a protected resource request"}
 
 The resource requires transaction-specific approval. In this example it
-has no independent evidence of support. It challenges when it receives
-the field and refuses without it. Both responses vary on the field.
+has no independent evidence of support. It challenges when the effective
+set contains `txn-challenge` and otherwise refuses the request. Both
+responses vary on the field.
 
 ~~~ http-message
 HTTP/1.1 401 Unauthorized
@@ -871,6 +882,20 @@ WWW-Authenticate: DPoP error="transaction_authorization_required",
   transaction_challenge="eyJhbGciOiJFUzI1NiIsInR5cCI6InR4bi1h..."
 ~~~
 {: title="Challenge response with an abbreviated challenge"}
+
+Suppose an extension defines `step-up` to indicate that a client can
+handle the challenge in {{RFC9470}}. A client that can handle either
+challenge could send both values in one field.
+
+~~~
+OAuth-Client-Capabilities: txn-challenge, step-up
+~~~
+
+If the resource recognizes only `txn-challenge`, it ignores `step-up`
+and offers the same challenge. If it recognizes both, the payment still
+requires transaction-specific approval. For a different operation where
+either path meets its requirements ({{eligibility}}), the resource could
+choose either challenge.
 
 # Integration with Existing Extensions {#existing-drafts}
 
@@ -920,10 +945,10 @@ A hint commits the client to include the first value on the resulting
 token request. Omission then causes `invalid_request`, even if the server
 did not act on the hint. Without a hint the client can still opt in at
 the token endpoint. With no hint and no token opt-in, the server responds
-synchronously or returns an error under the originating grant. Polls
-carry neither DTR value. The deferral code identifies the continuing
-interaction. DTR retains its sender constraints, timers, errors, callbacks,
-and cancellation rules.
+synchronously or returns an error under the originating grant. Requests
+using the DTR polling grant carry neither DTR value. The deferral code
+identifies the continuing interaction. DTR retains its sender constraints,
+timers, errors, callbacks, and cancellation rules.
 
 A supporting server publishing metadata still sets
 `deferred_token_response_supported` to true as Section 5.1 of {{DTR}}
