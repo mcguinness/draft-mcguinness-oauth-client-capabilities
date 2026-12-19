@@ -218,6 +218,12 @@ For example, a client that supports deferred responses but cannot wait
 for a deferred result in a particular operation omits both the advance
 hint and the token request opt-in described in {{dtr-mapping}}.
 
+{{precedence}}, {{server-behavior}}, and {{signal-scope}} define the
+effective capability set, how a server uses it, and the scope of a signal.
+Three invariants then apply to every capability ({{eligibility}}) and to
+every extension that uses these signals ({{signal-scope}}): CAP-1
+({{cap-1}}), CAP-2 ({{cap-2}}), and CAP-3 ({{cap-3}}).
+
 ## Effective Capability Set {#precedence}
 
 A server MUST determine the effective capability set for a request by parsing
