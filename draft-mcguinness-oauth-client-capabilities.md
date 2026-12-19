@@ -120,6 +120,17 @@ defines when the behavior is useful and what a server does when support
 is unknown. A new value in a list does not prevent an older implementation
 from acting on the values it recognizes.
 
+When several extensions share a carrier, a server parses one list and can
+advertise the values it recognizes in one metadata member ({{discovery}}).
+A browser-facing protected resource can allow one field name in CORS
+preflights and use that same name in `Vary` on responses that depend on the
+field ({{field-caching}}). Fields that an extension uses for other purposes
+keep their own CORS and caching treatment, and because `Vary` covers the
+whole field, values that do not affect a response can still reduce cache
+reuse. {{example-protected-resource}} shows a client signaling in one field
+that it can handle either a transaction authorization challenge or a
+step-up challenge.
+
 Moving the two motivating extensions to the common signal would simplify
 little on the wire by itself, and clients could send both encodings during
 migration ({{existing-drafts}}). The benefit grows as other extensions reuse
