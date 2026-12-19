@@ -6,6 +6,10 @@ also support -01 peers. Add a normative reference to
 [OAuth 2.0 Client Capabilities][CC] as CLIENT-CAPABILITIES if adopted.
 Requirement words below belong to the proposed DTR text.
 
+In these edits, a poll means a request using the DTR polling grant and
+a deferral code. A request carrying a device code still belongs to the
+originating device grant.
+
 ## Replace Section 5.1 and the introduction to Section 5
 
 ### Client opt-in
@@ -126,6 +130,12 @@ what a server does without it (see the author review below).
 
 ## Author review
 
+- A device client can receive `authorization_pending` and repeat its
+  [device grant request](https://www.rfc-editor.org/rfc/rfc8628.html#section-3.5)
+  before any deferral code exists. If it sent an advance hint, does it
+  repeat the opt-in on every request carrying the device code or only
+  the first? Once the server issues a deferral code, requests using
+  the DTR polling grant omit both DTR values.
 - [Section 5.1][modes] associates willingness with both legacy values.
   [Section 5.3][choice] expressly requires `deferred`. The edits preserve
   that condition. [Section 6.6][errors] and [Appendix A][examples] do not

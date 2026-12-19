@@ -108,9 +108,15 @@ A dual resource keeps the legacy Boolean parser and accepts a true
 or invalid contributes nothing. Parse the List separately. A positive
 indication in either encoding suffices. A sender relying on withdrawal
 omits both, subject to independent evidence of support. Vary on both fields
-when
-both affect selection, or use `Vary: *`. Existing agents keep using the
+when both affect selection, or use `Vary: *`. Existing agents keep using the
 Boolean until the resource supports the common field.
+
+Consider an agent that can relay a transaction challenge and use an
+existing sender-constrained token but cannot establish a new binding key.
+Can it signal `txn-challenge` when its token already supplies the required
+binding? What if it presents a bearer token and the resource can request
+a DPoP retry under [Section 4.4.2][key]? The answer determines which
+processing abilities the single value covers on each request.
 
 The [Section 5.2 editor's note][binding] identifies a separate conflict
 between the key for the polling credential and the key for the issued
@@ -119,5 +125,6 @@ specifications. Neither signal selects a key or changes either document's
 binding rules.
 
 [TXN]: https://datatracker.ietf.org/doc/html/draft-rosomakho-oauth-txn-challenge-01
+[key]: https://datatracker.ietf.org/doc/html/draft-rosomakho-oauth-txn-challenge-01#section-4.4.2
 [binding]: https://datatracker.ietf.org/doc/html/draft-rosomakho-oauth-txn-challenge-01#section-5.2
 [CC]: ../draft-mcguinness-oauth-client-capabilities.md
