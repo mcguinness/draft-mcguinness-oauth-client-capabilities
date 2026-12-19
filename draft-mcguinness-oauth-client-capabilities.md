@@ -995,8 +995,13 @@ These are proposed starting points for working group discussion.
   `Prefer` nor any other HTTP field can replace the parameter on a
   browser-mediated authorization request. See
   [#35](https://github.com/mcguinness/draft-mcguinness-oauth-client-capabilities/issues/35).
-- **Authorization and PAR.** Does advance signaling justify supporting
-  the parameter on authorization requests, including pushed requests? See
+- **Authorization and PAR.** The pre-token hint of Section 5.2 of {{DTR}}
+  lets a server select a path for the grant early, without changing the
+  authorization response, and commits the client to repeat the value at
+  the token endpoint. Does that benefit justify source selection for
+  Request Objects and pushed requests ({{param-assembly}}), front-channel
+  exposure ({{privacy-considerations}}), and commitments ({{signal-scope}})?
+  See
   [#37](https://github.com/mcguinness/draft-mcguinness-oauth-client-capabilities/issues/37).
 - **Multistep interactions.** Is request-local signaling with
   extension-defined commitments sufficient ({{signal-scope}})?
