@@ -248,14 +248,17 @@ that a later request signals a capability because an earlier one did.
 An extension MAY define protocol state or commitments resulting from a
 signal and MAY require a subsequent request to signal particular values
 to continue the interaction; such a requirement is a commitment. The base
-mechanism imposes no consistency
-check across requests. A commitment applies only within the interaction its
-extension specifies ({{extension-contents}}). An extension MUST NOT apply a
-commitment to a request solely because that request shares a client
-identifier with the one that carried the signal.
+mechanism imposes no consistency check across requests. An extension MUST
+bind each commitment to the interaction in which the signal was sent, for
+example through the authorization code or an equivalent artifact that the
+server issues in that interaction. A commitment applies only within that
+interaction, which ends as its extension specifies ({{extension-contents}}).
+An extension MUST NOT apply a commitment to a request solely because that
+request shares a client identifier with the one that carried the signal.
 
-For example, signaling a value on an authorization request can commit
-the client to repeat it on the resulting token request. If the
+For example, signaling a value on an authorization request can commit the
+client to repeat it on the token request that redeems the resulting
+authorization code. If the
 value is missing from that request's effective set, the extension can
 require an error. After a successful opt-in, a poll can continue the
 interaction using a handle issued by the server without repeating the signal.
@@ -559,9 +562,10 @@ A specification defining a capability MUST describe:
 5. Dependencies, combinations, and conflicts with other capabilities. When
    replacing an existing signal, specify how peers discover and process each
    signal, including conflicting indications.
-6. Any state or commitment a signal creates, the interaction it governs and
-   when that ends, which values later requests must carry, and the outcome
-   when they are omitted.
+6. Any state or commitment a signal creates, the interaction it governs,
+   how a later request is bound to that interaction and when the
+   interaction ends, which values later requests must carry, and the
+   outcome when they are omitted.
 7. The risks of the signal and the protections the extension requires:
    the effects of incorrect, injected, or removed assertions, including
    resource costs, and, for a signal that depends on the deployment

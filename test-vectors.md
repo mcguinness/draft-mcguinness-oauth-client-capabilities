@@ -101,6 +101,8 @@ the client omits the parameter. Assume otherwise valid requests.
 | – | I | I | No deferral |
 | D | D I | D, I | Deferral possible with explicit interaction support |
 | D | – | (empty) | DTR requires `invalid_request` even if the server ignored the hint for routing. |
+| D on a first request, – on a second, one client identifier for both | – redeeming the second request's code | (empty) | Synchronous result or grant error. No commitment applies, because that code belongs to an interaction without the hint. |
+| The same two requests, after the second request's code is redeemed | – redeeming the first request's code | (empty) | DTR requires `invalid_request`: this token request results from the request that carried the hint. |
 | D | I | I | DTR requires `invalid_request` because I cannot satisfy the commitment. |
 | D | D on the initial request, then a poll with neither value | (empty) on poll | Continue the issued deferral under DTR polling rules. |
 | D | `D,I` (invalid: a comma) | (empty) | The invalid parameter contributes no values, so DTR requires `invalid_request`. |
