@@ -151,14 +151,14 @@ Table of Contents
 
    When several extensions share a carrier, a server parses one list and
    can advertise the values it recognizes in one metadata member
-   (Section 6).  A browser-facing protected resource allows one field
-   name in its CORS preflights, and a response that depends on the field
-   lists that one name in Vary (Section 5.2.1).  Fields that an
-   extension uses for other purposes keep their own CORS and caching
-   treatment, and because Vary covers the whole field, values that do
-   not affect a response can still reduce cache reuse.  Appendix A.2
-   shows a transaction authorization challenge and a step-up challenge
-   sharing the field.
+   (Section 6).  A browser-facing protected resource can allow one field
+   name in CORS preflights and use that same name in Vary on responses
+   that depend on the field (Section 5.2.1).  Fields that an extension
+   uses for other purposes keep their own CORS and caching treatment,
+   and because Vary covers the whole field, values that do not affect a
+   response can still reduce cache reuse.  Appendix A.2 shows a client
+   signaling in one field that it can handle either a transaction
+   authorization challenge or a step-up challenge.
 
    Moving the two motivating extensions to the common signal would
    simplify little on the wire by itself, and clients could send both
@@ -1223,8 +1223,9 @@ A.4.  Protected Resource Metadata
       Figure 7: Protected resource metadata with an illustrative value
 
    The member shows that the resource recognizes txn-challenge
-   (Section 6).  It promises no challenge on any particular request, and
-   it says nothing about deferral at the token endpoint.
+   (Section 6).  Advertising the value does not guarantee that the
+   resource will issue a challenge on any particular request.  The
+   member also says nothing about deferral at the token endpoint.
 
 Appendix B.  Integration with Existing Extensions
 

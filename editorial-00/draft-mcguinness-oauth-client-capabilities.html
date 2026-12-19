@@ -1354,13 +1354,14 @@ is unknown. A new value in a list does not prevent an older implementation
 from acting on the values it recognizes.<a href="#section-1-7" class="pilcrow">¶</a></p>
 <p id="section-1-8">When several extensions share a carrier, a server parses one list and can
 advertise the values it recognizes in one metadata member (<a href="#discovery" class="auto internal xref">Section 6</a>).
-A browser-facing protected resource allows one field name in its CORS
-preflights, and a response that depends on the field lists that one name in
-<code>Vary</code> (<a href="#field-caching" class="auto internal xref">Section 5.2.1</a>). Fields that an extension uses for other purposes
+A browser-facing protected resource can allow one field name in CORS
+preflights and use that same name in <code>Vary</code> on responses that depend on the
+field (<a href="#field-caching" class="auto internal xref">Section 5.2.1</a>). Fields that an extension uses for other purposes
 keep their own CORS and caching treatment, and because <code>Vary</code> covers the
 whole field, values that do not affect a response can still reduce cache
-reuse. <a href="#example-protected-resource" class="auto internal xref">Appendix A.2</a> shows a transaction authorization
-challenge and a step-up challenge sharing the field.<a href="#section-1-8" class="pilcrow">¶</a></p>
+reuse. <a href="#example-protected-resource" class="auto internal xref">Appendix A.2</a> shows a client signaling in one field
+that it can handle either a transaction authorization challenge or a
+step-up challenge.<a href="#section-1-8" class="pilcrow">¶</a></p>
 <p id="section-1-9">Moving the two motivating extensions to the common signal would simplify
 little on the wire by itself, and clients could send both encodings during
 migration (<a href="#existing-drafts" class="auto internal xref">Appendix B</a>). The benefit grows as other extensions reuse
@@ -2647,7 +2648,8 @@ following metadata (<span>[<a href="#RFC9728" class="cite xref">RFC9728</a>]</sp
 <a href="#name-protected-resource-metadata-" class="selfRef">Protected resource metadata with an illustrative value</a>
           </figcaption></figure>
 <p id="appendix-A.4-3">The member shows that the resource recognizes <code>txn-challenge</code>
-(<a href="#discovery" class="auto internal xref">Section 6</a>). It promises no challenge on any particular request, and it
+(<a href="#discovery" class="auto internal xref">Section 6</a>). Advertising the value does not guarantee that the
+resource will issue a challenge on any particular request. The member also
 says nothing about deferral at the token endpoint.<a href="#appendix-A.4-3" class="pilcrow">¶</a></p>
 </section>
 </div>
