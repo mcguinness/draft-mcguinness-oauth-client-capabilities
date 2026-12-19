@@ -438,7 +438,7 @@ Determine applicability for the authorization request it represents.
 A value alongside the resulting `request_uri` cannot add to or replace
 the pushed values, even when the push contained no signal. These rules
 select the parameter without relaxing the validation requirements of
-{{RFC9101}} or {{RFC9126}}.
+{{RFC9101}} or {{RFC9126}}. {{example-sources}} illustrates them.
 
 ## HTTP Field {#field}
 
@@ -926,6 +926,36 @@ transaction challenge, because the payment requires transaction-specific
 approval. For a different operation where
 either path meets its requirements ({{eligibility}}), the resource could
 choose either challenge.
+
+## Selecting the Parameter Source {#example-sources}
+
+The following cases apply {{param-assembly}} to the illustrative advance
+hint in {{dtr-mapping}}. The authorization server recognizes
+`accept-deferred-response` at the authorization endpoint, each request to
+that endpoint uses GET, and each request is otherwise valid. A Request
+Object that carries the value includes this member:
+
+~~~ json
+{
+  "client_capabilities": "accept-deferred-response"
+}
+~~~
+{: title="Request Object member with an illustrative value"}
+
+- An authorization request without a Request Object carries
+  `client_capabilities=accept-deferred-response` in its query component.
+  The request conveys the hint.
+- An authorization request carries a Request Object that omits the member,
+  and its query component carries the parameter. A server that processes
+  the Request Object under {{Section 6.3 of RFC9101}} uses only the Request
+  Object, so the request conveys no hint. Under OpenID Connect assembly,
+  the query component supplies the value, so the request conveys the hint.
+- A pushed authorization request carries a Request Object that includes
+  the member. The authorization request that uses the issued `request_uri`
+  conveys the hint.
+- A pushed authorization request carries no value. A copy of the parameter
+  alongside the issued `request_uri` cannot add one, so the authorization
+  request conveys no hint.
 
 # Integration with Existing Extensions {#existing-drafts}
 
