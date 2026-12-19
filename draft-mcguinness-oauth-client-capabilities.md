@@ -266,7 +266,7 @@ All extensions using these signals MUST conform to CAP-1 through CAP-3,
 including when they define consequences for subsequent requests or
 independent evidence of support.
 
-## CAP-1: Security Requirements Are Independent of Capability Signals {#cap-1}
+## CAP-1: Security Requirements Are Independent of Capability Information {#cap-1}
 
 A server MUST determine the required assurance independently of the effective
 set and of any independent evidence of support ({{precedence}}). A capability
@@ -291,7 +291,7 @@ A behavior that a capability enables can carry checks of its own, such as
 sender-constraining an artifact that only that behavior issues. A server MUST
 apply those checks whenever it exercises the behavior.
 
-## CAP-2: Capability Signals Do Not Authorize {#cap-2}
+## CAP-2: Capability Information Does Not Confer Authorization {#cap-2}
 
 A capability, whether signaled or established by independent evidence of
 support ({{precedence}}), MUST NOT establish what a client is permitted to
