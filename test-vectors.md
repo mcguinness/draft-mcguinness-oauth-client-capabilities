@@ -164,6 +164,24 @@ extension's decision only.
 | `b` | Yes | b | Yes |
 | `txn-challenge, "b"` | Yes | (empty) | Yes |
 
+### Two capabilities in one field
+
+Use the payment in Appendix A.2 with no legacy signal, independent evidence
+of support, or alternative approval path. The resource offers a transaction
+challenge whenever it can. Both values are illustrative. For this test,
+`step-up` indicates the ability to process an RFC 9470 challenge.
+
+| Field | Resource recognizes | Effective set | Payment response |
+|---|---|---|---|
+| `txn-challenge, step-up` | Both | txn-challenge, step-up | Transaction challenge |
+| `step-up, txn-challenge` | txn-challenge only | txn-challenge | Transaction challenge |
+| `txn-challenge, step-up` | step-up only | step-up | Refusal |
+| `step-up` | Both | step-up | Refusal |
+| `txn-challenge, "step-up"` | Both | (empty) | Refusal |
+
+Repeat the first row for an operation whose policy accepts either path.
+The resource can choose either challenge regardless of list order.
+
 ## Request Classification
 
 Unless a row says otherwise, each request carries
