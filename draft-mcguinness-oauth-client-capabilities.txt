@@ -4,8 +4,8 @@
 
 Web Authorization Protocol                                 K. McGuinness
 Internet-Draft                                               Independent
-Intended status: Standards Track                        14 December 2026
-Expires: 17 June 2027
+Intended status: Standards Track                        19 December 2026
+Expires: 22 June 2027
 
 
                      OAuth 2.0 Client Capabilities
@@ -37,7 +37,7 @@ Status of This Memo
    time.  It is inappropriate to use Internet-Drafts as reference
    material or to cite them other than as "work in progress."
 
-   This Internet-Draft will expire on 17 June 2027.
+   This Internet-Draft will expire on 22 June 2027.
 
 Copyright Notice
 
@@ -63,8 +63,8 @@ Table of Contents
      4.2.  Server Behavior
      4.3.  Scope of a Signal
      4.4.  CAP-1: Security Requirements Are Independent of Capability
-           Signals
-     4.5.  CAP-2: Capability Signals Do Not Authorize
+           Information
+     4.5.  CAP-2: Capability Information Does Not Confer Authorization
      4.6.  CAP-3: Security Does Not Depend on Accurate Capability
            Information
    5.  Capability Signaling
@@ -284,24 +284,29 @@ Table of Contents
    a signal and MAY require a subsequent request to signal particular
    values to continue the interaction; such a requirement is a
    commitment.  The base mechanism imposes no consistency check across
-   requests.  A commitment applies only within the interaction its
-   extension specifies (Section 7.2).  An extension MUST NOT apply a
-   commitment to a request solely because that request shares a client
-   identifier with the one that carried the signal.
+   requests.  An extension MUST bind each commitment to the interaction
+   in which the signal was sent, for example through the authorization
+   code or an equivalent artifact that the server issues in that
+   interaction.  A commitment applies only within that interaction,
+   which ends as its extension specifies (Section 7.2).  An extension
+   MUST NOT apply a commitment to a request solely because that request
+   shares a client identifier with the one that carried the signal.
 
    For example, signaling a value on an authorization request can commit
-   the client to repeat it on the resulting token request.  If the value
-   is missing from that request's effective set, the extension can
-   require an error.  After a successful opt-in, a poll can continue the
-   interaction using a handle issued by the server without repeating the
-   signal.  That handle is protocol state, not independent evidence of
-   support for a new request (Section 4.1).
+   the client to repeat it on the token request that redeems the
+   resulting authorization code.  If the value is missing from that
+   request's effective set, the extension can require an error.  After a
+   successful opt-in, a poll can continue the interaction using a handle
+   issued by the server without repeating the signal.  That handle is
+   protocol state, not independent evidence of support for a new request
+   (Section 4.1).
 
    All extensions using these signals MUST conform to CAP-1 through CAP-
    3, including when they define consequences for subsequent requests or
    independent evidence of support.
 
-4.4.  CAP-1: Security Requirements Are Independent of Capability Signals
+4.4.  CAP-1: Security Requirements Are Independent of Capability
+      Information
 
    A server MUST determine the required assurance independently of the
    effective set and of any independent evidence of support
@@ -328,7 +333,7 @@ Table of Contents
    sender-constraining an artifact that only that behavior issues.  A
    server MUST apply those checks whenever it exercises the behavior.
 
-4.5.  CAP-2: Capability Signals Do Not Authorize
+4.5.  CAP-2: Capability Information Does Not Confer Authorization
 
    A capability, whether signaled or established by independent evidence
    of support (Section 4.1), MUST NOT establish what a client is
@@ -672,7 +677,8 @@ Table of Contents
        indications.
 
    6.  Any state or commitment a signal creates, the interaction it
-       governs and when that ends, which values later requests must
+       governs, how a later request is bound to that interaction and
+       when the interaction ends, which values later requests must
        carry, and the outcome when they are omitted.
 
    7.  The risks of the signal and the protections the extension
@@ -1258,10 +1264,15 @@ Appendix C.  Design Alternatives and Open Issues
       authorization request.  See #35 (https://github.com/mcguinness/
       draft-mcguinness-oauth-client-capabilities/issues/35).
 
-   *  *Authorization and PAR.* Does advance signaling justify supporting
-      the parameter on authorization requests, including pushed
-      requests?  See #37 (https://github.com/mcguinness/draft-
-      mcguinness-oauth-client-capabilities/issues/37).
+   *  *Authorization and PAR.* The pre-token hint of Section 5.2 of
+      [DTR] lets a server select a path for the grant early, without
+      changing the authorization response, and commits the client to
+      repeat the value at the token endpoint.  Does that benefit justify
+      source selection for Request Objects and pushed requests
+      (Section 5.1.2), front-channel exposure (Section 9), and
+      commitments (Section 4.3)?  See #37
+      (https://github.com/mcguinness/draft-mcguinness-oauth-client-
+      capabilities/issues/37).
 
    *  *Multistep interactions.* Is request-local signaling with
       extension-defined commitments sufficient (Section 4.3)?
@@ -1273,9 +1284,11 @@ Appendix C.  Design Alternatives and Open Issues
    (#34 (https://github.com/mcguinness/draft-mcguinness-oauth-client-
    capabilities/issues/34)), reporting which capabilities a server acted
    on (#33 (https://github.com/mcguinness/draft-mcguinness-oauth-client-
-   capabilities/issues/33)), and a client metadata default (#36
+   capabilities/issues/33)), a client metadata default (#36
    (https://github.com/mcguinness/draft-mcguinness-oauth-client-
-   capabilities/issues/36)).
+   capabilities/issues/36)), and HTTP field size rejection versus
+   capability-processing limits (#60 (https://github.com/mcguinness/
+   draft-mcguinness-oauth-client-capabilities/issues/60)).
 
 Acknowledgments
 

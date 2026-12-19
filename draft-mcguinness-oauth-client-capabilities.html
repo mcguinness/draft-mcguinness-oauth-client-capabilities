@@ -1053,7 +1053,7 @@ svg {
 </tr></thead>
 <tfoot><tr>
 <td class="left">McGuinness</td>
-<td class="center">Expires 17 June 2027</td>
+<td class="center">Expires 22 June 2027</td>
 <td class="right">[Page]</td>
 </tr></tfoot>
 </table>
@@ -1066,12 +1066,12 @@ svg {
 <dd class="internet-draft">draft-mcguinness-oauth-client-capabilities-latest</dd>
 <dt class="label-published">Published:</dt>
 <dd class="published">
-<time datetime="2026-12-14" class="published">14 December 2026</time>
+<time datetime="2026-12-19" class="published">19 December 2026</time>
     </dd>
 <dt class="label-intended-status">Intended Status:</dt>
 <dd class="intended-status">Standards Track</dd>
 <dt class="label-expires">Expires:</dt>
-<dd class="expires"><time datetime="2027-06-17">17 June 2027</time></dd>
+<dd class="expires"><time datetime="2027-06-22">22 June 2027</time></dd>
 <dt class="label-authors">Author:</dt>
 <dd class="authors">
 <div class="author">
@@ -1111,7 +1111,7 @@ changing that requirement or authorizing access.<a href="#section-abstract-1" cl
         time. It is inappropriate to use Internet-Drafts as reference
         material or to cite them other than as "work in progress."<a href="#section-boilerplate.1-3" class="pilcrow">¶</a></p>
 <p id="section-boilerplate.1-4">
-        This Internet-Draft will expire on 17 June 2027.<a href="#section-boilerplate.1-4" class="pilcrow">¶</a></p>
+        This Internet-Draft will expire on 22 June 2027.<a href="#section-boilerplate.1-4" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="copyright">
@@ -1162,10 +1162,10 @@ changing that requirement or authorizing access.<a href="#section-abstract-1" cl
                 <p id="section-toc.1-1.4.2.3.1"><a href="#section-4.3" class="auto internal xref">4.3</a>.  <a href="#name-scope-of-a-signal" class="internal xref">Scope of a Signal</a></p>
 </li>
               <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.4.2.4">
-                <p id="section-toc.1-1.4.2.4.1"><a href="#section-4.4" class="auto internal xref">4.4</a>.  <a href="#name-cap-1-security-requirements" class="internal xref">CAP-1: Security Requirements Are Independent of Capability Signals</a></p>
+                <p id="section-toc.1-1.4.2.4.1"><a href="#section-4.4" class="auto internal xref">4.4</a>.  <a href="#name-cap-1-security-requirements" class="internal xref">CAP-1: Security Requirements Are Independent of Capability Information</a></p>
 </li>
               <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.4.2.5">
-                <p id="section-toc.1-1.4.2.5.1"><a href="#section-4.5" class="auto internal xref">4.5</a>.  <a href="#name-cap-2-capability-signals-do" class="internal xref">CAP-2: Capability Signals Do Not Authorize</a></p>
+                <p id="section-toc.1-1.4.2.5.1"><a href="#section-4.5" class="auto internal xref">4.5</a>.  <a href="#name-cap-2-capability-informatio" class="internal xref">CAP-2: Capability Information Does Not Confer Authorization</a></p>
 </li>
               <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.4.2.6">
                 <p id="section-toc.1-1.4.2.6.1"><a href="#section-4.6" class="auto internal xref">4.6</a>.  <a href="#name-cap-3-security-does-not-dep" class="internal xref">CAP-3: Security Does Not Depend on Accurate Capability Information</a></p>
@@ -1505,13 +1505,16 @@ that a later request signals a capability because an earlier one did.<a href="#s
 <p id="section-4.3-2">An extension <span class="bcp14">MAY</span> define protocol state or commitments resulting from a
 signal and <span class="bcp14">MAY</span> require a subsequent request to signal particular values
 to continue the interaction; such a requirement is a commitment. The base
-mechanism imposes no consistency
-check across requests. A commitment applies only within the interaction its
-extension specifies (<a href="#extension-contents" class="auto internal xref">Section 7.2</a>). An extension <span class="bcp14">MUST NOT</span> apply a
-commitment to a request solely because that request shares a client
-identifier with the one that carried the signal.<a href="#section-4.3-2" class="pilcrow">¶</a></p>
-<p id="section-4.3-3">For example, signaling a value on an authorization request can commit
-the client to repeat it on the resulting token request. If the
+mechanism imposes no consistency check across requests. An extension <span class="bcp14">MUST</span>
+bind each commitment to the interaction in which the signal was sent, for
+example through the authorization code or an equivalent artifact that the
+server issues in that interaction. A commitment applies only within that
+interaction, which ends as its extension specifies (<a href="#extension-contents" class="auto internal xref">Section 7.2</a>).
+An extension <span class="bcp14">MUST NOT</span> apply a commitment to a request solely because that
+request shares a client identifier with the one that carried the signal.<a href="#section-4.3-2" class="pilcrow">¶</a></p>
+<p id="section-4.3-3">For example, signaling a value on an authorization request can commit the
+client to repeat it on the token request that redeems the resulting
+authorization code. If the
 value is missing from that request's effective set, the extension can
 require an error. After a successful opt-in, a poll can continue the
 interaction using a handle issued by the server without repeating the signal.
@@ -1525,7 +1528,7 @@ independent evidence of support.<a href="#section-4.3-4" class="pilcrow">¶</a><
 <div id="cap-1">
 <section id="section-4.4">
         <h3 id="name-cap-1-security-requirements">
-<a href="#section-4.4" class="section-number selfRef">4.4. </a><a href="#name-cap-1-security-requirements" class="section-name selfRef">CAP-1: Security Requirements Are Independent of Capability Signals</a>
+<a href="#section-4.4" class="section-number selfRef">4.4. </a><a href="#name-cap-1-security-requirements" class="section-name selfRef">CAP-1: Security Requirements Are Independent of Capability Information</a>
         </h3>
 <p id="section-4.4-1">A server <span class="bcp14">MUST</span> determine the required assurance independently of the effective
 set and of any independent evidence of support (<a href="#precedence" class="auto internal xref">Section 4.1</a>). A capability
@@ -1551,8 +1554,8 @@ apply those checks whenever it exercises the behavior.<a href="#section-4.4-3" c
 </div>
 <div id="cap-2">
 <section id="section-4.5">
-        <h3 id="name-cap-2-capability-signals-do">
-<a href="#section-4.5" class="section-number selfRef">4.5. </a><a href="#name-cap-2-capability-signals-do" class="section-name selfRef">CAP-2: Capability Signals Do Not Authorize</a>
+        <h3 id="name-cap-2-capability-informatio">
+<a href="#section-4.5" class="section-number selfRef">4.5. </a><a href="#name-cap-2-capability-informatio" class="section-name selfRef">CAP-2: Capability Information Does Not Confer Authorization</a>
         </h3>
 <p id="section-4.5-1">A capability, whether signaled or established by independent evidence of
 support (<a href="#precedence" class="auto internal xref">Section 4.1</a>), <span class="bcp14">MUST NOT</span> establish what a client is permitted to
@@ -1941,9 +1944,10 @@ replacing an existing signal, specify how peers discover and process each
 signal, including conflicting indications.<a href="#section-7.2-2.5.1" class="pilcrow">¶</a></p>
 </li>
           <li id="section-7.2-2.6">
-            <p id="section-7.2-2.6.1">Any state or commitment a signal creates, the interaction it governs and
-when that ends, which values later requests must carry, and the outcome
-when they are omitted.<a href="#section-7.2-2.6.1" class="pilcrow">¶</a></p>
+            <p id="section-7.2-2.6.1">Any state or commitment a signal creates, the interaction it governs,
+how a later request is bound to that interaction and when the
+interaction ends, which values later requests must carry, and the
+outcome when they are omitted.<a href="#section-7.2-2.6.1" class="pilcrow">¶</a></p>
 </li>
           <li id="section-7.2-2.7">
             <p id="section-7.2-2.7.1">The risks of the signal and the protections the extension requires:
@@ -2678,8 +2682,13 @@ browser-mediated authorization request. See
 <a href="https://github.com/mcguinness/draft-mcguinness-oauth-client-capabilities/issues/35">#35</a>.<a href="#appendix-C-3.3.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-C-3.4">
-          <p id="appendix-C-3.4.1"><strong>Authorization and PAR.</strong> Does advance signaling justify supporting
-the parameter on authorization requests, including pushed requests? See
+          <p id="appendix-C-3.4.1"><strong>Authorization and PAR.</strong> The pre-token hint of Section 5.2 of <span>[<a href="#DTR" class="cite xref">DTR</a>]</span>
+lets a server select a path for the grant early, without changing the
+authorization response, and commits the client to repeat the value at
+the token endpoint. Does that benefit justify source selection for
+Request Objects and pushed requests (<a href="#param-assembly" class="auto internal xref">Section 5.1.2</a>), front-channel
+exposure (<a href="#privacy-considerations" class="auto internal xref">Section 9</a>), and commitments (<a href="#signal-scope" class="auto internal xref">Section 4.3</a>)?
+See
 <a href="https://github.com/mcguinness/draft-mcguinness-oauth-client-capabilities/issues/37">#37</a>.<a href="#appendix-C-3.4.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-C-3.5">
@@ -2695,8 +2704,10 @@ for deployment (<a href="#discovery" class="auto internal xref">Section 6</a>)?<
 (<a href="https://github.com/mcguinness/draft-mcguinness-oauth-client-capabilities/issues/34">#34</a>),
 reporting which capabilities a server acted on
 (<a href="https://github.com/mcguinness/draft-mcguinness-oauth-client-capabilities/issues/33">#33</a>),
-and a client metadata default
-(<a href="https://github.com/mcguinness/draft-mcguinness-oauth-client-capabilities/issues/36">#36</a>).<a href="#appendix-C-4" class="pilcrow">¶</a></p>
+a client metadata default
+(<a href="https://github.com/mcguinness/draft-mcguinness-oauth-client-capabilities/issues/36">#36</a>),
+and HTTP field size rejection versus capability-processing limits
+(<a href="https://github.com/mcguinness/draft-mcguinness-oauth-client-capabilities/issues/60">#60</a>).<a href="#appendix-C-4" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="acknowledgments">
