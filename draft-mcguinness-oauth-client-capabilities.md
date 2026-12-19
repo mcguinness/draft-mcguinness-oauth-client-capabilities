@@ -891,8 +891,9 @@ the two current indications in `completion_mode`:
 {: title="DTR indications on an originating token request"}
 
 Under Section 5.3 of {{DTR}}, only the first value permits deferral.
-Although Sections 5.1 and 13.2 also describe `deferred_interactive` as
-indicating willingness to defer, that value alone cannot satisfy Section 5.3.
+Although Sections 5.1 and 13.2 of {{DTR}} also describe `deferred_interactive`
+as indicating willingness to defer, that value alone cannot satisfy
+Section 5.3 of {{DTR}}.
 With both, the server can choose a path involving client assistance. Section 6.6
 of {{DTR}} requires an `interaction_uri` with `interaction_required`.
 The client can present the URI to the other actor and continue polling.
@@ -953,9 +954,10 @@ signals again on a retry that seeks a challenge after key establishment.
 
 Without the value, the resource can still use the out-of-band knowledge of
 client support that Section 4.1 of {{TXN-CHALLENGE}} allows, as independent
-evidence of support ({{precedence}}). Without either basis it sends
-neither a transaction challenge nor a request to establish a binding key
-(Section 4.1 of {{TXN-CHALLENGE}}). Under {{server-behavior}}, it obtains the
+evidence of support ({{precedence}} of this document). Without either basis
+it sends neither a transaction challenge nor a request to establish a binding
+key (Section 4.1 of {{TXN-CHALLENGE}}). Under {{server-behavior}} of this
+document, it obtains the
 required authorization another way or refuses. A challenge still requires
 validation of the resulting token against the transaction and any required
 key binding (Section 6.2 of {{TXN-CHALLENGE}}).
