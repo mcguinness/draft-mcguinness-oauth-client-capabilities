@@ -1452,10 +1452,11 @@ through another component. For example, an agent can relay a challenge to a
 client that completes it. Servers still do not rely on a signal being true
 (<a href="#cap-3" class="auto internal xref">Section 4.6</a>). A list implies no preference or ability to combine behaviors
 beyond what their specifications define (<a href="#extension-contents" class="auto internal xref">Section 7.2</a>).<a href="#section-4-1" class="pilcrow">¶</a></p>
-<p id="section-4-2">An extension can use a signal to indicate that the client accepts a
-behavior on this request. For example, a client that implements deferral
-but needs a synchronous result can omit both the advance hint and the
-token request opt-in described in <a href="#dtr-mapping" class="auto internal xref">Appendix B.1</a>.<a href="#section-4-2" class="pilcrow">¶</a></p>
+<p id="section-4-2">Because a client signals only what it can process in the context of the
+request, a client that implements a behavior omits its value on a request
+where it cannot use that behavior. For example, a client that implements
+deferral but cannot wait for a deferred result omits both the advance
+hint and the token request opt-in described in <a href="#dtr-mapping" class="auto internal xref">Appendix B.1</a>.<a href="#section-4-2" class="pilcrow">¶</a></p>
 <div id="precedence">
 <section id="section-4.1">
         <h3 id="name-effective-capability-set">
@@ -2533,8 +2534,9 @@ OAuth-Client-Capabilities: txn-challenge, step-up
 </pre><a href="#appendix-A.2-6" class="pilcrow">¶</a>
 </div>
 <p id="appendix-A.2-7">If the resource recognizes only <code>txn-challenge</code>, it ignores <code>step-up</code>
-and offers the same challenge. If it recognizes both, the payment still
-requires transaction-specific approval. For a different operation where
+and offers the same challenge. If it recognizes both, it still offers the
+transaction challenge, because the payment requires transaction-specific
+approval. For a different operation where
 either path meets its requirements (<a href="#eligibility" class="auto internal xref">Section 7.1</a>), the resource could
 choose either challenge.<a href="#appendix-A.2-7" class="pilcrow">¶</a></p>
 </section>

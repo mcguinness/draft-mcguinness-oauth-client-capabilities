@@ -232,10 +232,12 @@ Table of Contents
    preference or ability to combine behaviors beyond what their
    specifications define (Section 7.2).
 
-   An extension can use a signal to indicate that the client accepts a
-   behavior on this request.  For example, a client that implements
-   deferral but needs a synchronous result can omit both the advance
-   hint and the token request opt-in described in Appendix B.1.
+   Because a client signals only what it can process in the context of
+   the request, a client that implements a behavior omits its value on a
+   request where it cannot use that behavior.  For example, a client
+   that implements deferral but cannot wait for a deferred result omits
+   both the advance hint and the token request opt-in described in
+   Appendix B.1.
 
 4.1.  Effective Capability Set
 
@@ -1134,10 +1136,11 @@ A.2.  Protected Resource Request
    OAuth-Client-Capabilities: txn-challenge, step-up
 
    If the resource recognizes only txn-challenge, it ignores step-up and
-   offers the same challenge.  If it recognizes both, the payment still
-   requires transaction-specific approval.  For a different operation
-   where either path meets its requirements (Section 7.1), the resource
-   could choose either challenge.
+   offers the same challenge.  If it recognizes both, it still offers
+   the transaction challenge, because the payment requires transaction-
+   specific approval.  For a different operation where either path meets
+   its requirements (Section 7.1), the resource could choose either
+   challenge.
 
 Appendix B.  Integration with Existing Extensions
 
