@@ -412,10 +412,13 @@ An authorization server processes the parameter as follows:
    invalidity; {{limits}} governs a signal that also exceeds a limit.
 
 For example, `client_capabilities=&client_capabilities=b` supplies `b`.
-In `client_capabilities=b&client_capabilities=%20`, the space is nonempty,
+In `client_capabilities=a&client_capabilities=b`, two occurrences remain,
+so the server rejects the request with `invalid_request`. The same applies
+to `client_capabilities=b&client_capabilities=%20`: the space is nonempty,
 so the server rejects the repeated parameter before checking list syntax.
-A single `client_capabilities=b++c` contains two consecutive
-spaces after decoding. It contributes no capabilities.
+A single `client_capabilities=b++c` contains two consecutive spaces after
+decoding. It contributes no capabilities, and the server continues under
+the absent-signal rules ({{server-behavior}}).
 
 ### Request Objects and Pushed Requests {#param-assembly}
 
