@@ -1452,6 +1452,10 @@ through another component. For example, an agent can relay a challenge to a
 client that completes it. Servers still do not rely on a signal being true
 (<a href="#cap-3" class="auto internal xref">Section 4.6</a>). A list implies no preference or ability to combine behaviors
 beyond what their specifications define (<a href="#extension-contents" class="auto internal xref">Section 7.2</a>).<a href="#section-4-1" class="pilcrow">¶</a></p>
+<p id="section-4-2">A client can implement a behavior without signaling it on every request.
+For example, a client that supports deferred responses but cannot wait
+for a deferred result in a particular operation omits both the advance
+hint and the token request opt-in described in <a href="#dtr-mapping" class="auto internal xref">Appendix B.1</a>.<a href="#section-4-2" class="pilcrow">¶</a></p>
 <div id="precedence">
 <section id="section-4.1">
         <h3 id="name-effective-capability-set">
@@ -1636,6 +1640,10 @@ operation. An authorization server can host such a resource. Introspection
 configuration <span>[<a href="#RFC7592" class="cite xref">RFC7592</a>]</span>, and device authorization <span>[<a href="#RFC8628" class="cite xref">RFC8628</a>]</span> are OAuth
 operations, even when an endpoint is itself protected. They have no carrier
 unless an extension defines the parameter there.<a href="#section-5-3" class="pilcrow">¶</a></p>
+<p id="section-5-4">When several components contribute values to one request, the client can
+collect and validate the values before serializing the list once. This
+avoids repeated parameters (<a href="#param-processing" class="auto internal xref">Section 5.1.1</a>) and malformed members
+that would invalidate the whole HTTP field (<a href="#field" class="auto internal xref">Section 5.2</a>).<a href="#section-5-4" class="pilcrow">¶</a></p>
 <div id="param">
 <section id="section-5.1">
         <h3 id="name-request-parameter">
@@ -2427,8 +2435,8 @@ upon<a href="#section-10.4-2.4.1" class="pilcrow">¶</a></p>
       <h2 id="name-examples">
 <a href="#appendix-A" class="section-number selfRef">Appendix A. </a><a href="#name-examples" class="section-name selfRef">Examples</a>
       </h2>
-<p id="appendix-A-1">The following requests use illustrative values from <a href="#existing-drafts" class="auto internal xref">Appendix B</a> and
-assume servers that implement those mappings.
+<p id="appendix-A-1">The following requests use illustrative values and assume servers that
+implement the mappings in <a href="#existing-drafts" class="auto internal xref">Appendix B</a>.
 Credentials and proofs are abbreviated. Line breaks within form bodies
 and field values are for display only.<a href="#appendix-A-1" class="pilcrow">¶</a></p>
 <div id="example-deferred-response">
@@ -2500,8 +2508,9 @@ Content-Length: 61
 <a href="#name-signaling-on-a-protected-re" class="selfRef">Signaling on a protected resource request</a>
           </figcaption></figure>
 <p id="appendix-A.2-3">The resource requires transaction-specific approval. In this example it
-has no independent evidence of support. It challenges when it receives
-the field and refuses without it. Both responses vary on the field.<a href="#appendix-A.2-3" class="pilcrow">¶</a></p>
+has no independent evidence of support. It challenges when the effective
+set contains <code>txn-challenge</code> and otherwise refuses the request. Both
+responses vary on the field.<a href="#appendix-A.2-3" class="pilcrow">¶</a></p>
 <span id="name-challenge-response-with-an-"></span><figure id="figure-5">
           <div class="lang-http-message sourcecode" id="appendix-A.2-4.1">
 <pre>
@@ -2515,6 +2524,20 @@ WWW-Authenticate: DPoP error="transaction_authorization_required",
 <figcaption><a href="#figure-5" class="selfRef">Figure 5</a>:
 <a href="#name-challenge-response-with-an-" class="selfRef">Challenge response with an abbreviated challenge</a>
           </figcaption></figure>
+<p id="appendix-A.2-5">Suppose an extension defines <code>step-up</code> to indicate that a client can
+handle the challenge in <span>[<a href="#RFC9470" class="cite xref">RFC9470</a>]</span>. A client that can handle either
+challenge could send both values in one field.<a href="#appendix-A.2-5" class="pilcrow">¶</a></p>
+<div class="alignLeft art-text artwork" id="appendix-A.2-6">
+<pre>
+OAuth-Client-Capabilities: txn-challenge, step-up
+</pre><a href="#appendix-A.2-6" class="pilcrow">¶</a>
+</div>
+<p id="appendix-A.2-7">If the resource recognizes only <code>txn-challenge</code>, it ignores <code>step-up</code>
+and offers the same challenge. If it recognizes both, it still offers the
+transaction challenge, because the payment requires transaction-specific
+approval. For a different operation where
+either path meets its requirements (<a href="#eligibility" class="auto internal xref">Section 7.1</a>), the resource could
+choose either challenge.<a href="#appendix-A.2-7" class="pilcrow">¶</a></p>
 </section>
 </div>
 </section>
@@ -2596,10 +2619,10 @@ or lowering assurance.<a href="#appendix-B.1-4" class="pilcrow">¶</a></p>
 token request. Omission then causes <code>invalid_request</code>, even if the server
 did not act on the hint. Without a hint the client can still opt in at
 the token endpoint. With no hint and no token opt-in, the server responds
-synchronously or returns an error under the originating grant. Polls
-carry neither DTR value. The deferral code identifies the continuing
-interaction. DTR retains its sender constraints, timers, errors, callbacks,
-and cancellation rules.<a href="#appendix-B.1-5" class="pilcrow">¶</a></p>
+synchronously or returns an error under the originating grant. Requests
+using the DTR polling grant carry neither DTR value. The deferral code
+identifies the continuing interaction. DTR retains its sender constraints,
+timers, errors, callbacks, and cancellation rules.<a href="#appendix-B.1-5" class="pilcrow">¶</a></p>
 <p id="appendix-B.1-6">A supporting server publishing metadata still sets
 <code>deferred_token_response_supported</code> to true as Section 5.1 of <span>[<a href="#DTR" class="cite xref">DTR</a>]</span>
 requires. That Boolean alone says nothing about the new encoding. A server

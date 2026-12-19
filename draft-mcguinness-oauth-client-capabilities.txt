@@ -232,6 +232,12 @@ Table of Contents
    preference or ability to combine behaviors beyond what their
    specifications define (Section 7.2).
 
+   A client can implement a behavior without signaling it on every
+   request.  For example, a client that supports deferred responses but
+   cannot wait for a deferred result in a particular operation omits
+   both the advance hint and the token request opt-in described in
+   Appendix B.1.
+
 4.1.  Effective Capability Set
 
    A server MUST determine the effective capability set for a request by
@@ -398,6 +404,11 @@ Table of Contents
    authorization [RFC8628] are OAuth operations, even when an endpoint
    is itself protected.  They have no carrier unless an extension
    defines the parameter there.
+
+   When several components contribute values to one request, the client
+   can collect and validate the values before serializing the list once.
+   This avoids repeated parameters (Section 5.1.1) and malformed members
+   that would invalidate the whole HTTP field (Section 5.2).
 
 5.1.  Request Parameter
 
@@ -1049,8 +1060,8 @@ Table of Contents
 
 Appendix A.  Examples
 
-   The following requests use illustrative values from Appendix B and
-   assume servers that implement those mappings.  Credentials and proofs
+   The following requests use illustrative values and assume servers
+   that implement the mappings in Appendix B.  Credentials and proofs
    are abbreviated.  Line breaks within form bodies and field values are
    for display only.
 
@@ -1105,9 +1116,9 @@ A.2.  Protected Resource Request
             Figure 4: Signaling on a protected resource request
 
    The resource requires transaction-specific approval.  In this example
-   it has no independent evidence of support.  It challenges when it
-   receives the field and refuses without it.  Both responses vary on
-   the field.
+   it has no independent evidence of support.  It challenges when the
+   effective set contains txn-challenge and otherwise refuses the
+   request.  Both responses vary on the field.
 
    HTTP/1.1 401 Unauthorized
    Vary: OAuth-Client-Capabilities
@@ -1116,6 +1127,19 @@ A.2.  Protected Resource Request
      transaction_challenge="eyJhbGciOiJFUzI1NiIsInR5cCI6InR4bi1h..."
 
          Figure 5: Challenge response with an abbreviated challenge
+
+   Suppose an extension defines step-up to indicate that a client can
+   handle the challenge in [RFC9470].  A client that can handle either
+   challenge could send both values in one field.
+
+   OAuth-Client-Capabilities: txn-challenge, step-up
+
+   If the resource recognizes only txn-challenge, it ignores step-up and
+   offers the same challenge.  If it recognizes both, it still offers
+   the transaction challenge, because the payment requires transaction-
+   specific approval.  For a different operation where either path meets
+   its requirements (Section 7.1), the resource could choose either
+   challenge.
 
 Appendix B.  Integration with Existing Extensions
 
@@ -1179,9 +1203,10 @@ B.1.  Deferred Token Response
    server did not act on the hint.  Without a hint the client can still
    opt in at the token endpoint.  With no hint and no token opt-in, the
    server responds synchronously or returns an error under the
-   originating grant.  Polls carry neither DTR value.  The deferral code
-   identifies the continuing interaction.  DTR retains its sender
-   constraints, timers, errors, callbacks, and cancellation rules.
+   originating grant.  Requests using the DTR polling grant carry
+   neither DTR value.  The deferral code identifies the continuing
+   interaction.  DTR retains its sender constraints, timers, errors,
+   callbacks, and cancellation rules.
 
    A supporting server publishing metadata still sets
    deferred_token_response_supported to true as Section 5.1 of [DTR]
