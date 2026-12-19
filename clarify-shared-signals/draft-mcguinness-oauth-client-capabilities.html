@@ -1452,10 +1452,9 @@ through another component. For example, an agent can relay a challenge to a
 client that completes it. Servers still do not rely on a signal being true
 (<a href="#cap-3" class="auto internal xref">Section 4.6</a>). A list implies no preference or ability to combine behaviors
 beyond what their specifications define (<a href="#extension-contents" class="auto internal xref">Section 7.2</a>).<a href="#section-4-1" class="pilcrow">¶</a></p>
-<p id="section-4-2">Because a client signals only what it can process in the context of the
-request, a client that implements a behavior omits its value on a request
-where it cannot use that behavior. For example, a client that implements
-deferral but cannot wait for a deferred result omits both the advance
+<p id="section-4-2">A client can implement a behavior without signaling it on every request.
+For example, a client that supports deferred responses but cannot wait
+for a deferred result in a particular operation omits both the advance
 hint and the token request opt-in described in <a href="#dtr-mapping" class="auto internal xref">Appendix B.1</a>.<a href="#section-4-2" class="pilcrow">¶</a></p>
 <div id="precedence">
 <section id="section-4.1">
