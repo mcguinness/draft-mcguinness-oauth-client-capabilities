@@ -525,8 +525,8 @@ Response compatibility:
 
 Protocol path selection:
 : A server choosing among paths could otherwise initiate an interaction
-  the client cannot complete. The choice must affect the ability to complete
-  the operation, beyond convenience or preference.
+  the client cannot complete. The choice qualifies only if it affects the
+  ability to complete the operation, not merely convenience or preference.
 
 For example, an unrecognized error can cause an older client to abandon a
 request instead of polling. In a different case a client understands a
