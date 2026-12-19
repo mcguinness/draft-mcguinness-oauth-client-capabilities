@@ -844,7 +844,7 @@ Reference:
 
 # Examples {#examples}
 
-The following requests use illustrative values and assume servers that
+The following examples use illustrative values and assume servers that
 implement the mappings in {{existing-drafts}}.
 Credentials and proofs are abbreviated. Line breaks within form bodies
 and field values are for display only.
@@ -958,6 +958,24 @@ Object that carries the value includes this member:
 - A pushed authorization request carries no value. A copy of the parameter
   alongside the issued `request_uri` cannot add one, so the authorization
   request conveys no hint.
+
+## Protected Resource Metadata {#example-metadata}
+
+The protected resource in {{example-protected-resource}} could publish the
+following metadata ({{RFC9728}}):
+
+~~~ json
+{
+  "resource": "https://api.example.com",
+  "authorization_servers": ["https://as.example.com"],
+  "client_capabilities_supported": ["txn-challenge"]
+}
+~~~
+{: title="Protected resource metadata with an illustrative value"}
+
+The member shows that the resource recognizes `txn-challenge`
+({{discovery}}). It promises no challenge on any particular request, and it
+says nothing about deferral at the token endpoint.
 
 # Integration with Existing Extensions {#existing-drafts}
 
