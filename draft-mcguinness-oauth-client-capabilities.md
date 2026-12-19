@@ -946,8 +946,9 @@ would still need their original encoding.
 
 ## Transaction Authorization Challenge {#txn-mapping}
 
-In Section 4.1 of {{TXN-CHALLENGE}}, the field in
-{{example-protected-resource}} could replace `Accept-Txn-Challenge: ?1`.
+The field with the illustrative value `txn-challenge`, as in
+{{example-protected-resource}}, could replace the `Accept-Txn-Challenge: ?1`
+field of Section 4.1 of {{TXN-CHALLENGE}}.
 An agent signals only when it has a path to a client that can validate the
 challenge and present it to an authorization server. An agent relying on the field
 signals again on a retry that seeks a challenge after key establishment.
