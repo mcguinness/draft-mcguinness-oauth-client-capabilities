@@ -873,7 +873,7 @@ Table of Contents
    Metadata Description:  JSON array of capability values the
       authorization server recognizes and may act upon
 
-   Change Controller:  IETF
+   Change Controller:  IESG
 
    Specification Document(s):  This specification, Section 6
 
