@@ -893,8 +893,9 @@ OAuth-Client-Capabilities: txn-challenge, step-up
 ~~~
 
 If the resource recognizes only `txn-challenge`, it ignores `step-up`
-and offers the same challenge. If it recognizes both, the payment still
-requires transaction-specific approval. For a different operation where
+and offers the same challenge. If it recognizes both, it still offers the
+transaction challenge, because the payment requires transaction-specific
+approval. For a different operation where
 either path meets its requirements ({{eligibility}}), the resource could
 choose either challenge.
 
