@@ -131,7 +131,7 @@ what a server does without it (see the author review below).
 ## Author review
 
 - A device client can receive `authorization_pending` and repeat its
-  [device grant request](https://www.rfc-editor.org/rfc/rfc8628.html#section-3.5)
+  [device grant request](https://www.rfc-editor.org/rfc/rfc8628.html#section-3.4)
   before any deferral code exists. If it sent an advance hint, does it
   repeat the opt-in on every request carrying the device code or only
   the first? Once the server issues a deferral code, requests using
