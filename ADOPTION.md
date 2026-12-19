@@ -43,8 +43,13 @@ cover both deployments and the effect of a malformed member.
 
 [Microsoft's MSAL for Python](https://learn.microsoft.com/en-us/entra/msal/python/advanced/client-capabilities)
 lets an application set `CP1` through its `client_capabilities` option.
-Microsoft Entra ID can convey that the client handles claims challenges
-to an API through the [optional `xms_cc` access token claim](https://learn.microsoft.com/en-us/entra/identity-platform/claims-challenge).
+That option is a library setting, not this draft's request parameter.
+Microsoft documents the request as a `claims` parameter asking for the
+`xms_cc` claim with the value `cp1`. Microsoft Entra ID can convey that
+the client handles claims challenges to an API through the
+[optional `xms_cc` access token claim](https://learn.microsoft.com/en-us/entra/identity-platform/claims-challenge).
+Entra adds that claim only when the API has requested it as an optional
+claim and the client has asked for it.
 
 The timing matters when the same client uses a token in different contexts.
 For example, an interactive request might have a way to present a
