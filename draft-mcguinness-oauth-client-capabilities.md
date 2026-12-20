@@ -532,11 +532,9 @@ On exceeding a limit, a server MUST treat the entire signal as absent or
 reject the request using an error appropriate to the endpoint. It MUST NOT
 process a partial list.
 
-These limits apply to capability processing of requests received within
-the underlying protocol's limits on URIs, Request Objects, fields, and whole
-messages.
-{{Section 5.4 of RFC9110}} still requires a 4xx response for a field
-larger than the server wishes to process.
+These limits apply to capability processing after the underlying protocol
+has accepted the request. If a request exceeds an HTTP field size limit, the
+server returns the 4xx response required by {{Section 5.4 of RFC9110}}.
 
 # Capability Discovery {#discovery}
 
