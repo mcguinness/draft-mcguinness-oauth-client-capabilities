@@ -106,6 +106,13 @@ OAuth-Client-Capabilities: txn-challenge
 Whether or not the client can process a challenge, a payment that requires
 approval still requires approval.
 
+The signal belongs to the request, not to the client registration or the
+access token. A client might use the same access token for an interactive
+operation and a background task. It can present a challenge to the user
+during the interactive operation but cannot do so during the background
+task. A capability associated with the registration or the token would be
+the same in both cases.
+
 The mechanism uses two carriers ({{carriers}}).
 
 - The `client_capabilities` request parameter fits the OAuth parameters a
