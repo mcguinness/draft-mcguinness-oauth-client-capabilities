@@ -1006,9 +1006,9 @@ the two indications in `completion_mode` (Section 5 of {{DTR}}).
 {: title="DTR indications on an originating token request"}
 
 Only `accept-deferred-response` permits deferral, just as `deferred`
-does in Section 5.3 of {{DTR}}. Without this opt-in, the server completes
-synchronously or returns a grant error. With it, the server can still
-respond synchronously. Polls carry the deferral code and neither value.
+does in Section 5.3 of {{DTR}}. Without this opt-in, the server does not
+defer the response. With it, the server can still respond synchronously.
+Polls carry the deferral code and neither value.
 
 Appendix A.6 of {{DTR}} shows a client receiving `interaction_required`
 after signaling only `deferred`. The mapping preserves that possibility,
