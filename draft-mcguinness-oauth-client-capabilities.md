@@ -579,13 +579,17 @@ Protocol path selection:
   the client cannot complete. The choice qualifies only if it affects the
   ability to complete the operation, not merely convenience or preference.
 
-For example, an unrecognized error can cause an older client to abandon a
-request instead of polling. In a different case a client understands a
-challenge but cannot present it to the user in its current environment.
-A server with several acceptable paths can use that distinction to choose
-one the client can complete. Similarly, a protected resource that could meet
-its requirements with either a step-up challenge {{RFC9470}} or a transaction
-authorization challenge needs to know which one the client can complete.
+For example:
+
+- An unrecognized error can cause an older client to abandon a request
+  instead of polling (response compatibility).
+- A client can understand a challenge but be unable to present it to the
+  user in its current environment. A server with several acceptable paths
+  can then choose one the client can complete (protocol path selection).
+
+Similarly, a protected resource that could meet its requirements with either
+a step-up challenge {{RFC9470}} or a transaction authorization challenge
+needs to know which one the client can complete.
 {{Section 4 of RFC9470}} only recommends that a client use the requested
 authentication context, so a client that ignores it can obtain another token
 that fails the same check. A resource can offer multiple challenges in one
