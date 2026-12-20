@@ -99,8 +99,11 @@ a payment request. The value is illustrative ({{txn-mapping}}).
 OAuth-Client-Capabilities: txn-challenge
 ~~~
 
-The signal helps the resource choose how to obtain approval. A payment
-that requires approval still requires approval.
+The signal helps a server avoid a response the client cannot process or an
+interaction the client cannot complete, without changing the applicable
+authorization and security requirements. Here it helps the resource choose
+how to obtain approval. A payment that requires approval still requires
+approval.
 
 A client might use the same access token for an interactive operation
 and a background task, yet be able to present a challenge only during
