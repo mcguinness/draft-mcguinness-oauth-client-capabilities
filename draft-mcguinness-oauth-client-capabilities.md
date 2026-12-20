@@ -683,8 +683,11 @@ A client can place the signal inside a signed Request Object or a pushed
 request. Where an attacker can substitute a plain request, protection depends
 on the server enforcing the chosen mechanism ({{Section 10.5 of RFC9101}}
 and {{Section 5 of RFC9126}}). OpenID Connect assembly can still draw an
-omitted member from outside a signed object ({{param-assembly}}). An
-enforced push can protect omission as well as presence.
+omitted member from outside a signed object ({{param-assembly}}). For a given
+`request_uri`, an enforced push protects both the presence and absence of the
+signal against changes to the authorization URI. A signed Request Object also
+protects the values it carries against modification by an intermediary
+handling the push.
 
 ## Request and Carrier Confusion {#confusion}
 
