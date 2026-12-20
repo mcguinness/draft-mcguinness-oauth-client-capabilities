@@ -141,7 +141,14 @@ what a server does without it (see the author review below).
   that condition. [Section 6.6][errors] and [Appendix A][examples] do not
   establish the second indication as a prerequisite for returning
   `interaction_required`. Should it become one? That would change the
-  existing examples and needs a DTR decision.
+  existing examples and needs a DTR decision. The answer matters most to
+  a client that can poll but cannot present an `interaction_uri`, such as
+  a background service. Today it cannot opt in to deferral without risking
+  `interaction_required`, after which it can only cancel or keep polling
+  until the request resolves or the deferral expires. If the second
+  indication were a prerequisite, that client could signal
+  `accept-deferred-response` alone and rely on the server not to return
+  `interaction_required`.
 - [First-Party Applications -04 Section 5.1][FIPA] permits extensions but
   gives no general unknown-parameter guarantee like
   [RFC 8628 Section 3.1][device]. Keep the native hint there pending an
