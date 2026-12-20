@@ -277,11 +277,12 @@ among paths that meet those requirements. It MAY decline to exercise a
 behavior even when the client signals it and the server advertises it. If no
 available path meets the requirements, the server MUST refuse the request.
 
-For each applicable capability absent from the set, the server MUST apply
-the extension's absent-signal rules: its processing for a request whose
-effective set lacks the value ({{extension-contents}}). These can
-provide another path, allow independent evidence of support, or require
-refusal. This specification defines no error for an absent capability.
+For each capability the server recognizes that applies to the request and
+is absent from the effective set, the server MUST apply the extension's
+absent-signal rules: its processing for a request whose effective set
+lacks the value ({{extension-contents}}). These can provide another path,
+allow independent evidence of support, or require refusal. This
+specification defines no error for an absent capability.
 
 ## Scope of a Signal {#signal-scope}
 
