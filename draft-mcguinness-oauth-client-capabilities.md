@@ -240,7 +240,7 @@ change which values apply.
 An extension MAY define independent evidence of support: a means other than
 the signal, such as a deployment agreement, of establishing that a client
 supports a capability. The extension defines when that evidence applies and
-how it affects processing. It does not change the effective set.
+how it affects processing. Such evidence does not change the effective set.
 An extension MUST NOT treat a signal from an earlier request, or a record of
 one, as independent evidence of support.
 
