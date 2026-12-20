@@ -546,8 +546,11 @@ syntax check.
 
 Authorization server metadata covers that server's parameter endpoints.
 A hosted protected resource such as UserInfo uses its own protected resource
-metadata. Advertising a value promises no particular response. An empty list
-advertises no values. An omitted member supplies no information about support.
+metadata. Advertising a value promises no particular response. A server
+with no values to advertise omits the member, as {{Section 3.2 of RFC8414}}
+and {{Section 3.2 of RFC9728}} require for a member with zero elements. A
+client that receives an empty list treats it as advertising no values. An
+omitted member supplies no information about support.
 
 Unless an extension specifies otherwise, a client MAY signal an applicable
 capability without retrieving metadata and even if a published list omits
