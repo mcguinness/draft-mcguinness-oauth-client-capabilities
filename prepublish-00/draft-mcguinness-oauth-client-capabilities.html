@@ -2120,11 +2120,11 @@ assurance.<a href="#section-8.2-1" class="pilcrow">¶</a></p>
 request. Where an attacker can substitute a plain request, protection depends
 on the server enforcing the chosen mechanism (<span><a href="https://rfc-editor.org/rfc/rfc9101#section-10.5" class="relref">Section 10.5</a> of [<a href="#RFC9101" class="cite xref">RFC9101</a>]</span>
 and <span><a href="https://rfc-editor.org/rfc/rfc9126#section-5" class="relref">Section 5</a> of [<a href="#RFC9126" class="cite xref">RFC9126</a>]</span>). OpenID Connect assembly can still draw an
-omitted member from outside a signed object (<a href="#param-assembly" class="auto internal xref">Section 5.1.2</a>). An
-enforced push can protect omission as well as presence from the user agent
-and from a party that crafts the URI. Against an intermediary that can
-change the pushed request, only a signed Request Object protects the values
-it carries.<a href="#section-8.2-2" class="pilcrow">¶</a></p>
+omitted member from outside a signed object (<a href="#param-assembly" class="auto internal xref">Section 5.1.2</a>). For a given
+<code>request_uri</code>, an enforced push protects both the presence and absence of the
+signal against changes to the authorization URI. A signed Request Object also
+protects the values it carries against modification by an intermediary
+handling the push.<a href="#section-8.2-2" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="confusion">

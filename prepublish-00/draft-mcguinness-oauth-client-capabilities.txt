@@ -820,10 +820,11 @@ Table of Contents
    protection depends on the server enforcing the chosen mechanism
    (Section 10.5 of [RFC9101] and Section 5 of [RFC9126]).  OpenID
    Connect assembly can still draw an omitted member from outside a
-   signed object (Section 5.1.2).  An enforced push can protect omission
-   as well as presence from the user agent and from a party that crafts
-   the URI.  Against an intermediary that can change the pushed request,
-   only a signed Request Object protects the values it carries.
+   signed object (Section 5.1.2).  For a given request_uri, an enforced
+   push protects both the presence and absence of the signal against
+   changes to the authorization URI.  A signed Request Object also
+   protects the values it carries against modification by an
+   intermediary handling the push.
 
 8.3.  Request and Carrier Confusion
 
