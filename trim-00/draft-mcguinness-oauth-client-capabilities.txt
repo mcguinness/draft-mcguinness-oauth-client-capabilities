@@ -123,8 +123,10 @@ Table of Contents
 
    OAuth-Client-Capabilities: txn-challenge
 
-   The signal helps the resource choose how to obtain approval.  A
-   payment that requires approval still requires approval.
+   The signal helps a server avoid a response the client cannot process
+   or an interaction the client cannot complete, without changing what
+   the server requires.  Here it helps the resource choose how to obtain
+   approval.  A payment that requires approval still requires approval.
 
    A client might use the same access token for an interactive operation
    and a background task, yet be able to present a challenge only during
@@ -627,10 +629,10 @@ Table of Contents
    or reject the request using an error appropriate to the endpoint.  It
    MUST NOT process a partial list.
 
-   These limits apply to requests received within the underlying
-   protocol's limits on URIs, Request Objects, fields, and whole
-   messages.  Section 5.4 of [RFC9110] still requires a 4xx response for
-   a field larger than the server wishes to process.
+   These limits apply to capability processing of requests received
+   within the underlying protocol's limits on URIs, Request Objects,
+   fields, and whole messages.  Section 5.4 of [RFC9110] still requires
+   a 4xx response for a field larger than the server wishes to process.
 
 6.  Capability Discovery
 
@@ -773,12 +775,13 @@ Table of Contents
    select the associated behavior.  Under CAP-3, the security properties
    of that behavior must hold in this case.
 
-   An attacker with a stolen credential can assert support, obtain a
-   challenge, and relay it to a victim or move the interaction to
-   another device.  Every path the server offers must meet the
-   applicable security requirements even if an attacker induces its
-   selection (CAP-3).  For example, approval for one transaction cannot
-   authorize another.
+   Any requester can influence which protocol path a server selects.  An
+   attacker, whether or not it holds a stolen credential, can assert
+   support, obtain a challenge, and relay it to a victim or move the
+   interaction to another device.  Every path the server offers must
+   meet the applicable security requirements even if an attacker induces
+   its selection (CAP-3).  For example, approval for one transaction
+   cannot authorize another.
 
 8.2.  Stripping and Injection
 
@@ -1178,7 +1181,7 @@ A.2.  Protected Resource Request
    Now suppose the resource accepts either transaction approval or step-
    up authentication for adding a payee (Section 7.1).  It recognizes
    both values and prefers step-up authentication when both paths are
-   available.
+   available.  It responds as follows:
 
    *  txn-challenge: a transaction challenge.
 
@@ -1263,10 +1266,9 @@ B.1.  Deferred Token Response
          Table 4: DTR indications on an originating token request
 
    Only accept-deferred-response permits deferral, just as deferred does
-   in Section 5.3 of [DTR].  Without this opt-in, the server completes
-   synchronously or returns a grant error.  With it, the server can
-   still respond synchronously.  Polls carry the deferral code and
-   neither value.
+   in Section 5.3 of [DTR].  Without this opt-in, the server does not
+   defer the response.  With it, the server can still respond
+   synchronously.  Polls carry the deferral code and neither value.
 
    Appendix A.6 of [DTR] shows a client receiving interaction_required
    after signaling only deferred.  The mapping preserves that
@@ -1277,11 +1279,12 @@ B.1.  Deferred Token Response
 
    accept-deferred-response could also carry the optional advance hint
    (Section 5.2 of [DTR]) on an authorization request, including via PAR
-   or a Request Object (Appendix A.3), or on a device authorization
-   request (Section 3.1 of [RFC8628]).  The authorization challenge
-   endpoint keeps the native hint because Sections 4.1 and 5.1 of [FIPA]
-   do not require ignoring unknown parameters (Section 5.1 of this
-   specification).
+   or a Request Object (Appendix A.3).  DTR could also define the hint
+   for a device authorization request (Section 3.1 of [RFC8628]).  The
+   authorization challenge endpoint keeps the native hint, because
+   Sections 4.1 and 5.1 of [FIPA] do not require ignoring unknown
+   parameters.  Section 5.1 of this specification permits the common
+   parameter only at an endpoint that does.
 
    The hint can route a grant to review without changing the preceding
    response or lowering assurance.  A client can opt in without a hint.
@@ -1298,17 +1301,19 @@ B.1.  Deferred Token Response
 
 B.2.  Transaction Authorization Challenge
 
-   In Appendix A.2, txn-challenge could replace Accept-Txn-Challenge: ?1
-   (Section 4.1 of [TXN-CHALLENGE]).  An agent signals only if it can
-   relay the challenge to a client that can validate it and present it
-   to an authorization server.
+   The value txn-challenge, as in Appendix A.2, could replace Accept-
+   Txn-Challenge: ?1 (Section 4.1 of [TXN-CHALLENGE]).  An agent signals
+   only if it can relay the challenge to a client that can validate it
+   and present it to an authorization server.
 
-   To issue a challenge or request a binding key, the resource needs
-   either the signal or independent evidence of support (Section 4.1 of
-   this document).  Without either, it obtains the required approval
-   another way or refuses.  It still validates the resulting token
-   against the transaction and any required key binding (Section 6.2 of
-   [TXN-CHALLENGE]).
+   Section 4.1 of [TXN-CHALLENGE] lets the resource return a challenge,
+   or a response requesting establishment of a binding key, only with
+   the signal or out-of-band knowledge of client support.  That
+   knowledge serves as independent evidence of support (Section 4.1 of
+   this document).  Without either, the resource obtains the required
+   approval another way or refuses.  After a challenge, it validates the
+   resulting token against the transaction and any required key binding
+   (Section 6.2 of [TXN-CHALLENGE]).
 
    The definition of txn-challenge would need to say when the sender
    must be able to establish a binding key, including when the request
@@ -1316,12 +1321,14 @@ B.2.  Transaction Authorization Challenge
    when it retries to obtain a challenge after key establishment.
 
    During migration, either positive indication could suffice.  A false
-   legacy field cannot cancel the new value.  Responses that depend on
-   both fields vary on both.  If a browser-based client sends both
-   fields cross-origin and the resource allows only one, the preflight
-   fails (Section 5.2.1).
+   legacy field has the same effect as omission (Section 4.1 of
+   [TXN-CHALLENGE]), so it cannot cancel the new value.  Responses that
+   depend on both fields vary on both.  If a browser-based client sends
+   both fields cross-origin and the resource allows only one, the
+   preflight fails and the browser does not send the request
+   (Section 5.2.1).
 
-   The resource signal does not opt a token request into deferral.  If
+   The field does not opt the resulting token request into deferral.  If
    approval cannot complete synchronously and the client has not opted
    in, the token endpoint returns access_denied (Section 5.1 of
    [TXN-CHALLENGE]).  The client can retry with the DTR opt-in.
