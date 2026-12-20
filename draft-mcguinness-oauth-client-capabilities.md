@@ -543,10 +543,10 @@ reject the request using an error appropriate to the endpoint. It MUST NOT
 process a partial list.
 
 These limits apply to capability processing of a request that the underlying
-protocol has received within its own limits. They do not override field size
-limits, including the 4xx response that {{Section 5.4 of RFC9110}} requires
-for a field larger than a server wishes to process, or limits on a URI,
-Request Object, or message as a whole.
+protocol has received within its own limits. They do not override those
+limits. Field size limits still apply, including the 4xx response that
+{{Section 5.4 of RFC9110}} requires for a field larger than a server wishes
+to process. So do limits on a URI, a Request Object, or a message as a whole.
 
 # Capability Discovery {#discovery}
 
