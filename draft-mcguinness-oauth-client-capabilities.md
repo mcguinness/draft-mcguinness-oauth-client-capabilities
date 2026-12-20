@@ -275,10 +275,10 @@ A pushed authorization request is not an earlier request in this sense:
 it carries the signal of the authorization request it represents
 ({{param-assembly}}).
 
-An extension MAY define protocol state or commitments resulting from a
-signal and MAY require a subsequent request to signal particular values
-to continue the interaction; such a requirement is a commitment. The base
-mechanism imposes no consistency check across requests. An extension MUST
+An extension MAY define protocol state resulting from a signal. It MAY also
+require a subsequent request to signal particular values to continue the
+interaction. Such a requirement is a commitment. The base mechanism imposes
+no consistency check across requests. An extension MUST
 bind each commitment to the interaction in which the signal was sent, for
 example through the authorization code or an equivalent artifact that the
 server issues in that interaction. A commitment applies only within that
