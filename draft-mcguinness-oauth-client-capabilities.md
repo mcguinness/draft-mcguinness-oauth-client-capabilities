@@ -657,9 +657,10 @@ support with a public client identifier alone, any party presenting that
 identifier can cause the server to select the associated behavior. Under
 CAP-3, the security properties of that behavior must hold in this case.
 
-An attacker with a stolen credential can assert support, obtain a
-challenge, and relay it to a victim or move the interaction to another
-device. Every path the server offers must meet the applicable security
+Any requester can influence which protocol path a server selects. An
+attacker, whether or not it holds a stolen credential, can assert support,
+obtain a challenge, and relay it to a victim or move the interaction to
+another device. Every path the server offers must meet the applicable security
 requirements even if an attacker induces its selection (CAP-3). For
 example, approval for one transaction cannot authorize another.
 
