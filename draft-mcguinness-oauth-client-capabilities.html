@@ -1053,7 +1053,7 @@ svg {
 </tr></thead>
 <tfoot><tr>
 <td class="left">McGuinness</td>
-<td class="center">Expires 22 June 2027</td>
+<td class="center">Expires 23 June 2027</td>
 <td class="right">[Page]</td>
 </tr></tfoot>
 </table>
@@ -1066,12 +1066,12 @@ svg {
 <dd class="internet-draft">draft-mcguinness-oauth-client-capabilities-latest</dd>
 <dt class="label-published">Published:</dt>
 <dd class="published">
-<time datetime="2026-12-19" class="published">19 December 2026</time>
+<time datetime="2026-12-20" class="published">20 December 2026</time>
     </dd>
 <dt class="label-intended-status">Intended Status:</dt>
 <dd class="intended-status">Standards Track</dd>
 <dt class="label-expires">Expires:</dt>
-<dd class="expires"><time datetime="2027-06-22">22 June 2027</time></dd>
+<dd class="expires"><time datetime="2027-06-23">23 June 2027</time></dd>
 <dt class="label-authors">Author:</dt>
 <dd class="authors">
 <div class="author">
@@ -1111,7 +1111,7 @@ changing that requirement or authorizing access.<a href="#section-abstract-1" cl
         time. It is inappropriate to use Internet-Drafts as reference
         material or to cite them other than as "work in progress."<a href="#section-boilerplate.1-3" class="pilcrow">¶</a></p>
 <p id="section-boilerplate.1-4">
-        This Internet-Draft will expire on 22 June 2027.<a href="#section-boilerplate.1-4" class="pilcrow">¶</a></p>
+        This Internet-Draft will expire on 23 June 2027.<a href="#section-boilerplate.1-4" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="copyright">
@@ -1351,7 +1351,8 @@ a protected resource request to the resource's application protocol.<a href="#se
 list syntax, duplicate handling, or metadata format. The extension still
 defines when the behavior is useful and what a server does when support
 is unknown. A new value in a list does not prevent an older implementation
-from acting on the values it recognizes.<a href="#section-1-7" class="pilcrow">¶</a></p>
+from acting on the values it recognizes, provided the list stays within the
+limits in <a href="#limits" class="auto internal xref">Section 5.3</a>.<a href="#section-1-7" class="pilcrow">¶</a></p>
 <p id="section-1-8">When several extensions share a carrier, a server parses one list and can
 advertise the values it recognizes in one metadata member (<a href="#discovery" class="auto internal xref">Section 6</a>).
 A browser-facing protected resource can allow one field name in CORS
@@ -1542,7 +1543,10 @@ refusal. This specification defines no error for an absent capability.<a href="#
 <a href="#section-4.3" class="section-number selfRef">4.3. </a><a href="#name-scope-of-a-signal" class="section-name selfRef">Scope of a Signal</a>
         </h3>
 <p id="section-4.3-1">A signal applies to the request that carries it. A server <span class="bcp14">MUST NOT</span> infer
-that a later request signals a capability because an earlier one did.<a href="#section-4.3-1" class="pilcrow">¶</a></p>
+that a later request signals a capability because an earlier one did.
+A pushed authorization request is not an earlier request in this sense:
+it carries the signal of the authorization request it represents
+(<a href="#param-assembly" class="auto internal xref">Section 5.1.2</a>).<a href="#section-4.3-1" class="pilcrow">¶</a></p>
 <p id="section-4.3-2">An extension <span class="bcp14">MAY</span> define protocol state or commitments resulting from a
 signal and <span class="bcp14">MAY</span> require a subsequent request to signal particular values
 to continue the interaction; such a requirement is a commitment. The base
@@ -1909,8 +1913,11 @@ if it is not an array or any element fails the string type or <code>capability</
 syntax check.<a href="#section-6-1" class="pilcrow">¶</a></p>
 <p id="section-6-2">Authorization server metadata covers that server's parameter endpoints.
 A hosted protected resource such as UserInfo uses its own protected resource
-metadata. Advertising a value promises no particular response. An empty list
-advertises no values. An omitted member supplies no information about support.<a href="#section-6-2" class="pilcrow">¶</a></p>
+metadata. Advertising a value promises no particular response. A server
+with no values to advertise omits the member, as <span><a href="https://rfc-editor.org/rfc/rfc8414#section-3.2" class="relref">Section 3.2</a> of [<a href="#RFC8414" class="cite xref">RFC8414</a>]</span>
+and <span><a href="https://rfc-editor.org/rfc/rfc9728#section-3.2" class="relref">Section 3.2</a> of [<a href="#RFC9728" class="cite xref">RFC9728</a>]</span> require for a member with zero elements. A
+client that receives an empty list treats it as advertising no values. An
+omitted member supplies no information about support.<a href="#section-6-2" class="pilcrow">¶</a></p>
 <p id="section-6-3">Unless an extension specifies otherwise, a client <span class="bcp14">MAY</span> signal an applicable
 capability without retrieving metadata and even if a published list omits
 the value, subject to <a href="#field-caching" class="auto internal xref">Section 5.2.1</a>. Extensions <span class="bcp14">MAY</span> impose stronger
@@ -2004,6 +2011,14 @@ resource costs, and, for a signal that depends on the deployment
 environment, the fingerprinting risk (<a href="#privacy-considerations" class="auto internal xref">Section 9</a>).<a href="#section-7.2-2.7.1" class="pilcrow">¶</a></p>
 </li>
         </ol>
+<p id="section-7.2-3">A server that recognizes only some of the signaled values ignores the rest
+(<a href="#values" class="auto internal xref">Section 3</a>). Suppose a client signals <code>x</code> together with a value <code>y</code> that
+modifies how <code>x</code> is exercised. A server that recognizes <code>x</code> but not <code>y</code>
+exercises <code>x</code>, if it does, as the definition of <code>x</code> describes. Because the
+client signals <code>x</code> only if it can process that behavior (<a href="#invariants" class="auto internal xref">Section 4</a>),
+it cannot rely on <code>y</code> to narrow the behavior. An extension defining such a
+combination can describe the outcome at a server that recognizes only some
+of the values (item 5).<a href="#section-7.2-3" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="naming">
@@ -2575,9 +2590,27 @@ OAuth-Client-Capabilities: txn-challenge, step-up
 <p id="appendix-A.2-7">If the resource recognizes only <code>txn-challenge</code>, it ignores <code>step-up</code>
 and offers the same challenge. If it recognizes both, it still offers the
 transaction challenge, because the payment requires transaction-specific
-approval. For a different operation where
-either path meets its requirements (<a href="#eligibility" class="auto internal xref">Section 7.1</a>), the resource could
-choose either challenge.<a href="#appendix-A.2-7" class="pilcrow">¶</a></p>
+approval.<a href="#appendix-A.2-7" class="pilcrow">¶</a></p>
+<p id="appendix-A.2-8">Now suppose an operation, such as adding a payee, whose requirements
+either a transaction approval or step-up authentication meets
+(<a href="#eligibility" class="auto internal xref">Section 7.1</a>). The resource recognizes both values, and its policy
+prefers step-up authentication when the client can handle either
+challenge. It responds as follows:<a href="#appendix-A.2-8" class="pilcrow">¶</a></p>
+<ul class="normal">
+<li class="normal" id="appendix-A.2-9.1">
+            <p id="appendix-A.2-9.1.1"><code>txn-challenge</code>: a transaction challenge.<a href="#appendix-A.2-9.1.1" class="pilcrow">¶</a></p>
+</li>
+          <li class="normal" id="appendix-A.2-9.2">
+            <p id="appendix-A.2-9.2.1"><code>step-up</code>: a step-up challenge.<a href="#appendix-A.2-9.2.1" class="pilcrow">¶</a></p>
+</li>
+          <li class="normal" id="appendix-A.2-9.3">
+            <p id="appendix-A.2-9.3.1">Both, in either order: a step-up challenge, as its policy prefers.<a href="#appendix-A.2-9.3.1" class="pilcrow">¶</a></p>
+</li>
+          <li class="normal" id="appendix-A.2-9.4">
+            <p id="appendix-A.2-9.4.1">Neither: the absent-signal rules apply, and the resource refuses the
+request if no path meets its requirements (<a href="#server-behavior" class="auto internal xref">Section 4.2</a>).<a href="#appendix-A.2-9.4.1" class="pilcrow">¶</a></p>
+</li>
+        </ul>
 </section>
 </div>
 <div id="example-sources">
@@ -2585,11 +2618,11 @@ choose either challenge.<a href="#appendix-A.2-7" class="pilcrow">¶</a></p>
         <h3 id="name-selecting-the-parameter-sou">
 <a href="#appendix-A.3" class="section-number selfRef">A.3. </a><a href="#name-selecting-the-parameter-sou" class="section-name selfRef">Selecting the Parameter Source</a>
         </h3>
-<p id="appendix-A.3-1">The following cases apply <a href="#param-assembly" class="auto internal xref">Section 5.1.2</a> to the illustrative advance
-hint in <a href="#dtr-mapping" class="auto internal xref">Appendix B.1</a>. The authorization server recognizes
-<code>accept-deferred-response</code> at the authorization endpoint, each request to
-that endpoint uses GET, and each request is otherwise valid. A Request
-Object that carries the value includes this member:<a href="#appendix-A.3-1" class="pilcrow">¶</a></p>
+<p id="appendix-A.3-1">The following cases apply <a href="#param-processing" class="auto internal xref">Section 5.1.1</a> and <a href="#param-assembly" class="auto internal xref">Section 5.1.2</a> to
+the illustrative advance hint in <a href="#dtr-mapping" class="auto internal xref">Appendix B.1</a>. The authorization server
+recognizes <code>accept-deferred-response</code> at the authorization endpoint, each
+request to that endpoint uses GET, and each request is otherwise valid. A
+Request Object that carries the value includes this member:<a href="#appendix-A.3-1" class="pilcrow">¶</a></p>
 <span id="name-request-object-member-with-"></span><figure id="figure-6">
           <div class="lang-json sourcecode" id="appendix-A.3-2.1">
 <pre>
@@ -2712,7 +2745,9 @@ With both, the server can choose a path involving client assistance. Section 6.6
 of <span>[<a href="#DTR" class="cite xref">DTR</a>]</span> requires an <code>interaction_uri</code> with <code>interaction_required</code>.
 The client can present the URI to the other actor and continue polling.
 Appendix A.6 of <span>[<a href="#DTR" class="cite xref">DTR</a>]</span> illustrates interaction after signaling only
-<code>deferred</code>. The mapping preserves that possibility. What the second value
+<code>deferred</code>. The mapping preserves that possibility, so a client that can
+poll but cannot present an interaction, such as a background service, has
+no value that rules one out. What the second value
 makes available beyond the first is therefore unsettled. It becomes a
 registration candidate only once DTR specifies how it affects path
 selection and what a server does without it.<a href="#appendix-B.1-3" class="pilcrow">¶</a></p>
@@ -2777,7 +2812,11 @@ key binding (Section 6.2 of <span>[<a href="#TXN-CHALLENGE" class="cite xref">TX
 <p id="appendix-B.2-3">During migration a resource could recognize either an affirmative legacy
 field or the new value. Under Section 4.1 of <span>[<a href="#TXN-CHALLENGE" class="cite xref">TXN-CHALLENGE</a>]</span>, a false
 legacy field has the same effect as omission. It cannot cancel the new
-value. A response that depends on both fields varies on both.<a href="#appendix-B.2-3" class="pilcrow">¶</a></p>
+value. A response that depends on both fields varies on both. A
+browser-based client that sends both fields on a cross-origin request
+needs the resource to allow both in its CORS preflight. If the resource
+allows only one, the preflight fails and the browser does not send the
+request (<a href="#field-caching" class="auto internal xref">Section 5.2.1</a>).<a href="#appendix-B.2-3" class="pilcrow">¶</a></p>
 <p id="appendix-B.2-4">The field says nothing about deferral at the token endpoint. That request
 uses DTR's own opt-in rules. Grant discovery and the DTR metadata required
 by Section 5.3 of <span>[<a href="#TXN-CHALLENGE" class="cite xref">TXN-CHALLENGE</a>]</span> remain separate from resource metadata.
@@ -2839,14 +2878,8 @@ extension-defined commitments sufficient (<a href="#signal-scope" class="auto in
 for deployment (<a href="#discovery" class="auto internal xref">Section 6</a>)?<a href="#appendix-C-3.6.1" class="pilcrow">¶</a></p>
 </li>
       </ul>
-<p id="appendix-C-4">Other open questions are tracked as repository issues: the field name
-(<a href="https://github.com/mcguinness/draft-mcguinness-oauth-client-capabilities/issues/34">#34</a>),
-reporting which capabilities a server acted on
-(<a href="https://github.com/mcguinness/draft-mcguinness-oauth-client-capabilities/issues/33">#33</a>),
-a client metadata default
-(<a href="https://github.com/mcguinness/draft-mcguinness-oauth-client-capabilities/issues/36">#36</a>),
-and HTTP field size rejection versus capability-processing limits
-(<a href="https://github.com/mcguinness/draft-mcguinness-oauth-client-capabilities/issues/60">#60</a>).<a href="#appendix-C-4" class="pilcrow">¶</a></p>
+<p id="appendix-C-4">Other open questions are tracked in the
+<a href="https://github.com/mcguinness/draft-mcguinness-oauth-client-capabilities/issues">issue tracker</a>.<a href="#appendix-C-4" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="acknowledgments">

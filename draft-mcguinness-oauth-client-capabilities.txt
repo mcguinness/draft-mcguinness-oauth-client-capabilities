@@ -4,8 +4,8 @@
 
 Web Authorization Protocol                                 K. McGuinness
 Internet-Draft                                               Independent
-Intended status: Standards Track                        19 December 2026
-Expires: 22 June 2027
+Intended status: Standards Track                        20 December 2026
+Expires: 23 June 2027
 
 
                      OAuth 2.0 Client Capabilities
@@ -37,7 +37,7 @@ Status of This Memo
    time.  It is inappropriate to use Internet-Drafts as reference
    material or to cite them other than as "work in progress."
 
-   This Internet-Draft will expire on 22 June 2027.
+   This Internet-Draft will expire on 23 June 2027.
 
 Copyright Notice
 
@@ -147,7 +147,8 @@ Table of Contents
    another list syntax, duplicate handling, or metadata format.  The
    extension still defines when the behavior is useful and what a server
    does when support is unknown.  A new value in a list does not prevent
-   an older implementation from acting on the values it recognizes.
+   an older implementation from acting on the values it recognizes,
+   provided the list stays within the limits in Section 5.3.
 
    When several extensions share a carrier, a server parses one list and
    can advertise the values it recognizes in one metadata member
@@ -314,7 +315,9 @@ Table of Contents
 
    A signal applies to the request that carries it.  A server MUST NOT
    infer that a later request signals a capability because an earlier
-   one did.
+   one did.  A pushed authorization request is not an earlier request in
+   this sense: it carries the signal of the authorization request it
+   represents (Section 5.1.2).
 
    An extension MAY define protocol state or commitments resulting from
    a signal and MAY require a subsequent request to signal particular
@@ -652,8 +655,11 @@ Table of Contents
    Authorization server metadata covers that server's parameter
    endpoints.  A hosted protected resource such as UserInfo uses its own
    protected resource metadata.  Advertising a value promises no
-   particular response.  An empty list advertises no values.  An omitted
-   member supplies no information about support.
+   particular response.  A server with no values to advertise omits the
+   member, as Section 3.2 of [RFC8414] and Section 3.2 of [RFC9728]
+   require for a member with zero elements.  A client that receives an
+   empty list treats it as advertising no values.  An omitted member
+   supplies no information about support.
 
    Unless an extension specifies otherwise, a client MAY signal an
    applicable capability without retrieving metadata and even if a
@@ -732,6 +738,15 @@ Table of Contents
        assertions, including resource costs, and, for a signal that
        depends on the deployment environment, the fingerprinting risk
        (Section 9).
+
+   A server that recognizes only some of the signaled values ignores the
+   rest (Section 3).  Suppose a client signals x together with a value y
+   that modifies how x is exercised.  A server that recognizes x but not
+   y exercises x, if it does, as the definition of x describes.  Because
+   the client signals x only if it can process that behavior
+   (Section 4), it cannot rely on y to narrow the behavior.  An
+   extension defining such a combination can describe the outcome at a
+   server that recognizes only some of the values (item 5).
 
 7.3.  Naming
 
@@ -1172,17 +1187,30 @@ A.2.  Protected Resource Request
    If the resource recognizes only txn-challenge, it ignores step-up and
    offers the same challenge.  If it recognizes both, it still offers
    the transaction challenge, because the payment requires transaction-
-   specific approval.  For a different operation where either path meets
-   its requirements (Section 7.1), the resource could choose either
-   challenge.
+   specific approval.
+
+   Now suppose an operation, such as adding a payee, whose requirements
+   either a transaction approval or step-up authentication meets
+   (Section 7.1).  The resource recognizes both values, and its policy
+   prefers step-up authentication when the client can handle either
+   challenge.  It responds as follows:
+
+   *  txn-challenge: a transaction challenge.
+
+   *  step-up: a step-up challenge.
+
+   *  Both, in either order: a step-up challenge, as its policy prefers.
+
+   *  Neither: the absent-signal rules apply, and the resource refuses
+      the request if no path meets its requirements (Section 4.2).
 
 A.3.  Selecting the Parameter Source
 
-   The following cases apply Section 5.1.2 to the illustrative advance
-   hint in Appendix B.1.  The authorization server recognizes accept-
-   deferred-response at the authorization endpoint, each request to that
-   endpoint uses GET, and each request is otherwise valid.  A Request
-   Object that carries the value includes this member:
+   The following cases apply Section 5.1.1 and Section 5.1.2 to the
+   illustrative advance hint in Appendix B.1.  The authorization server
+   recognizes accept-deferred-response at the authorization endpoint,
+   each request to that endpoint uses GET, and each request is otherwise
+   valid.  A Request Object that carries the value includes this member:
 
    {
      "client_capabilities": "accept-deferred-response"
@@ -1265,10 +1293,12 @@ B.1.  Deferred Token Response
    requires an interaction_uri with interaction_required.  The client
    can present the URI to the other actor and continue polling.
    Appendix A.6 of [DTR] illustrates interaction after signaling only
-   deferred.  The mapping preserves that possibility.  What the second
-   value makes available beyond the first is therefore unsettled.  It
-   becomes a registration candidate only once DTR specifies how it
-   affects path selection and what a server does without it.
+   deferred.  The mapping preserves that possibility, so a client that
+   can poll but cannot present an interaction, such as a background
+   service, has no value that rules one out.  What the second value
+   makes available beyond the first is therefore unsettled.  It becomes
+   a registration candidate only once DTR specifies how it affects path
+   selection and what a server does without it.
 
    The first value can also carry the optional advance hint of
    Section 5.2 of [DTR] on an authorization request, including via PAR
@@ -1338,7 +1368,10 @@ B.2.  Transaction Authorization Challenge
    legacy field or the new value.  Under Section 4.1 of [TXN-CHALLENGE],
    a false legacy field has the same effect as omission.  It cannot
    cancel the new value.  A response that depends on both fields varies
-   on both.
+   on both.  A browser-based client that sends both fields on a cross-
+   origin request needs the resource to allow both in its CORS
+   preflight.  If the resource allows only one, the preflight fails and
+   the browser does not send the request (Section 5.2.1).
 
    The field says nothing about deferral at the token endpoint.  That
    request uses DTR's own opt-in rules.  Grant discovery and the DTR
@@ -1392,15 +1425,9 @@ Appendix C.  Design Alternatives and Open Issues
    *  *Discovery.* Do optional advisory lists provide enough information
       for deployment (Section 6)?
 
-   Other open questions are tracked as repository issues: the field name
-   (#34 (https://github.com/mcguinness/draft-mcguinness-oauth-client-
-   capabilities/issues/34)), reporting which capabilities a server acted
-   on (#33 (https://github.com/mcguinness/draft-mcguinness-oauth-client-
-   capabilities/issues/33)), a client metadata default (#36
+   Other open questions are tracked in the issue tracker
    (https://github.com/mcguinness/draft-mcguinness-oauth-client-
-   capabilities/issues/36)), and HTTP field size rejection versus
-   capability-processing limits (#60 (https://github.com/mcguinness/
-   draft-mcguinness-oauth-client-capabilities/issues/60)).
+   capabilities/issues).
 
 Acknowledgments
 
