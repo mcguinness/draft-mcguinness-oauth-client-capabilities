@@ -119,8 +119,8 @@ authorization and token requests and in the `OAuth-Client-Capabilities` HTTP
 field on protected resource requests ({{carriers}}). An extension that
 adopts the signal defines when its behavior is useful and what a server
 does when the value is absent. The extension reuses the list syntax,
-duplicate handling, and metadata member, and for the field, one name that
-a resource allows in CORS preflights and lists in `Vary`
+duplicate handling, and metadata member. For the field, it also reuses one
+name, which a resource allows in CORS preflights and lists in `Vary`
 ({{field-caching}}). A new value in a list does not prevent an older
 implementation from acting on the values it recognizes, provided the list
 stays within the limits in {{limits}}. Servers can advertise the values
