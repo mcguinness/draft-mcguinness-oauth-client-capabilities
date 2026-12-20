@@ -880,12 +880,10 @@ Table of Contents
 
    This specification requests that IANA establish an "OAuth Client
    Capabilities" registry in the "OAuth Parameters" registry group.
-   Values are registered on a Specification Required basis as defined in
-   Section 4.6 of [RFC8126], which allows registration once a stable
-   specification documents the value.  An IETF-stream specification that
-   will be published as an RFC can also use early allocation [RFC7120].
-   Registration requests should be sent to the oauth-ext-review@ietf.org
-   mailing list to initiate a two-week review period.
+   Values are registered on a Specification Required basis (Section 4.6
+   of [RFC8126]).  Registration requests should be sent to the oauth-
+   ext-review@ietf.org mailing list to initiate a two-week review
+   period.
 
    The registry contains the following fields:
 
@@ -894,11 +892,6 @@ Table of Contents
 
    Description:  A brief description of the client behavior signaled by
       the value.
-
-   Status:  Either current or obsolete.  A value is registered as
-      current.  Its change controller can later ask IANA to set it to
-      obsolete to record that a superseding value exists.  An obsolete
-      value remains registered.
 
    Applicability:  A summary of the requests, endpoints, or carriers
       where the value applies, including any later request that must
@@ -920,8 +913,7 @@ Table of Contents
    and safe behavior when the value is absent.  They should check that
    the Applicability entry agrees with that specification.  They should
    reject redundant definitions and names differing from an existing
-   value only in case.  They may consult the OAuth working group or its
-   successor.  Working group consensus is not required.
+   value only in case.
 
 10.2.  OAuth Parameters Registry
 
@@ -1065,10 +1057,6 @@ Table of Contents
    [RFC7009]  Lodderstedt, T., Ed., Dronia, S., and M. Scurtescu, "OAuth
               2.0 Token Revocation", RFC 7009, DOI 10.17487/RFC7009,
               August 2013, <https://www.rfc-editor.org/rfc/rfc7009>.
-
-   [RFC7120]  Cotton, M., "Early IANA Allocation of Standards Track Code
-              Points", BCP 100, RFC 7120, DOI 10.17487/RFC7120, January
-              2014, <https://www.rfc-editor.org/rfc/rfc7120>.
 
    [RFC7240]  Snell, J., "Prefer Header for HTTP", RFC 7240,
               DOI 10.17487/RFC7240, June 2014,
