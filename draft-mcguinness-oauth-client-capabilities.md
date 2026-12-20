@@ -1061,10 +1061,11 @@ supplies one. An agent relying on the field signals again when it retries
 to obtain a challenge after key establishment.
 
 During migration, either positive indication could suffice. A false
-legacy field cannot cancel the new value. Responses that depend on both
-fields vary on both. If a browser-based client sends both fields
-cross-origin and the resource allows only one, the preflight fails
-({{field-caching}}).
+legacy field has the same effect as omission (Section 4.1 of
+{{TXN-CHALLENGE}}), so it cannot cancel the new value. Responses that
+depend on both fields vary on both. If a browser-based client sends both
+fields cross-origin and the resource allows only one, the preflight fails
+and the browser does not send the request ({{field-caching}}).
 
 The resource signal does not opt a token request into deferral. If
 approval cannot complete synchronously and the client has not opted in,
