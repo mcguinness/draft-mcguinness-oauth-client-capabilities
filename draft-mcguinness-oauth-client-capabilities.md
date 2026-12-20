@@ -709,7 +709,9 @@ state, rate controls, and replay protections ({{extension-contents}}).
 # Privacy Considerations {#privacy-considerations}
 
 A set of capabilities can identify a release, deployment environment, or
-rollout cohort. A client SHOULD NOT signal a value whose definition does not
+rollout cohort. A signal that varies by request, such as between an
+interactive operation and a background task, can also reveal whether a user
+is present. A client SHOULD NOT signal a value whose definition does not
 apply to the request ({{extension-contents}}). The defining extension
 determines applicability; advertisement does not change it. Capability values
 MUST NOT encode information about
