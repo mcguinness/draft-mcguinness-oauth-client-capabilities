@@ -442,7 +442,8 @@ authorization server MUST select the parameter source as follows:
 When it receives a pushed authorization request, the authorization server
 MUST process the parameter as {{param-processing}} specifies. A push has no
 effective set of its own.
-Determine applicability for the authorization request it represents.
+The server determines applicability as for the authorization request it
+represents.
 A value alongside the resulting `request_uri` cannot add to or replace
 the pushed values, even when the push contained no signal. These rules
 select the parameter without relaxing the validation requirements of
