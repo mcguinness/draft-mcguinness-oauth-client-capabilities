@@ -785,8 +785,7 @@ particularly applicability and safe behavior when the value is absent.
 They should check that the Applicability entry agrees with that
 specification.
 They should reject redundant definitions and names differing from an existing
-value only in case. They may consult the OAuth working group or its successor.
-Working group consensus is not required.
+value only in case.
 
 ## OAuth Parameters Registry {#iana-params}
 
