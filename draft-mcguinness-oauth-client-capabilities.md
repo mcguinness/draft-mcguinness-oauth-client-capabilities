@@ -118,7 +118,8 @@ An extension can therefore define a capability without specifying another
 list syntax, duplicate handling, or metadata format. The extension still
 defines when the behavior is useful and what a server does when support
 is unknown. A new value in a list does not prevent an older implementation
-from acting on the values it recognizes.
+from acting on the values it recognizes, provided the list stays within the
+limits in {{limits}}.
 
 When several extensions share a carrier, a server parses one list and can
 advertise the values it recognizes in one metadata member ({{discovery}}).
