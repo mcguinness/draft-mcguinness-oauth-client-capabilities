@@ -464,8 +464,8 @@ If parsing fails or any member is not a Token Item matching `capability`,
 the recipient MUST treat the entire field as absent.
 
 For example, `a, b;v=1` conveys `a` and `b`. In `a, "b"`, the second
-member is a String, so even `a` is lost. The same result follows if
-those members arrive on separate field lines.
+member is a String, so the valid member `a` is also lost. The same result
+follows if those members arrive on separate field lines.
 
 ### Caching and CORS {#field-caching}
 
