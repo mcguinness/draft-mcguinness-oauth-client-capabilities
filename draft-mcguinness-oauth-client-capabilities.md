@@ -935,9 +935,19 @@ OAuth-Client-Capabilities: txn-challenge, step-up
 If the resource recognizes only `txn-challenge`, it ignores `step-up`
 and offers the same challenge. If it recognizes both, it still offers the
 transaction challenge, because the payment requires transaction-specific
-approval. For a different operation where
-either path meets its requirements ({{eligibility}}), the resource could
-choose either challenge.
+approval.
+
+Now suppose an operation, such as adding a payee, whose requirements
+either a transaction approval or step-up authentication meets
+({{eligibility}}). The resource recognizes both values, and its policy
+prefers step-up authentication when the client can handle either
+challenge. It responds as follows:
+
+- `txn-challenge`: a transaction challenge.
+- `step-up`: a step-up challenge.
+- Both, in either order: a step-up challenge, as its policy prefers.
+- Neither: the absent-signal rules apply, and the resource refuses the
+  request if no path meets its requirements ({{server-behavior}}).
 
 ## Selecting the Parameter Source {#example-sources}
 
