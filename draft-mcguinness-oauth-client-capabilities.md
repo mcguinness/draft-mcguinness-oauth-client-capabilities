@@ -341,14 +341,19 @@ in an authorization decision.
 
 A server MUST NOT rely on a capability signal being truthful, or on
 independent evidence of support being accurate for the client instance making
-the request. The security properties of the enabled behavior MUST hold even
-when the client does not implement the capability, when a party other than
-the client asserts it, including one that relays the enabled behavior to
-someone else, and when independent evidence of support is stale, incorrect,
-or associated with another client instance. A capability MUST NOT substitute
-for client authentication, proof of possession, protocol validation, or other
-evidence required by the behavior it enables. A server MUST NOT treat a
-signal as evidence of client identity, software version, or trustworthiness.
+the request. The security properties of the enabled behavior MUST hold in
+each of these cases:
+
+- The client does not implement the capability.
+- A party other than the client asserts the capability, including one that
+  relays the enabled behavior to someone else.
+- Independent evidence of support is stale, incorrect, or associated with
+  another client instance.
+
+A capability MUST NOT substitute for client authentication, proof of
+possession, protocol validation, or other evidence required by the behavior
+it enables. A server MUST NOT treat a signal as evidence of client identity,
+software version, or trustworthiness.
 
 # Capability Signaling {#carriers}
 
