@@ -753,7 +753,8 @@ registry in the "OAuth Parameters" registry group. Values are registered on a
 Specification Required basis as defined in {{Section 4.6 of RFC8126}}, which
 allows registration once a stable specification documents the value. An
 IETF-stream specification that will be published as an RFC can also use early
-allocation {{RFC7120}}.
+allocation {{RFC7120}}. Registration requests should be sent to the
+oauth-ext-review@ietf.org mailing list to initiate a two-week review period.
 
 The registry contains the following fields:
 
