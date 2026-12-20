@@ -118,19 +118,21 @@ A client sends the signal in the `client_capabilities` request parameter on
 authorization and token requests and in the `OAuth-Client-Capabilities` HTTP
 field on protected resource requests ({{carriers}}). An extension that
 adopts the signal defines when its behavior is useful and what a server
-does without it. It reuses the list syntax, duplicate handling, and
-metadata member, and for the field, one name to allow in CORS preflights
-and list in `Vary` ({{field-caching}}). An older implementation still acts
-on the values it recognizes, provided the list stays within the limits in
-{{limits}}. Servers can advertise the values they recognize ({{discovery}}),
-but neither registration nor discovery is required.
+does when the value is absent. The extension reuses the list syntax,
+duplicate handling, and metadata member, and for the field, one name that
+a resource allows in CORS preflights and lists in `Vary`
+({{field-caching}}). A new value in a list does not prevent an older
+implementation from acting on the values it recognizes, provided the list
+stays within the limits in {{limits}}. Servers can advertise the values
+they recognize ({{discovery}}), but this specification requires neither
+client registration nor discovery.
 
 For the two motivating extensions alone, the common signal saves little,
 and clients could send both encodings during migration ({{existing-drafts}}).
 The benefit grows as other extensions reuse the registry and the
 eligibility criteria ({{eligibility}}). {{example-protected-resource}} shows
-one field signaling both a transaction authorization challenge and a
-step-up challenge.
+one field signaling that a client can handle either a transaction
+authorization challenge or a step-up challenge.
 
 This specification defines no capability values. It does not negotiate
 protocol versions, select client preferences, or establish client trust.
@@ -350,8 +352,9 @@ signal as evidence of client identity, software version, or trustworthiness.
 # Capability Signaling {#carriers}
 
 The request's purpose determines its carrier, even when the request uses
-an access token. The parameter suits OAuth requests, including an
-authorization URI whose HTTP fields the user agent controls. The field
+an access token. The parameter suits OAuth requests, including a
+front-channel authorization request, whose HTTP fields the user agent
+controls. The field
 leaves the query and content of a protected resource request to the
 resource's application protocol. A client MUST use only the assigned
 carrier to signal capabilities. A server MUST ignore a signal in any other
