@@ -942,6 +942,7 @@ approval.
 Now suppose the resource accepts either transaction approval or step-up
 authentication for adding a payee ({{eligibility}}). It recognizes both
 values and prefers step-up authentication when both paths are available.
+It responds as follows:
 
 - `txn-challenge`: a transaction challenge.
 - `step-up`: a step-up challenge.
