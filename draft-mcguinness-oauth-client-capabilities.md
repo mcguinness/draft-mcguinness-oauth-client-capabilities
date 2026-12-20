@@ -1102,12 +1102,12 @@ already supplies a binding key. An agent relying on the field
 signals again on a retry that seeks a challenge after key establishment.
 
 Without the value, the resource can still use the out-of-band knowledge of
-client support that Section 4.1 of {{TXN-CHALLENGE}} allows, as independent
-evidence of support ({{precedence}} of this document). Without either basis
-it sends neither a transaction challenge nor a request to establish a binding
-key (Section 4.1 of {{TXN-CHALLENGE}}). Under {{server-behavior}} of this
-document, it obtains the
-required authorization another way or refuses. A challenge still requires
+client support that Section 4.1 of {{TXN-CHALLENGE}} allows. That knowledge
+serves as independent evidence of support ({{precedence}} of this document).
+Without either basis, the resource sends neither a transaction challenge nor
+a request to establish a binding key (Section 4.1 of {{TXN-CHALLENGE}}).
+Under {{server-behavior}} of this document, it obtains the required
+authorization another way or refuses. A challenge still requires
 validation of the resulting token against the transaction and any required
 key binding (Section 6.2 of {{TXN-CHALLENGE}}).
 
