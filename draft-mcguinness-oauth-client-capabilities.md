@@ -693,7 +693,7 @@ handling the push.
 
 ## Request and Carrier Confusion {#confusion}
 
-Reusing a cached capability list across requests can send a response to
+Reusing a cached signal across requests can send a response to
 an instance that cannot process it. Combining a field with a parameter can
 let an intermediary override a protected source. Apply {{carrier-table}} and
 {{param-assembly}} before interpreting any extension-defined commitments
@@ -720,19 +720,19 @@ deployment environment describes their fingerprinting risk
 ({{extension-contents}}) and SHOULD avoid disclosing implementation details in
 capability names.
 
-An authorization request that carries the capability set on the front channel,
-other than in an encrypted Request Object, exposes it to the user agent. If the
-set appears in the request URL, browser history and access logs can record it.
-When signaling a capability set in an authorization request, a client that
-considers the set sensitive SHOULD use a pushed authorization request
+An authorization request that carries the signal on the front channel, other
+than in an encrypted Request Object, exposes it to the user agent. If the
+signal appears in the request URL, browser history and access logs can record
+it. When signaling in an authorization request, a client that considers its
+signal sensitive SHOULD use a pushed authorization request
 {{RFC9126}} or an encrypted Request Object {{RFC9101}}. A signed but
 unencrypted Request Object provides integrity, not confidentiality.
 
 A client that follows a redirect can forward `OAuth-Client-Capabilities` to
 another origin. On a cross-origin redirect, Fetch removes `Authorization` but
 leaves a field such as this one in place ({{FETCH}}), so a destination that
-allows the field in its preflight receives the list the client chose for the
-original resource. A client that considers its list sensitive, or chooses it
+allows the field in its preflight receives the signal the client chose for the
+original resource. A client that considers its signal sensitive, or chooses it
 per resource, SHOULD NOT let such a redirect carry the field without
 re-evaluating it for the destination. With Fetch's "manual" redirect mode, a
 browser-based client cannot inspect the redirect target. It can use "error"
