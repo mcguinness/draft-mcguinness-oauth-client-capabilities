@@ -1092,7 +1092,11 @@ key binding (Section 6.2 of {{TXN-CHALLENGE}}).
 During migration a resource could recognize either an affirmative legacy
 field or the new value. Under Section 4.1 of {{TXN-CHALLENGE}}, a false
 legacy field has the same effect as omission. It cannot cancel the new
-value. A response that depends on both fields varies on both.
+value. A response that depends on both fields varies on both. A
+browser-based client that sends both fields on a cross-origin request
+needs the resource to allow both in its CORS preflight. If the resource
+allows only one, the preflight fails and the browser does not send the
+request ({{field-caching}}).
 
 The field says nothing about deferral at the token endpoint. That request
 uses DTR's own opt-in rules. Grant discovery and the DTR metadata required

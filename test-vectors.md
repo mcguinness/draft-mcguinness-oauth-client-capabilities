@@ -182,6 +182,23 @@ challenge whenever it can. Both values are illustrative. For this test,
 Repeat the first row for an operation whose policy accepts either path.
 The resource can choose either challenge regardless of list order.
 
+### Both encodings from a browser
+
+During migration, a browser-based client sends a cross-origin request. The
+resource allows the request's other header names, including `Authorization`
+and `DPoP`, in its preflight. A resource that recognizes any capability
+applicable through the HTTP field, such as `txn-challenge`, must allow the
+common field (Section 5.2.1), so the fourth row applies only to a resource
+that recognizes none.
+
+| Fields sent | Allowed in the preflight | Result |
+|---|---|---|
+| Common field only | Common field | Request sent; the effective set decides |
+| Both | Both | Request sent; either indication suffices |
+| Both | Common field only | Preflight fails; request not sent |
+| Both | Legacy field only | Preflight fails; request not sent |
+| Legacy field only | Legacy field | Request sent; the legacy indication decides |
+
 ## Request Classification
 
 Unless a row says otherwise, each request carries
