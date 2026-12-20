@@ -763,11 +763,6 @@ Capability Value:
 Description:
 : A brief description of the client behavior signaled by the value.
 
-Status:
-: Either `current` or `obsolete`. A value is registered as `current`. Its
-  change controller can later ask IANA to set it to `obsolete` to record that a
-  superseding value exists. An obsolete value remains registered.
-
 Applicability:
 : A summary of the requests, endpoints, or carriers where the value applies,
   including any later request that must carry it.
