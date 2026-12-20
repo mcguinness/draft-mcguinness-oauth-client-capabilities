@@ -134,58 +134,36 @@ Table of Contents
 
    The signal belongs to the request, not to the client registration or
    the access token.  A client might use the same access token for an
-   interactive operation and a background task.  It can present a
-   challenge to the user during the interactive operation but cannot do
-   so during the background task.  A capability associated with the
-   registration or the token would be the same in both cases.
+   interactive operation and a background task, and can present a
+   challenge to the user only during the interactive operation.  A
+   capability associated with the registration or the token would be the
+   same in both cases.  Instances or releases sharing a client
+   identifier can likewise signal different capabilities.
 
-   The mechanism uses two carriers (Section 5).
+   A client sends the signal in the client_capabilities request
+   parameter on authorization and token requests and in the OAuth-
+   Client-Capabilities HTTP field on protected resource requests
+   (Section 5).  An extension that adopts the signal defines when its
+   behavior is useful and what a server does without it.  It reuses the
+   list syntax, duplicate handling, and metadata member, and for the
+   field, one name to allow in CORS preflights and list in Vary
+   (Section 5.2.1).  An older implementation still acts on the values it
+   recognizes, provided the list stays within the limits in Section 5.3.
+   Servers can advertise the values they recognize (Section 6), but
+   neither registration nor discovery is required.
 
-   *  The client_capabilities request parameter fits the OAuth
-      parameters a client sends to the token endpoint or includes in an
-      authorization URI.  The user agent that follows that URI controls
-      the HTTP fields.
-
-   *  The OAuth-Client-Capabilities HTTP field leaves the query and
-      content of a protected resource request to the resource's
-      application protocol.
-
-   An extension can therefore define a capability without specifying
-   another list syntax, duplicate handling, or metadata format.  The
-   extension still defines when the behavior is useful and what a server
-   does when support is unknown.  A new value in a list does not prevent
-   an older implementation from acting on the values it recognizes,
-   provided the list stays within the limits in Section 5.3.
-
-   When several extensions share a carrier, a server parses one list and
-   can advertise the values it recognizes in one metadata member
-   (Section 6).  A browser-facing protected resource can allow one field
-   name in CORS preflights and use that same name in Vary on responses
-   that depend on the field (Section 5.2.1).  Fields that an extension
-   uses for other purposes keep their own CORS and caching treatment,
-   and because Vary covers the whole field, values that do not affect a
-   response can still reduce cache reuse.  Appendix A.2 shows a client
-   signaling in one field that it can handle either a transaction
-   authorization challenge or a step-up challenge.
-
-   Moving the two motivating extensions to the common signal would
-   simplify little on the wire by itself, and clients could send both
-   encodings during migration (Appendix B).  The benefit grows as other
-   extensions reuse the registry, syntax, and eligibility criteria.
-   Section 7.1 gives an example involving step-up authentication
-   [RFC9470].
-
-   Instances or releases sharing a client identifier can signal
-   different capabilities without changing their registration.  Servers
-   can advertise support (Section 6).  Neither client registration nor
-   discovery is a prerequisite of the common mechanism.
+   For the two motivating extensions alone, the common signal saves
+   little, and clients could send both encodings during migration
+   (Appendix B).  The benefit grows as other extensions reuse the
+   registry and the eligibility criteria (Section 7.1).  Appendix A.2
+   shows one field signaling both a transaction authorization challenge
+   and a step-up challenge.
 
    This specification defines no capability values.  It does not
    negotiate protocol versions, select client preferences, or establish
-   client trust.  Existing extensions can keep their signals.
-   Appendix B illustrates how they could adopt the mechanism.
-   Appendix C identifies design choices for working group discussion,
-   including the carriers and discovery.
+   client trust.  Existing extensions can keep their signals; Appendix B
+   illustrates how they could adopt the mechanism, and Appendix C lists
+   design choices for working group discussion.
 
 2.  Conventions and Terminology
 
@@ -410,9 +388,12 @@ Table of Contents
 5.  Capability Signaling
 
    The request's purpose determines its carrier, even when the request
-   uses an access token.  A client MUST use only the assigned carrier to
-   signal capabilities.  A server MUST ignore a signal in any other
-   carrier.
+   uses an access token.  The parameter suits OAuth requests, including
+   an authorization URI whose HTTP fields the user agent controls.  The
+   field leaves the query and content of a protected resource request to
+   the resource's application protocol.  A client MUST use only the
+   assigned carrier to signal capabilities.  A server MUST ignore a
+   signal in any other carrier.
 
         +=============================+===========================+
         | Request                     | Carrier                   |
@@ -1416,10 +1397,12 @@ Appendix C.  Design Alternatives and Open Issues
       without expressing a preference for the associated behavior.  A
       dedicated Structured Field permits standard List parsing and
       limits Vary to capabilities.  Varying on Prefer includes unrelated
-      preferences in the cache key.  Neither Prefer nor any other HTTP
-      field can replace the parameter on a browser-mediated
-      authorization request.  See #35 (https://github.com/mcguinness/
-      draft-mcguinness-oauth-client-capabilities/issues/35).
+      preferences in the cache key, and varying on the field still
+      includes capability values that do not affect a given response.
+      Neither Prefer nor any other HTTP field can replace the parameter
+      on a browser-mediated authorization request.  See #35
+      (https://github.com/mcguinness/draft-mcguinness-oauth-client-
+      capabilities/issues/35).
 
    *  *Authorization and PAR.* The pre-token hint of Section 5.2 of
       [DTR] lets a server select a path for the grant early, without

@@ -1337,52 +1337,32 @@ OAuth-Client-Capabilities: txn-challenge
 approval still requires approval.<a href="#section-1-4" class="pilcrow">¶</a></p>
 <p id="section-1-5">The signal belongs to the request, not to the client registration or the
 access token. A client might use the same access token for an interactive
-operation and a background task. It can present a challenge to the user
-during the interactive operation but cannot do so during the background
-task. A capability associated with the registration or the token would be
-the same in both cases.<a href="#section-1-5" class="pilcrow">¶</a></p>
-<p id="section-1-6">The mechanism uses two carriers (<a href="#carriers" class="auto internal xref">Section 5</a>).<a href="#section-1-6" class="pilcrow">¶</a></p>
-<ul class="normal">
-<li class="normal" id="section-1-7.1">
-          <p id="section-1-7.1.1">The <code>client_capabilities</code> request parameter fits the OAuth parameters a
-client sends to the token endpoint or includes in an authorization URI.
-The user agent that follows that URI controls the HTTP fields.<a href="#section-1-7.1.1" class="pilcrow">¶</a></p>
-</li>
-        <li class="normal" id="section-1-7.2">
-          <p id="section-1-7.2.1">The <code>OAuth-Client-Capabilities</code> HTTP field leaves the query and content of
-a protected resource request to the resource's application protocol.<a href="#section-1-7.2.1" class="pilcrow">¶</a></p>
-</li>
-      </ul>
-<p id="section-1-8">An extension can therefore define a capability without specifying another
-list syntax, duplicate handling, or metadata format. The extension still
-defines when the behavior is useful and what a server does when support
-is unknown. A new value in a list does not prevent an older implementation
-from acting on the values it recognizes, provided the list stays within the
-limits in <a href="#limits" class="auto internal xref">Section 5.3</a>.<a href="#section-1-8" class="pilcrow">¶</a></p>
-<p id="section-1-9">When several extensions share a carrier, a server parses one list and can
-advertise the values it recognizes in one metadata member (<a href="#discovery" class="auto internal xref">Section 6</a>).
-A browser-facing protected resource can allow one field name in CORS
-preflights and use that same name in <code>Vary</code> on responses that depend on the
-field (<a href="#field-caching" class="auto internal xref">Section 5.2.1</a>). Fields that an extension uses for other purposes
-keep their own CORS and caching treatment, and because <code>Vary</code> covers the
-whole field, values that do not affect a response can still reduce cache
-reuse. <a href="#example-protected-resource" class="auto internal xref">Appendix A.2</a> shows a client signaling in one field
-that it can handle either a transaction authorization challenge or a
-step-up challenge.<a href="#section-1-9" class="pilcrow">¶</a></p>
-<p id="section-1-10">Moving the two motivating extensions to the common signal would simplify
-little on the wire by itself, and clients could send both encodings during
-migration (<a href="#existing-drafts" class="auto internal xref">Appendix B</a>). The benefit grows as other extensions reuse
-the registry, syntax, and eligibility criteria. <a href="#eligibility" class="auto internal xref">Section 7.1</a> gives an
-example involving step-up authentication <span>[<a href="#RFC9470" class="cite xref">RFC9470</a>]</span>.<a href="#section-1-10" class="pilcrow">¶</a></p>
-<p id="section-1-11">Instances or releases sharing a client identifier can signal different
-capabilities without changing their registration. Servers can advertise
-support (<a href="#discovery" class="auto internal xref">Section 6</a>). Neither client registration nor discovery is a
-prerequisite of the common mechanism.<a href="#section-1-11" class="pilcrow">¶</a></p>
-<p id="section-1-12">This specification defines no capability values. It does not negotiate
+operation and a background task, and can present a challenge to the user
+only during the interactive operation. A capability associated with the
+registration or the token would be the same in both cases. Instances or
+releases sharing a client identifier can likewise signal different
+capabilities.<a href="#section-1-5" class="pilcrow">¶</a></p>
+<p id="section-1-6">A client sends the signal in the <code>client_capabilities</code> request parameter on
+authorization and token requests and in the <code>OAuth-Client-Capabilities</code> HTTP
+field on protected resource requests (<a href="#carriers" class="auto internal xref">Section 5</a>). An extension that
+adopts the signal defines when its behavior is useful and what a server
+does without it. It reuses the list syntax, duplicate handling, and
+metadata member, and for the field, one name to allow in CORS preflights
+and list in <code>Vary</code> (<a href="#field-caching" class="auto internal xref">Section 5.2.1</a>). An older implementation still acts
+on the values it recognizes, provided the list stays within the limits in
+<a href="#limits" class="auto internal xref">Section 5.3</a>. Servers can advertise the values they recognize (<a href="#discovery" class="auto internal xref">Section 6</a>),
+but neither registration nor discovery is required.<a href="#section-1-6" class="pilcrow">¶</a></p>
+<p id="section-1-7">For the two motivating extensions alone, the common signal saves little,
+and clients could send both encodings during migration (<a href="#existing-drafts" class="auto internal xref">Appendix B</a>).
+The benefit grows as other extensions reuse the registry and the
+eligibility criteria (<a href="#eligibility" class="auto internal xref">Section 7.1</a>). <a href="#example-protected-resource" class="auto internal xref">Appendix A.2</a> shows
+one field signaling both a transaction authorization challenge and a
+step-up challenge.<a href="#section-1-7" class="pilcrow">¶</a></p>
+<p id="section-1-8">This specification defines no capability values. It does not negotiate
 protocol versions, select client preferences, or establish client trust.
-Existing extensions can keep their signals. <a href="#existing-drafts" class="auto internal xref">Appendix B</a> illustrates
-how they could adopt the mechanism. <a href="#rationale" class="auto internal xref">Appendix C</a> identifies design choices
-for working group discussion, including the carriers and discovery.<a href="#section-1-12" class="pilcrow">¶</a></p>
+Existing extensions can keep their signals; <a href="#existing-drafts" class="auto internal xref">Appendix B</a> illustrates
+how they could adopt the mechanism, and <a href="#rationale" class="auto internal xref">Appendix C</a> lists design choices
+for working group discussion.<a href="#section-1-8" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="terms">
@@ -1645,8 +1625,12 @@ signal as evidence of client identity, software version, or trustworthiness.<a h
 <a href="#section-5" class="section-number selfRef">5. </a><a href="#name-capability-signaling" class="section-name selfRef">Capability Signaling</a>
       </h2>
 <p id="section-5-1">The request's purpose determines its carrier, even when the request uses
-an access token. A client <span class="bcp14">MUST</span> use only the assigned carrier to signal
-capabilities. A server <span class="bcp14">MUST</span> ignore a signal in any other carrier.<a href="#section-5-1" class="pilcrow">¶</a></p>
+an access token. The parameter suits OAuth requests, including an
+authorization URI whose HTTP fields the user agent controls. The field
+leaves the query and content of a protected resource request to the
+resource's application protocol. A client <span class="bcp14">MUST</span> use only the assigned
+carrier to signal capabilities. A server <span class="bcp14">MUST</span> ignore a signal in any other
+carrier.<a href="#section-5-1" class="pilcrow">¶</a></p>
 <span id="name-carrier-by-request-type"></span><div id="carrier-table">
 <table class="center" id="table-1">
         <caption>
@@ -2866,7 +2850,9 @@ transaction authorization challenge while preferring immediate completion.
 A capability signal communicates processing ability without expressing a
 preference for the associated behavior. A dedicated Structured Field
 permits standard List parsing and limits <code>Vary</code> to capabilities. Varying
-on <code>Prefer</code> includes unrelated preferences in the cache key. Neither
+on <code>Prefer</code> includes unrelated preferences in the cache key, and varying
+on the field still includes capability values that do not affect a given
+response. Neither
 <code>Prefer</code> nor any other HTTP field can replace the parameter on a
 browser-mediated authorization request. See
 <a href="https://github.com/mcguinness/draft-mcguinness-oauth-client-capabilities/issues/35">#35</a>.<a href="#appendix-C-3.3.1" class="pilcrow">¶</a></p>
