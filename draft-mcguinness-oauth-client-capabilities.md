@@ -958,11 +958,11 @@ challenge. It responds as follows:
 
 ## Selecting the Parameter Source {#example-sources}
 
-The following cases apply {{param-assembly}} to the illustrative advance
-hint in {{dtr-mapping}}. The authorization server recognizes
-`accept-deferred-response` at the authorization endpoint, each request to
-that endpoint uses GET, and each request is otherwise valid. A Request
-Object that carries the value includes this member:
+The following cases apply {{param-processing}} and {{param-assembly}} to
+the illustrative advance hint in {{dtr-mapping}}. The authorization server
+recognizes `accept-deferred-response` at the authorization endpoint, each
+request to that endpoint uses GET, and each request is otherwise valid. A
+Request Object that carries the value includes this member:
 
 ~~~ json
 {
