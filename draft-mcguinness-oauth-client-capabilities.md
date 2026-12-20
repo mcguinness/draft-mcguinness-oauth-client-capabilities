@@ -532,8 +532,9 @@ On exceeding a limit, a server MUST treat the entire signal as absent or
 reject the request using an error appropriate to the endpoint. It MUST NOT
 process a partial list.
 
-These limits apply to requests received within the underlying protocol's
-limits on URIs, Request Objects, fields, and whole messages.
+These limits apply to capability processing of requests received within
+the underlying protocol's limits on URIs, Request Objects, fields, and whole
+messages.
 {{Section 5.4 of RFC9110}} still requires a 4xx response for a field
 larger than the server wishes to process.
 
