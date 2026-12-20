@@ -1094,7 +1094,11 @@ The field with the illustrative value `txn-challenge`, as in
 {{example-protected-resource}}, could replace the `Accept-Txn-Challenge: ?1`
 field of Section 4.1 of {{TXN-CHALLENGE}}.
 An agent signals only when it has a path to a client that can validate the
-challenge and present it to an authorization server. An agent relying on the field
+challenge and present it to an authorization server. The value also permits
+a response requesting establishment of a binding key (Section 4.1 of
+{{TXN-CHALLENGE}}), so its definition would need to specify when the sender
+of the request must be able to establish one, including when the request
+already supplies a binding key. An agent relying on the field
 signals again on a retry that seeks a challenge after key establishment.
 
 Without the value, the resource can still use the out-of-band knowledge of
