@@ -1025,9 +1025,11 @@ how it affects path selection and what happens in its absence.
 hint (Section 5.2 of {{DTR}}) on an authorization request, including via PAR
 or a Request Object ({{example-sources}}). DTR could also define the hint for
 a device authorization request ({{Section 3.1 of RFC8628}}). The authorization
-challenge endpoint
-keeps the native hint because Sections 4.1 and 5.1 of {{FIPA}} do not
-require ignoring unknown parameters ({{param}} of this specification).
+challenge endpoint keeps the native hint, because Sections 4.1 and 5.1 of
+{{FIPA}} do not require ignoring unknown parameters. {{param}} of this
+specification lets an extension define the common parameter at another OAuth
+endpoint only if that endpoint's specification requires ignoring
+unrecognized request parameters.
 
 The hint can route a grant to review without changing the preceding
 response or lowering assurance. A client can opt in without a hint.
