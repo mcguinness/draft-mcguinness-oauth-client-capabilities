@@ -330,7 +330,7 @@ apply those checks whenever it exercises the behavior.
 
 A capability, whether signaled or established by independent evidence of
 support ({{precedence}}), MUST NOT establish what a client is permitted to
-obtain or be accepted as evidence in an authorization decision. Servers
+obtain, nor be accepted as evidence in an authorization decision. Servers
 MUST NOT grant scope, relax consent requirements, or extend token lifetimes
 on the basis of a signaled capability or of independent evidence of support.
 Refusing a request because no available path meets requirements determined
