@@ -318,8 +318,10 @@ or not the value is present, including stricter validation of the client's own
 requests, because removing the value would remove the check. A check that a
 later request's effective set contains a capability value that an earlier
 signal committed the client to repeat ({{signal-scope}}) is a consistency
-check, not a security check, provided that without the earlier value the later
-request is handled under its own effective set and the absent-signal rules.
+check, not a security check, provided that, without the earlier value, the
+later request is handled under its own effective set and the absent-signal
+rules.
+
 A behavior that a capability enables can carry checks of its own, such as
 sender-constraining an artifact that only that behavior issues. A server MUST
 apply those checks whenever it exercises the behavior.
