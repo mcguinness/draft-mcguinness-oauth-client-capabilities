@@ -267,10 +267,10 @@ Table of Contents
    An extension MAY define independent evidence of support: a means
    other than the signal, such as a deployment agreement, of
    establishing that a client supports a capability.  The extension
-   defines when that evidence applies and how it affects processing.  It
-   does not change the effective set.  An extension MUST NOT treat a
-   signal from an earlier request, or a record of one, as independent
-   evidence of support.
+   defines when that evidence applies and how it affects processing.
+   Such evidence does not change the effective set.  An extension MUST
+   NOT treat a signal from an earlier request, or a record of one, as
+   independent evidence of support.
 
 4.2.  Server Behavior
 
@@ -492,44 +492,45 @@ Table of Contents
    [RFC7519], an authorization server MUST select the parameter source
    as follows:
 
-      +=======================+=====================================+
-      | How the request is    | Parameter source                    |
-      | processed             |                                     |
-      +=======================+=====================================+
-      | Request Object under  | Use only the Request Object.        |
-      | Section 6.3 of        |                                     |
-      | [RFC9101]             |                                     |
-      +-----------------------+-------------------------------------+
-      | OpenID Connect        | If the Request Object contains      |
-      | assembly              | client_capabilities, whatever its   |
-      | (Section 6.3.3 of     | JSON type, use that member.  An     |
-      | [OIDC])               | empty string contributes no values. |
-      |                       | Use the outside request parameters  |
-      |                       | only when the member is absent.     |
-      +-----------------------+-------------------------------------+
-      | Pushed request        | At push time, use only the Request  |
-      | carrying a Request    | Object, including under OpenID      |
-      | Object (Section 3 of  | Connect assembly.                   |
-      | [RFC9126])            |                                     |
-      +-----------------------+-------------------------------------+
-      | Authorization request | Use only the value selected at push |
-      | using a request_uri   | time, if any, including under       |
-      | issued by the pushed  | OpenID Connect assembly.            |
-      | authorization request |                                     |
-      | endpoint (Section 4   |                                     |
-      | of [RFC9126])         |                                     |
-      +-----------------------+-------------------------------------+
+   +=======================+===========================================+
+   | How the request is    | Parameter source                          |
+   | processed             |                                           |
+   +=======================+===========================================+
+   | Request Object under  | Use only the Request Object.              |
+   | Section 6.3 of        |                                           |
+   | [RFC9101]             |                                           |
+   +-----------------------+-------------------------------------------+
+   | OpenID Connect        | If the Request Object contains            |
+   | assembly              | client_capabilities, whatever its         |
+   | (Section 6.3.3 of     | JSON type, use that member.  An           |
+   | [OIDC])               | empty string contributes no values.       |
+   |                       | Use the outside request parameters        |
+   |                       | only when the Request Object has no       |
+   |                       | client_capabilities member.               |
+   +-----------------------+-------------------------------------------+
+   | Pushed request        | At push time, use only the Request        |
+   | carrying a Request    | Object, including under OpenID            |
+   | Object (Section 3 of  | Connect assembly.                         |
+   | [RFC9126])            |                                           |
+   +-----------------------+-------------------------------------------+
+   | Authorization request | Use only the value selected at push       |
+   | using a request_uri   | time, if any, including under             |
+   | issued by the pushed  | OpenID Connect assembly.                  |
+   | authorization request |                                           |
+   | endpoint (Section 4   |                                           |
+   | of [RFC9126])         |                                           |
+   +-----------------------+-------------------------------------------+
 
         Table 2: Source used with a Request Object or pushed request
 
    When it receives a pushed authorization request, the authorization
    server MUST process the parameter as Section 5.1.1 specifies.  A push
-   has no effective set of its own.  Determine applicability for the
-   authorization request it represents.  A value alongside the resulting
-   request_uri cannot add to or replace the pushed values, even when the
-   push contained no signal.  These rules select the parameter without
-   relaxing the validation requirements of [RFC9101] or [RFC9126].
-   Appendix A.3 illustrates them.
+   has no effective set of its own.  The server determines applicability
+   as for the authorization request it represents.  A value alongside
+   the resulting request_uri cannot add to or replace the pushed values,
+   even when the push contained no signal.  These rules select the
+   parameter without relaxing the validation requirements of [RFC9101]
+   or [RFC9126].  Appendix A.3 illustrates them.
 
 5.2.  HTTP Field
 
@@ -584,11 +585,9 @@ Table of Contents
    therefore lists the header names it allows.
 
    Extensions intended for browser-based clients also need to consider
-   CORS access to response fields that the enabled behavior requires.
-   For example, a client processing a challenge in WWW-Authenticate
-   needs the resource to expose that field, for example by listing it in
-   Access-Control-Expose-Headers, as Section 7.1 of [RFC9449] notes for
-   DPoP.
+   CORS access to response fields that the enabled behavior requires,
+   such as listing WWW-Authenticate in Access-Control-Expose-Headers
+   (Section 7.1 of [RFC9449]).
 
 5.3.  Limits
 
@@ -630,10 +629,10 @@ Table of Contents
    or reject the request using an error appropriate to the endpoint.  It
    MUST NOT process a partial list.
 
-   These limits apply to capability processing of requests received
-   within the underlying protocol's limits on URIs, Request Objects,
-   fields, and whole messages.  Section 5.4 of [RFC9110] still requires
-   a 4xx response for a field larger than the server wishes to process.
+   These limits apply to capability processing after the underlying
+   protocol has accepted the request.  If a request exceeds an HTTP
+   field size limit, the server returns the 4xx response required by
+   Section 5.4 of [RFC9110].
 
 6.  Capability Discovery
 
@@ -1190,8 +1189,9 @@ A.2.  Protected Resource Request
 
    *  Both, in either order: a step-up challenge, as its policy prefers.
 
-   *  Neither: the absent-signal rules apply, and the resource refuses
-      the request if no path meets its requirements (Section 4.2).
+   *  Neither: each extension's absent-signal rules apply, and the
+      resource refuses the request if they leave no path that meets its
+      requirements (Section 4.2).
 
 A.3.  Selecting the Parameter Source
 
@@ -1282,12 +1282,12 @@ B.1.  Deferred Token Response
    (Section 5.2 of [DTR]) on an authorization request, including via PAR
    or a Request Object (Appendix A.3).  DTR could also define the hint
    for a device authorization request (Section 3.1 of [RFC8628]).  The
-   authorization challenge endpoint keeps the native hint, because
-   Sections 4.1 and 5.1 of [FIPA] do not require ignoring unknown
-   parameters.  Section 5.1 of this specification lets an extension
-   define the common parameter at another OAuth endpoint only if that
-   endpoint's specification requires ignoring unrecognized request
-   parameters.
+   authorization challenge endpoint keeps DTR's own encoding of the
+   hint, because Sections 4.1 and 5.1 of [FIPA] do not require ignoring
+   unknown parameters.  Section 5.1 of this specification lets an
+   extension define the common parameter at another OAuth endpoint only
+   if that endpoint's specification requires ignoring unrecognized
+   request parameters.
 
    The hint can route a grant to review without changing the preceding
    response or lowering assurance.  A client can opt in without a hint.
@@ -1320,16 +1320,16 @@ B.2.  Transaction Authorization Challenge
 
    The definition of txn-challenge would need to say when the sender
    must be able to establish a binding key, including when the request
-   already supplies one.  An agent relying on the field signals again
-   when it retries to obtain a challenge after key establishment.
+   already supplies one.  An agent relying on the new field signals
+   again when it retries to obtain a challenge after key establishment.
 
-   During migration, either positive indication could suffice.  A false
-   legacy field has the same effect as omission (Section 4.1 of
-   [TXN-CHALLENGE]), so it cannot cancel the new value.  Responses that
-   depend on both fields vary on both.  If a browser-based client sends
-   both fields cross-origin and the resource allows only one, the
-   preflight fails and the browser does not send the request
-   (Section 5.2.1).
+   During migration, either positive indication could suffice.  A legacy
+   Accept-Txn-Challenge: ?0 field has the same effect as omission
+   (Section 4.1 of [TXN-CHALLENGE]), so it cannot cancel the new value.
+   Responses that depend on both fields vary on both.  If a browser-
+   based client sends both fields cross-origin and the resource allows
+   only one, the preflight fails and the browser does not send the
+   request (Section 5.2.1).
 
    The field does not opt the resulting token request into deferral.  If
    approval cannot complete synchronously and the client has not opted
@@ -1366,15 +1366,14 @@ Appendix C.  Design Alternatives and Open Issues
       request.  See #35 (https://github.com/mcguinness/draft-mcguinness-
       oauth-client-capabilities/issues/35).
 
-   *  *Authorization and PAR.* The pre-token hint of Section 5.2 of
-      [DTR] lets a server select a path for the grant early, without
-      changing the authorization response, and commits the client to
-      repeat the value at the token endpoint.  Does that benefit justify
-      source selection for Request Objects and pushed requests
-      (Section 5.1.2), front-channel exposure (Section 9), and
-      commitments (Section 4.3)?  See #37
-      (https://github.com/mcguinness/draft-mcguinness-oauth-client-
-      capabilities/issues/37).
+   *  *Authorization and PAR.* The advance hint of Section 5.2 of [DTR]
+      lets a server select a path for the grant early, without changing
+      the authorization response, and commits the client to repeat the
+      value at the token endpoint.  Does that benefit justify source
+      selection for Request Objects and pushed requests (Section 5.1.2),
+      front-channel exposure (Section 9), and commitments (Section 4.3)?
+      See #37 (https://github.com/mcguinness/draft-mcguinness-oauth-
+      client-capabilities/issues/37).
 
    *  *Multistep interactions.* Is request-local signaling with
       extension-defined commitments sufficient (Section 4.3)?

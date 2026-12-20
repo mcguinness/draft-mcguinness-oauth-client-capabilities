@@ -1495,7 +1495,7 @@ change which values apply.<a href="#section-4.1-2" class="pilcrow">¶</a></p>
 <p id="section-4.1-3">An extension <span class="bcp14">MAY</span> define independent evidence of support: a means other than
 the signal, such as a deployment agreement, of establishing that a client
 supports a capability. The extension defines when that evidence applies and
-how it affects processing. It does not change the effective set.
+how it affects processing. Such evidence does not change the effective set.
 An extension <span class="bcp14">MUST NOT</span> treat a signal from an earlier request, or a record of
 one, as independent evidence of support.<a href="#section-4.1-3" class="pilcrow">¶</a></p>
 </section>
@@ -1776,7 +1776,7 @@ authorization server <span class="bcp14">MUST</span> select the parameter source
               </tr>
               <tr>
                 <td class="text-left" rowspan="1" colspan="1">OpenID Connect assembly (Section 6.3.3 of <span>[<a href="#OIDC" class="cite xref">OIDC</a>]</span>)</td>
-                <td class="text-left" rowspan="1" colspan="1">If the Request Object contains <code>client_capabilities</code>, whatever its JSON type, use that member. An empty string contributes no values. Use the outside request parameters only when the member is absent.</td>
+                <td class="text-left" rowspan="1" colspan="1">If the Request Object contains <code>client_capabilities</code>, whatever its JSON type, use that member. An empty string contributes no values. Use the outside request parameters only when the Request Object has no <code>client_capabilities</code> member.</td>
               </tr>
               <tr>
                 <td class="text-left" rowspan="1" colspan="1">Pushed request carrying a Request Object (<span><a href="https://rfc-editor.org/rfc/rfc9126#section-3" class="relref">Section 3</a> of [<a href="#RFC9126" class="cite xref">RFC9126</a>]</span>)</td>
@@ -1791,7 +1791,8 @@ authorization server <span class="bcp14">MUST</span> select the parameter source
 <p id="section-5.1.2-3">When it receives a pushed authorization request, the authorization server
 <span class="bcp14">MUST</span> process the parameter as <a href="#param-processing" class="auto internal xref">Section 5.1.1</a> specifies. A push has no
 effective set of its own.
-Determine applicability for the authorization request it represents.
+The server determines applicability as for the authorization request it
+represents.
 A value alongside the resulting <code>request_uri</code> cannot add to or replace
 the pushed values, even when the push contained no signal. These rules
 select the parameter without relaxing the validation requirements of
@@ -1847,11 +1848,9 @@ cover the field. A wildcard never covers <code>Authorization</code>, which these
 requests usually carry. A resource therefore lists the header names it
 allows.<a href="#section-5.2.1-5" class="pilcrow">¶</a></p>
 <p id="section-5.2.1-6">Extensions intended for browser-based clients also need to consider CORS
-access to response fields that the enabled behavior requires. For example, a
-client processing a challenge in <code>WWW-Authenticate</code> needs the resource to
-expose that field, for example by listing it in
-<code>Access-Control-Expose-Headers</code>, as <span><a href="https://rfc-editor.org/rfc/rfc9449#section-7.1" class="relref">Section 7.1</a> of [<a href="#RFC9449" class="cite xref">RFC9449</a>]</span> notes for
-DPoP.<a href="#section-5.2.1-6" class="pilcrow">¶</a></p>
+access to response fields that the enabled behavior requires, such as
+listing <code>WWW-Authenticate</code> in <code>Access-Control-Expose-Headers</code>
+(<span><a href="https://rfc-editor.org/rfc/rfc9449#section-7.1" class="relref">Section 7.1</a> of [<a href="#RFC9449" class="cite xref">RFC9449</a>]</span>).<a href="#section-5.2.1-6" class="pilcrow">¶</a></p>
 </section>
 </div>
 </section>
@@ -1902,11 +1901,9 @@ List.<a href="#section-5.3-5" class="pilcrow">¶</a></p>
 <p id="section-5.3-6">On exceeding a limit, a server <span class="bcp14">MUST</span> treat the entire signal as absent or
 reject the request using an error appropriate to the endpoint. It <span class="bcp14">MUST NOT</span>
 process a partial list.<a href="#section-5.3-6" class="pilcrow">¶</a></p>
-<p id="section-5.3-7">These limits apply to capability processing of requests received within
-the underlying protocol's limits on URIs, Request Objects, fields, and whole
-messages.
-<span><a href="https://rfc-editor.org/rfc/rfc9110#section-5.4" class="relref">Section 5.4</a> of [<a href="#RFC9110" class="cite xref">RFC9110</a>]</span> still requires a 4xx response for a field
-larger than the server wishes to process.<a href="#section-5.3-7" class="pilcrow">¶</a></p>
+<p id="section-5.3-7">These limits apply to capability processing after the underlying protocol
+has accepted the request. If a request exceeds an HTTP field size limit, the
+server returns the 4xx response required by <span><a href="https://rfc-editor.org/rfc/rfc9110#section-5.4" class="relref">Section 5.4</a> of [<a href="#RFC9110" class="cite xref">RFC9110</a>]</span>.<a href="#section-5.3-7" class="pilcrow">¶</a></p>
 </section>
 </div>
 </section>
@@ -2618,8 +2615,9 @@ It responds as follows:<a href="#appendix-A.2-8" class="pilcrow">¶</a></p>
             <p id="appendix-A.2-9.3.1">Both, in either order: a step-up challenge, as its policy prefers.<a href="#appendix-A.2-9.3.1" class="pilcrow">¶</a></p>
 </li>
           <li class="normal" id="appendix-A.2-9.4">
-            <p id="appendix-A.2-9.4.1">Neither: the absent-signal rules apply, and the resource refuses the
-request if no path meets its requirements (<a href="#server-behavior" class="auto internal xref">Section 4.2</a>).<a href="#appendix-A.2-9.4.1" class="pilcrow">¶</a></p>
+            <p id="appendix-A.2-9.4.1">Neither: each extension's absent-signal rules apply, and the resource
+refuses the request if they leave no path that meets its requirements
+(<a href="#server-behavior" class="auto internal xref">Section 4.2</a>).<a href="#appendix-A.2-9.4.1" class="pilcrow">¶</a></p>
 </li>
         </ul>
 </section>
@@ -2753,10 +2751,10 @@ how it affects path selection and what happens in its absence.<a href="#appendix
 hint (Section 5.2 of <span>[<a href="#DTR" class="cite xref">DTR</a>]</span>) on an authorization request, including via PAR
 or a Request Object (<a href="#example-sources" class="auto internal xref">Appendix A.3</a>). DTR could also define the hint for
 a device authorization request (<span><a href="https://rfc-editor.org/rfc/rfc8628#section-3.1" class="relref">Section 3.1</a> of [<a href="#RFC8628" class="cite xref">RFC8628</a>]</span>). The authorization
-challenge endpoint keeps the native hint, because Sections 4.1 and 5.1 of
-<span>[<a href="#FIPA" class="cite xref">FIPA</a>]</span> do not require ignoring unknown parameters. <a href="#param" class="auto internal xref">Section 5.1</a> of this
-specification lets an extension define the common parameter at another OAuth
-endpoint only if that endpoint's specification requires ignoring
+challenge endpoint keeps DTR's own encoding of the hint, because Sections 4.1
+and 5.1 of <span>[<a href="#FIPA" class="cite xref">FIPA</a>]</span> do not require ignoring unknown parameters. <a href="#param" class="auto internal xref">Section 5.1</a> of
+this specification lets an extension define the common parameter at another
+OAuth endpoint only if that endpoint's specification requires ignoring
 unrecognized request parameters.<a href="#appendix-B.1-5" class="pilcrow">¶</a></p>
 <p id="appendix-B.1-6">The hint can route a grant to review without changing the preceding
 response or lowering assurance. A client can opt in without a hint.
@@ -2789,11 +2787,11 @@ or refuses. After a challenge, it validates the resulting token against the
 transaction and any required key binding (Section 6.2 of <span>[<a href="#TXN-CHALLENGE" class="cite xref">TXN-CHALLENGE</a>]</span>).<a href="#appendix-B.2-2" class="pilcrow">¶</a></p>
 <p id="appendix-B.2-3">The definition of <code>txn-challenge</code> would need to say when the sender must
 be able to establish a binding key, including when the request already
-supplies one. An agent relying on the field signals again when it retries
+supplies one. An agent relying on the new field signals again when it retries
 to obtain a challenge after key establishment.<a href="#appendix-B.2-3" class="pilcrow">¶</a></p>
-<p id="appendix-B.2-4">During migration, either positive indication could suffice. A false
-legacy field has the same effect as omission (Section 4.1 of
-<span>[<a href="#TXN-CHALLENGE" class="cite xref">TXN-CHALLENGE</a>]</span>), so it cannot cancel the new value. Responses that
+<p id="appendix-B.2-4">During migration, either positive indication could suffice. A legacy
+<code>Accept-Txn-Challenge: ?0</code> field has the same effect as omission (Section 4.1
+of <span>[<a href="#TXN-CHALLENGE" class="cite xref">TXN-CHALLENGE</a>]</span>), so it cannot cancel the new value. Responses that
 depend on both fields vary on both. If a browser-based client sends both
 fields cross-origin and the resource allows only one, the preflight fails
 and the browser does not send the request (<a href="#field-caching" class="auto internal xref">Section 5.2.1</a>).<a href="#appendix-B.2-4" class="pilcrow">¶</a></p>
@@ -2840,7 +2838,7 @@ browser-mediated authorization request. See
 <a href="https://github.com/mcguinness/draft-mcguinness-oauth-client-capabilities/issues/35">#35</a>.<a href="#appendix-C-3.3.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-C-3.4">
-          <p id="appendix-C-3.4.1"><strong>Authorization and PAR.</strong> The pre-token hint of Section 5.2 of <span>[<a href="#DTR" class="cite xref">DTR</a>]</span>
+          <p id="appendix-C-3.4.1"><strong>Authorization and PAR.</strong> The advance hint of Section 5.2 of <span>[<a href="#DTR" class="cite xref">DTR</a>]</span>
 lets a server select a path for the grant early, without changing the
 authorization response, and commits the client to repeat the value at
 the token endpoint. Does that benefit justify source selection for
