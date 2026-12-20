@@ -14,13 +14,30 @@ Expires: 23 June 2027
 Abstract
 
    An OAuth 2.0 client can indicate which optional protocol behaviors it
-   can process on a particular request.  This document defines a shared
-   vocabulary, a request parameter for authorization and token requests,
-   an HTTP field for protected resource requests, and optional server
-   metadata.  Extensions define the behavior associated with each
-   capability and what happens in its absence.  A capability can
-   influence how a server meets a security requirement without changing
-   that requirement or authorizing access.
+   can process on a particular request.  This document defines a
+   registry of capability values, a request parameter for authorization
+   and token requests, an HTTP field for protected resource requests,
+   and optional server metadata.  Extensions define the behavior
+   associated with each capability and what happens in its absence.  A
+   capability can influence how a server meets a security requirement
+   without changing that requirement or authorizing access.
+
+About This Document
+
+   This note is to be removed before publishing as an RFC.
+
+   Status information for this document may be found at
+   https://datatracker.ietf.org/doc/draft-mcguinness-oauth-client-
+   capabilities/.
+
+   Discussion of this document takes place on the Web Authorization
+   Protocol Working Group mailing list (mailto:oauth@ietf.org), which is
+   archived at https://mailarchive.ietf.org/arch/browse/oauth/.
+   Subscribe at https://www.ietf.org/mailman/listinfo/oauth/.
+
+   Source for this draft and an issue tracker can be found at
+   https://github.com/mcguinness/draft-mcguinness-oauth-client-
+   capabilities.
 
 Status of This Memo
 
@@ -312,9 +329,9 @@ Table of Contents
    For example, signaling a value on an authorization request can commit
    the client to repeat it on the token request that redeems the
    resulting authorization code.  If the value is missing from that
-   request's effective set, the extension can require an error.  After a
-   successful opt-in, a poll can continue the interaction using a handle
-   issued by the server without repeating the signal.  That handle is
+   request's effective set, the extension can require an error.  If the
+   server defers the token response (Appendix B.1), the client can poll
+   using the deferral code without repeating the signal.  That code is
    protocol state, not independent evidence of support for a new request
    (Section 4.1).
 
@@ -350,7 +367,8 @@ Table of Contents
    A behavior that a capability enables can carry checks of its own,
    such as sender-constraining an artifact that only that behavior
    issues.  A server MUST apply those checks whenever it exercises the
-   behavior.
+   behavior.  This includes a later request, such as a poll, that
+   presents such an artifact without signaling the value.
 
 4.5.  CAP-2: Capability Information Does Not Confer Authorization
 
@@ -546,8 +564,8 @@ Table of Contents
    absent.
 
    For example, a, b;v=1 conveys a and b.  In a, "b", the second member
-   is a String, so even a is lost.  The same result follows if those
-   members arrive on separate field lines.
+   is a String, so the valid member a is also lost.  The same result
+   follows if those members arrive on separate field lines.
 
 5.2.1.  Caching and CORS
 
@@ -802,15 +820,18 @@ Table of Contents
    protection depends on the server enforcing the chosen mechanism
    (Section 10.5 of [RFC9101] and Section 5 of [RFC9126]).  OpenID
    Connect assembly can still draw an omitted member from outside a
-   signed object (Section 5.1.2).  An enforced push can protect omission
-   as well as presence.
+   signed object (Section 5.1.2).  For a given request_uri, an enforced
+   push protects both the presence and absence of the signal against
+   changes to the authorization URI.  A signed Request Object also
+   protects the values it carries against modification by an
+   intermediary handling the push.
 
 8.3.  Request and Carrier Confusion
 
-   Reusing a cached capability list across requests can send a response
-   to an instance that cannot process it.  Combining a field with a
-   parameter can let an intermediary override a protected source.  Apply
-   Table 1 and Section 5.1.2 before interpreting any extension-defined
+   Reusing a cached signal across requests can send a response to an
+   instance that cannot process it.  Combining a field with a parameter
+   can let an intermediary override a protected source.  Apply Table 1
+   and Section 5.1.2 before interpreting any extension-defined
    commitments (Section 4.3).
 
 8.4.  Resource Exhaustion
@@ -824,7 +845,9 @@ Table of Contents
 9.  Privacy Considerations
 
    A set of capabilities can identify a release, deployment environment,
-   or rollout cohort.  A client SHOULD NOT signal a value whose
+   or rollout cohort.  A signal that varies by request, such as between
+   an interactive operation and a background task, can also reveal
+   whether a user is present.  A client SHOULD NOT signal a value whose
    definition does not apply to the request (Section 7.2).  The defining
    extension determines applicability; advertisement does not change it.
    Capability values MUST NOT encode information about a user or
@@ -832,11 +855,11 @@ Table of Contents
    environment describes their fingerprinting risk (Section 7.2) and
    SHOULD avoid disclosing implementation details in capability names.
 
-   An authorization request that carries the capability set on the front
+   An authorization request that carries the signal on the front
    channel, other than in an encrypted Request Object, exposes it to the
-   user agent.  If the set appears in the request URL, browser history
-   and access logs can record it.  When signaling a capability set in an
-   authorization request, a client that considers the set sensitive
+   user agent.  If the signal appears in the request URL, browser
+   history and access logs can record it.  When signaling in an
+   authorization request, a client that considers its signal sensitive
    SHOULD use a pushed authorization request [RFC9126] or an encrypted
    Request Object [RFC9101].  A signed but unencrypted Request Object
    provides integrity, not confidentiality.
@@ -845,12 +868,12 @@ Table of Contents
    Capabilities to another origin.  On a cross-origin redirect, Fetch
    removes Authorization but leaves a field such as this one in place
    ([FETCH]), so a destination that allows the field in its preflight
-   receives the list the client chose for the original resource.  A
-   client that considers its list sensitive, or chooses it per resource,
-   SHOULD NOT let such a redirect carry the field without re-evaluating
-   it for the destination.  With Fetch's "manual" redirect mode, a
-   browser-based client cannot inspect the redirect target.  It can use
-   "error" mode to fail the request on any redirect ([FETCH]).
+   receives the signal the client chose for the original resource.  A
+   client that considers its signal sensitive, or chooses it per
+   resource, SHOULD NOT let such a redirect carry the field without re-
+   evaluating it for the destination.  With Fetch's "manual" redirect
+   mode, a browser-based client cannot inspect the redirect target.  It
+   can use "error" mode to fail the request on any redirect ([FETCH]).
 
 10.  IANA Considerations
 
@@ -858,10 +881,10 @@ Table of Contents
 
    This specification requests that IANA establish an "OAuth Client
    Capabilities" registry in the "OAuth Parameters" registry group.
-   Values are registered on a Specification Required basis as defined in
-   Section 4.6 of [RFC8126], which allows registration once a stable
-   specification documents the value.  An IETF-stream specification that
-   will be published as an RFC can also use early allocation [RFC7120].
+   Values are registered on a Specification Required basis (Section 4.6
+   of [RFC8126]).  Registration requests should be sent to the oauth-
+   ext-review@ietf.org mailing list to initiate a two-week review
+   period.
 
    The registry contains the following fields:
 
@@ -870,11 +893,6 @@ Table of Contents
 
    Description:  A brief description of the client behavior signaled by
       the value.
-
-   Status:  Either current or obsolete.  A value is registered as
-      current.  Its change controller can later ask IANA to set it to
-      obsolete to record that a superseding value exists.  An obsolete
-      value remains registered.
 
    Applicability:  A summary of the requests, endpoints, or carriers
       where the value applies, including any later request that must
@@ -896,8 +914,7 @@ Table of Contents
    and safe behavior when the value is absent.  They should check that
    the Applicability entry agrees with that specification.  They should
    reject redundant definitions and names differing from an existing
-   value only in case.  They may consult the OAuth working group or its
-   successor.  Working group consensus is not required.
+   value only in case.
 
 10.2.  OAuth Parameters Registry
 
@@ -1041,10 +1058,6 @@ Table of Contents
    [RFC7009]  Lodderstedt, T., Ed., Dronia, S., and M. Scurtescu, "OAuth
               2.0 Token Revocation", RFC 7009, DOI 10.17487/RFC7009,
               August 2013, <https://www.rfc-editor.org/rfc/rfc7009>.
-
-   [RFC7120]  Cotton, M., "Early IANA Allocation of Standards Track Code
-              Points", BCP 100, RFC 7120, DOI 10.17487/RFC7120, January
-              2014, <https://www.rfc-editor.org/rfc/rfc7120>.
 
    [RFC7240]  Snell, J., "Prefer Header for HTTP", RFC 7240,
               DOI 10.17487/RFC7240, June 2014,
@@ -1348,10 +1361,11 @@ Appendix C.  Design Alternatives and Open Issues
       Should authorization servers and protected resources share one
       registry, with applicability defined by each extension?
 
-   *  *Adoption.* Would Deferred Token Response [DTR] and Transaction
-      Authorization Challenge [TXN-CHALLENGE] adopt the mappings in
-      Appendix B?  Which other OAuth extensions would benefit from the
-      common mechanism, and what dedicated signaling would it replace?
+   *  *Existing extensions.* Would Deferred Token Response [DTR] and
+      Transaction Authorization Challenge [TXN-CHALLENGE] adopt the
+      mappings in Appendix B?  Which other OAuth extensions would
+      benefit from the common mechanism, and what dedicated signaling
+      would it replace?
 
    *  *HTTP carrier.* Should a registered Prefer preference [RFC7240]
       carry the values instead?  A capability signal communicates
