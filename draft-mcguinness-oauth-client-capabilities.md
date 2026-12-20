@@ -279,6 +279,9 @@ refusal. This specification defines no error for an absent capability.
 
 A signal applies to the request that carries it. A server MUST NOT infer
 that a later request signals a capability because an earlier one did.
+A pushed authorization request is not an earlier request in this sense:
+it carries the signal of the authorization request it represents
+({{param-assembly}}).
 
 An extension MAY define protocol state or commitments resulting from a
 signal and MAY require a subsequent request to signal particular values
