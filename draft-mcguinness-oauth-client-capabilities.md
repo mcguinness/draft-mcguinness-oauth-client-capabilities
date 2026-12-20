@@ -1102,10 +1102,10 @@ field of Section 4.1 of {{TXN-CHALLENGE}}.
 An agent signals only when it has a path to a client that can validate the
 challenge and present it to an authorization server. The value also permits
 a response requesting establishment of a binding key (Section 4.1 of
-{{TXN-CHALLENGE}}), so its definition would need to specify when the sender
-of the request must be able to establish one, including when the request
-already supplies a binding key. An agent relying on the field
-signals again on a retry that seeks a challenge after key establishment.
+{{TXN-CHALLENGE}}). The value's definition would therefore need to specify
+when the sender of the request must be able to establish one, including when
+the request already supplies a binding key. After key establishment, an agent
+relying on the field signals again when it retries to obtain a challenge.
 
 Without the value, the resource can still use the out-of-band knowledge of
 client support that Section 4.1 of {{TXN-CHALLENGE}} allows. That knowledge
