@@ -497,11 +497,9 @@ requests usually carry. A resource therefore lists the header names it
 allows.
 
 Extensions intended for browser-based clients also need to consider CORS
-access to response fields that the enabled behavior requires. For example, a
-client processing a challenge in `WWW-Authenticate` needs the resource to
-expose that field, for example by listing it in
-`Access-Control-Expose-Headers`, as {{Section 7.1 of RFC9449}} notes for
-DPoP.
+access to response fields that the enabled behavior requires, such as
+listing `WWW-Authenticate` in `Access-Control-Expose-Headers`
+({{Section 7.1 of RFC9449}}).
 
 ## Limits {#limits}
 
