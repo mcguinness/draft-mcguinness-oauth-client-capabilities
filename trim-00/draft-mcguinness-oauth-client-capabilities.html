@@ -1330,9 +1330,10 @@ OAuth-Client-Capabilities: txn-challenge
 </pre><a href="#section-1-3" class="pilcrow">¶</a>
 </div>
 <p id="section-1-4">The signal helps a server avoid a response the client cannot process or an
-interaction the client cannot complete, without changing what the server
-requires. Here it helps the resource choose how to obtain approval. A payment
-that requires approval still requires approval.<a href="#section-1-4" class="pilcrow">¶</a></p>
+interaction the client cannot complete, without changing the applicable
+authorization and security requirements. Here it helps the resource choose
+how to obtain approval. A payment that requires approval still requires
+approval.<a href="#section-1-4" class="pilcrow">¶</a></p>
 <p id="section-1-5">A client might use the same access token for an interactive operation
 and a background task, yet be able to present a challenge only during
 the interactive operation. Signaling on each request lets the client
@@ -2754,7 +2755,9 @@ or a Request Object (<a href="#example-sources" class="auto internal xref">Appen
 a device authorization request (<span><a href="https://rfc-editor.org/rfc/rfc8628#section-3.1" class="relref">Section 3.1</a> of [<a href="#RFC8628" class="cite xref">RFC8628</a>]</span>). The authorization
 challenge endpoint keeps the native hint, because Sections 4.1 and 5.1 of
 <span>[<a href="#FIPA" class="cite xref">FIPA</a>]</span> do not require ignoring unknown parameters. <a href="#param" class="auto internal xref">Section 5.1</a> of this
-specification permits the common parameter only at an endpoint that does.<a href="#appendix-B.1-5" class="pilcrow">¶</a></p>
+specification lets an extension define the common parameter at another OAuth
+endpoint only if that endpoint's specification requires ignoring
+unrecognized request parameters.<a href="#appendix-B.1-5" class="pilcrow">¶</a></p>
 <p id="appendix-B.1-6">The hint can route a grant to review without changing the preceding
 response or lowering assurance. A client can opt in without a hint.
 A client that sends a hint commits to the corresponding opt-in on the
