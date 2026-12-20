@@ -1034,17 +1034,18 @@ the two current indications in `completion_mode`:
 Under Section 5.3 of {{DTR}}, only the first value permits deferral.
 Although Sections 5.1 and 13.2 of {{DTR}} also describe `deferred_interactive`
 as indicating willingness to defer, that value alone cannot satisfy
-Section 5.3 of {{DTR}}.
-With both, the server can choose a path involving client assistance. Section 6.6
-of {{DTR}} requires an `interaction_uri` with `interaction_required`.
-The client can present the URI to the other actor and continue polling.
-Appendix A.6 of {{DTR}} illustrates interaction after signaling only
-`deferred`. The mapping preserves that possibility, so a client that can
-poll but cannot present an interaction, such as a background service, has
-no value that rules one out. What the second value
-makes available beyond the first is therefore unsettled. It becomes a
-registration candidate only once DTR specifies how it affects path
-selection and what a server does without it.
+Section 5.3 of {{DTR}}. With both values, the server can choose a path
+involving client assistance. It returns `interaction_required`, which
+Section 6.6 of {{DTR}} requires to carry an `interaction_uri`, and the client
+can present the URI to the other actor and continue polling.
+
+Interaction is possible without the second value: Appendix A.6 of {{DTR}}
+illustrates it after the client signals only `deferred`, and the mapping
+preserves that possibility. A client that can poll but cannot present an
+interaction, such as a background service, therefore has no value that
+rules interaction out. What the second value makes available beyond the
+first is unsettled. It becomes a registration candidate only once DTR
+specifies how it affects path selection and what a server does without it.
 
 The first value can also carry the optional advance hint of Section 5.2
 of {{DTR}} on an authorization request, including via PAR or a Request
