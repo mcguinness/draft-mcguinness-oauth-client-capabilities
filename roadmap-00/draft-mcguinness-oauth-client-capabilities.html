@@ -1579,9 +1579,9 @@ or not the value is present, including stricter validation of the client's own
 requests, because removing the value would remove the check. A check that a
 later request's effective set contains a capability value that an earlier
 signal committed the client to repeat (<a href="#signal-scope" class="auto internal xref">Section 4.3</a>) is a consistency
-check, not a security check. This holds only if, had the earlier request not
-signaled the value, the server would handle the later request under its own
-effective set and the absent-signal rules.<a href="#section-4.4-3" class="pilcrow">¶</a></p>
+check, not a security check, provided that, without the earlier value, the
+later request is handled under its own effective set and the absent-signal
+rules.<a href="#section-4.4-3" class="pilcrow">¶</a></p>
 <p id="section-4.4-4">A behavior that a capability enables can carry checks of its own, such as
 sender-constraining an artifact that only that behavior issues. A server <span class="bcp14">MUST</span>
 apply those checks whenever it exercises the behavior.<a href="#section-4.4-4" class="pilcrow">¶</a></p>
@@ -1750,9 +1750,10 @@ decoded space is not empty, so two occurrences remain, and the server
 rejects the request before checking list syntax.<a href="#section-5.1.1-4.3.1" class="pilcrow">¶</a></p>
 </li>
             <li class="normal" id="section-5.1.1-4.4">
-              <p id="section-5.1.1-4.4.1">A single <code>client_capabilities=b++c</code> decodes to two consecutive spaces,
-which is not a valid list. It contributes no capabilities, and the
-server continues under the absent-signal rules (<a href="#server-behavior" class="auto internal xref">Section 4.2</a>).<a href="#section-5.1.1-4.4.1" class="pilcrow">¶</a></p>
+              <p id="section-5.1.1-4.4.1">A single <code>client_capabilities=b++c</code> contains two consecutive spaces
+after decoding, making the list invalid. It contributes no
+capabilities, and the server continues under the absent-signal rules
+(<a href="#server-behavior" class="auto internal xref">Section 4.2</a>).<a href="#section-5.1.1-4.4.1" class="pilcrow">¶</a></p>
 </li>
           </ul>
 </section>

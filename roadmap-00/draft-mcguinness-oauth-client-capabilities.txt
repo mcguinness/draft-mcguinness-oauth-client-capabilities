@@ -353,10 +353,9 @@ Table of Contents
    the client's own requests, because removing the value would remove
    the check.  A check that a later request's effective set contains a
    capability value that an earlier signal committed the client to
-   repeat (Section 4.3) is a consistency check, not a security check.
-   This holds only if, had the earlier request not signaled the value,
-   the server would handle the later request under its own effective set
-   and the absent-signal rules.
+   repeat (Section 4.3) is a consistency check, not a security check,
+   provided that, without the earlier value, the later request is
+   handled under its own effective set and the absent-signal rules.
 
    A behavior that a capability enables can carry checks of its own,
    such as sender-constraining an artifact that only that behavior
@@ -492,8 +491,8 @@ Table of Contents
       The decoded space is not empty, so two occurrences remain, and the
       server rejects the request before checking list syntax.
 
-   *  A single client_capabilities=b++c decodes to two consecutive
-      spaces, which is not a valid list.  It contributes no
+   *  A single client_capabilities=b++c contains two consecutive spaces
+      after decoding, making the list invalid.  It contributes no
       capabilities, and the server continues under the absent-signal
       rules (Section 4.2).
 
