@@ -1058,12 +1058,12 @@ transaction and any required key binding (Section 6.2 of {{TXN-CHALLENGE}}).
 
 The definition of `txn-challenge` would need to say when the sender must
 be able to establish a binding key, including when the request already
-supplies one. An agent relying on the field signals again when it retries
+supplies one. An agent relying on the new field signals again when it retries
 to obtain a challenge after key establishment.
 
-During migration, either positive indication could suffice. A false
-legacy field has the same effect as omission (Section 4.1 of
-{{TXN-CHALLENGE}}), so it cannot cancel the new value. Responses that
+During migration, either positive indication could suffice. A legacy
+`Accept-Txn-Challenge: ?0` field has the same effect as omission (Section 4.1
+of {{TXN-CHALLENGE}}), so it cannot cancel the new value. Responses that
 depend on both fields vary on both. If a browser-based client sends both
 fields cross-origin and the resource allows only one, the preflight fails
 and the browser does not send the request ({{field-caching}}).
