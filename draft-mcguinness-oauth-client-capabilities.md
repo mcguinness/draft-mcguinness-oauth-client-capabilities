@@ -8,6 +8,12 @@ ipr: trust200902
 submissiontype: IETF
 area: "Security"
 workgroup: "Web Authorization Protocol"
+venue:
+  group: "Web Authorization Protocol"
+  type: "Working Group"
+  mail: "oauth@ietf.org"
+  arch: "https://mailarchive.ietf.org/arch/browse/oauth/"
+  github: "mcguinness/draft-mcguinness-oauth-client-capabilities"
 
 keyword:
  - OAuth
