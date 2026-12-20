@@ -472,15 +472,22 @@ Table of Contents
        solely for that invalidity; Section 5.3 governs a signal that
        also exceeds a limit.
 
-   For example, client_capabilities=&client_capabilities=b supplies b.
-   In client_capabilities=a&client_capabilities=b, two occurrences
-   remain, so the server rejects the request with invalid_request.  The
-   same applies to client_capabilities=b&client_capabilities=%20: the
-   space is nonempty, so the server rejects the repeated parameter
-   before checking list syntax.  A single client_capabilities=b++c
-   contains two consecutive spaces after decoding.  It contributes no
-   capabilities, and the server continues under the absent-signal rules
-   (Section 4.2).
+   For example:
+
+   *  client_capabilities=&client_capabilities=b supplies b, because the
+      empty occurrence is disregarded.
+
+   *  client_capabilities=a&client_capabilities=b is rejected with
+      invalid_request, because two occurrences remain.
+
+   *  client_capabilities=b&client_capabilities=%20 is also rejected.
+      The decoded space is not empty, so two occurrences remain, and the
+      server rejects the request before checking list syntax.
+
+   *  A single client_capabilities=b++c decodes to two consecutive
+      spaces, which is not a valid list.  It contributes no
+      capabilities, and the server continues under the absent-signal
+      rules (Section 4.2).
 
 5.1.2.  Request Objects and Pushed Requests
 
