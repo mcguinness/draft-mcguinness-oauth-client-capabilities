@@ -1901,10 +1901,9 @@ List.<a href="#section-5.3-5" class="pilcrow">¶</a></p>
 <p id="section-5.3-6">On exceeding a limit, a server <span class="bcp14">MUST</span> treat the entire signal as absent or
 reject the request using an error appropriate to the endpoint. It <span class="bcp14">MUST NOT</span>
 process a partial list.<a href="#section-5.3-6" class="pilcrow">¶</a></p>
-<p id="section-5.3-7">These limits apply to capability processing of requests received within
-the underlying protocol's limits on URIs, Request Objects, fields, and whole
-messages. A field that exceeds the limits a server applies to all fields
-still receives the 4xx response that <span><a href="https://rfc-editor.org/rfc/rfc9110#section-5.4" class="relref">Section 5.4</a> of [<a href="#RFC9110" class="cite xref">RFC9110</a>]</span> requires.<a href="#section-5.3-7" class="pilcrow">¶</a></p>
+<p id="section-5.3-7">These limits apply to capability processing after the underlying protocol
+has accepted the request. If a request exceeds an HTTP field size limit, the
+server returns the 4xx response required by <span><a href="https://rfc-editor.org/rfc/rfc9110#section-5.4" class="relref">Section 5.4</a> of [<a href="#RFC9110" class="cite xref">RFC9110</a>]</span>.<a href="#section-5.3-7" class="pilcrow">¶</a></p>
 </section>
 </div>
 </section>

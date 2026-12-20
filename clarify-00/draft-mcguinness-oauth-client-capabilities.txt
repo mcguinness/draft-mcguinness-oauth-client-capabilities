@@ -629,11 +629,10 @@ Table of Contents
    or reject the request using an error appropriate to the endpoint.  It
    MUST NOT process a partial list.
 
-   These limits apply to capability processing of requests received
-   within the underlying protocol's limits on URIs, Request Objects,
-   fields, and whole messages.  A field that exceeds the limits a server
-   applies to all fields still receives the 4xx response that
-   Section 5.4 of [RFC9110] requires.
+   These limits apply to capability processing after the underlying
+   protocol has accepted the request.  If a request exceeds an HTTP
+   field size limit, the server returns the 4xx response required by
+   Section 5.4 of [RFC9110].
 
 6.  Capability Discovery
 
