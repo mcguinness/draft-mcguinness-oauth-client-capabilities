@@ -1046,8 +1046,8 @@ it and present it to an authorization server.
 To issue a challenge or request a binding key, the resource needs either
 the signal or independent evidence of support ({{precedence}} of this
 document). Without either, it obtains the required approval another way
-or refuses. It still validates the resulting token against the transaction
-and any required key binding (Section 6.2 of {{TXN-CHALLENGE}}).
+or refuses. After a challenge, it validates the resulting token against the
+transaction and any required key binding (Section 6.2 of {{TXN-CHALLENGE}}).
 
 The definition of `txn-challenge` would need to say when the sender must
 be able to establish a binding key, including when the request already
