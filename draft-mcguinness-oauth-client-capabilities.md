@@ -1021,8 +1021,9 @@ how it affects path selection and what happens in its absence.
 
 `accept-deferred-response` could also carry the optional advance
 hint (Section 5.2 of {{DTR}}) on an authorization request, including via PAR
-or a Request Object ({{example-sources}}), or on a device authorization
-request ({{Section 3.1 of RFC8628}}). The authorization challenge endpoint
+or a Request Object ({{example-sources}}). DTR could also define the hint for
+a device authorization request ({{Section 3.1 of RFC8628}}). The authorization
+challenge endpoint
 keeps the native hint because Sections 4.1 and 5.1 of {{FIPA}} do not
 require ignoring unknown parameters ({{param}} of this specification).
 
