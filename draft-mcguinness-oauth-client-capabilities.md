@@ -945,8 +945,9 @@ It responds as follows:
 - `txn-challenge`: a transaction challenge.
 - `step-up`: a step-up challenge.
 - Both, in either order: a step-up challenge, as its policy prefers.
-- Neither: the absent-signal rules apply, and the resource refuses the
-  request if no path meets its requirements ({{server-behavior}}).
+- Neither: each extension's absent-signal rules apply, and the resource
+  refuses the request if they leave no path that meets its requirements
+  ({{server-behavior}}).
 
 ## Selecting the Parameter Source {#example-sources}
 
