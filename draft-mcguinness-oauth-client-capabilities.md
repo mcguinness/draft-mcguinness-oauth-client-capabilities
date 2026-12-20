@@ -493,10 +493,11 @@ the field in otherwise permitted preflights, even if the client recognizes
 none of the listed values. An empty array, an omitted member, or a member the
 client ignores as invalid does not.
 
-The field is not CORS-safelisted {{FETCH}}. A wildcard in
-`Access-Control-Allow-Headers` does not cover it for a request with
-credentials mode `include`, and never covers `Authorization`, which these
-requests usually carry, so a resource lists the header names it allows.
+The field is not CORS-safelisted {{FETCH}}. For a request whose credentials
+mode is `include`, a wildcard in `Access-Control-Allow-Headers` does not
+cover the field. A wildcard never covers `Authorization`, which these
+requests usually carry. A resource therefore lists the header names it
+allows.
 
 Extensions intended for browser-based clients also need to consider CORS
 access to response fields that the enabled behavior requires. For example, a
