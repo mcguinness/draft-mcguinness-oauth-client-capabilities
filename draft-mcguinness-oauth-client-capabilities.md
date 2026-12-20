@@ -289,9 +289,9 @@ For example, signaling a value on an authorization request can commit the
 client to repeat it on the token request that redeems the resulting
 authorization code. If the
 value is missing from that request's effective set, the extension can
-require an error. After a successful opt-in, a poll can continue the
-interaction using a handle issued by the server without repeating the signal.
-That handle is protocol state, not independent evidence of support for a new
+require an error. If the server defers the token response ({{dtr-mapping}}),
+the client can poll using the deferral code without repeating the signal.
+That code is protocol state, not independent evidence of support for a new
 request ({{precedence}}).
 
 All extensions using these signals MUST conform to CAP-1 through CAP-3,
