@@ -255,8 +255,9 @@ The effective set describes only what the request conveys. Membership does
 not establish that a value's dependencies are met ({{extension-contents}}).
 A request for which no carrier is defined has no effective set.
 
-For example, suppose a server implements `a` at the authorization endpoint
-and `b` at the token endpoint. On a token request carrying
+For example, suppose `a` is defined only for the authorization endpoint and
+`b` only for the token endpoint, and a server implements both. On a token
+request carrying
 `client_capabilities=a+b+x`, where `x` is unknown, the effective set
 contains only `b`. Sharing an implementation across endpoints does not
 change which values apply.
