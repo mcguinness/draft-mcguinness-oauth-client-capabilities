@@ -991,14 +991,12 @@ says nothing about deferral at the token endpoint.
 # Integration with Existing Extensions {#existing-drafts}
 
 These informative mappings use the -01 versions of {{DTR}} and
-{{TXN-CHALLENGE}}. They illustrate changes each extension could specify.
-Neither draft currently defines these values.
+{{TXN-CHALLENGE}}. Neither draft defines the proposed values.
 
 ## Deferred Token Response {#dtr-mapping}
 
-Section 5 of {{DTR}} lets the client accept deferral while the server
-chooses whether to defer. Two values in `client_capabilities` could express
-the two current indications in `completion_mode`:
+On an originating token request, `client_capabilities` could express
+the two indications in `completion_mode` (Section 5 of {{DTR}}).
 
 | Existing value | Proposed value | Meaning |
 |---|---|---|
@@ -1006,101 +1004,65 @@ the two current indications in `completion_mode`:
 | `deferred_interactive` | `deferred-interactive` | The client can also present an interaction to a user or other actor. |
 {: title="DTR indications on an originating token request"}
 
-Under Section 5.3 of {{DTR}}, a server can defer only if the client
-signals `deferred`.
-Although Sections 5.1 and 13.2 of {{DTR}} also describe
-`deferred_interactive` as indicating willingness to defer, it cannot
-substitute for `deferred`. With both values, the server can choose a
-path involving client assistance. Section 6.6 of {{DTR}} requires an
-`interaction_uri` with `interaction_required`. The client can
-present the URI to another actor and continue polling.
+Only `accept-deferred-response` permits deferral, just as `deferred`
+does in Section 5.3 of {{DTR}}. Without this opt-in, the server completes
+synchronously or returns a grant error. With it, the server can still
+respond synchronously. Polls carry the deferral code and neither value.
 
-Appendix A.6 of {{DTR}} illustrates interaction after the client signals
-only `deferred`. The mapping preserves that possibility. A background
-service that can poll but cannot present an interaction has no way to
-accept deferral while ruling out interaction. The proposed
-`deferred-interactive` value becomes a registration candidate only once
-DTR specifies how it affects path selection and what a server does
-without it.
+Appendix A.6 of {{DTR}} shows a client receiving `interaction_required`
+after signaling only `deferred`. The mapping preserves that possibility,
+so a background service cannot opt in while ruling out interaction.
+Before registering `deferred-interactive`, DTR would need to specify
+how it affects path selection and what happens in its absence.
 
-The first value can also carry the optional advance hint of Section 5.2
-of {{DTR}} on an authorization request, including via PAR or a Request
-Object. A hint can route a grant to review without changing the preceding
-response or lowering assurance. DTR could also specify the hint in the form
-body of a device authorization request ({{Section 3.1 of RFC8628}}).
+`accept-deferred-response` could also carry the optional advance
+hint (Section 5.2 of {{DTR}}) on an authorization request, including via PAR
+or a Request Object ({{example-sources}}), or on a device authorization
+request ({{Section 3.1 of RFC8628}}). The authorization challenge endpoint
+keeps the native hint because Sections 4.1 and 5.1 of {{FIPA}} do not
+require ignoring unknown parameters ({{param}} of this specification).
 
-At the authorization challenge endpoint, the hint keeps its native
-encoding. Section 5.1 of {{FIPA}} allows extension parameters, but neither
-it nor Section 4.1 of {{FIPA}} requires the endpoint to ignore unrecognized
-parameters. Under {{param}} of this specification, DTR can define the
-common parameter there only if the endpoint specification requires that
-behavior.
+The hint can route a grant to review without changing the preceding
+response or lowering assurance. A client can opt in without a hint.
+A client that sends a hint commits to the corresponding opt-in on the
+resulting token request. Omission causes `invalid_request` even if the
+server ignored the hint for routing. A server accepting both encodings
+could require each hint to be repeated in its own encoding.
 
-A hint commits the client to include the first value on the resulting
-token request. Omission then causes `invalid_request`, even if the server
-did not act on the hint. Without a hint the client can still opt in at
-the token endpoint. With no hint and no token opt-in, the server responds
-synchronously or returns an error under the originating grant. Requests
-using the DTR polling grant carry neither DTR value. The deferral code
-identifies the continuing interaction. DTR retains its sender constraints,
-timers, errors, callbacks, and cancellation rules.
-
-A supporting server publishing metadata still sets
-`deferred_token_response_supported` to true as Section 5.1 of {{DTR}}
-requires. That Boolean alone says nothing about the new encoding. A server
-accepting the mapping could list the new values in
-`client_capabilities_supported`. Clients can still opt in optimistically.
-A client using a legacy hint repeats the legacy opt-in at the token endpoint.
-
-For example, a server supporting both encodings could accept opt-in through
-either parameter on the token request, while requiring each preceding hint
-to be repeated in its own encoding. A client that sent both hints would
-then repeat both. An older server ignores the common parameter, so a
-common-only token opt-in cannot elicit deferral from that server.
-
-Peers can adopt `accept-deferred-response` without waiting for DTR
-to settle the second value. Any future client choice of a specific
-completion method would remain a DTR option.
-Peers and profiles using other modes still need their original encoding.
+A DTR server publishing metadata still sets
+`deferred_token_response_supported` to true (Section 5.1 of {{DTR}}).
+It can advertise the new encoding separately ({{discovery}}). An older
+server ignores the common parameter, so a client using only that
+parameter cannot obtain deferral from it.
 
 ## Transaction Authorization Challenge {#txn-mapping}
 
-The field with the illustrative value `txn-challenge`, as in
-{{example-protected-resource}}, could replace the `Accept-Txn-Challenge: ?1`
-field of Section 4.1 of {{TXN-CHALLENGE}}.
-An agent signals only when it has a path to a client that can validate the
-challenge and present it to an authorization server. The value also permits
-a response requesting establishment of a binding key (Section 4.1 of
-{{TXN-CHALLENGE}}). The value's definition would therefore need to specify
-when the sender of the request must be able to establish one, including when
-the request already supplies a binding key. After key establishment, an agent
-relying on the field signals again when it retries to obtain a challenge.
+In {{example-protected-resource}}, `txn-challenge` could replace
+`Accept-Txn-Challenge: ?1` (Section 4.1 of {{TXN-CHALLENGE}}). An agent
+signals only if it can relay the challenge to a client that can validate
+it and present it to an authorization server.
 
-Without the value, the resource can still use the out-of-band knowledge of
-client support that Section 4.1 of {{TXN-CHALLENGE}} allows. That knowledge
-serves as independent evidence of support ({{precedence}} of this document).
-Without either basis, the resource sends neither a transaction challenge nor
-a request to establish a binding key (Section 4.1 of {{TXN-CHALLENGE}}).
-Under {{server-behavior}} of this document, it obtains the required
-authorization another way or refuses. A challenge still requires
-validation of the resulting token against the transaction and any required
-key binding (Section 6.2 of {{TXN-CHALLENGE}}).
+To issue a challenge or request a binding key, the resource needs either
+the signal or independent evidence of support ({{precedence}} of this
+document). Without either, it obtains the required approval another way
+or refuses. It still validates the resulting token against the transaction
+and any required key binding (Section 6.2 of {{TXN-CHALLENGE}}).
 
-During migration a resource could recognize either an affirmative legacy
-field or the new value. Under Section 4.1 of {{TXN-CHALLENGE}}, a false
-legacy field has the same effect as omission. It cannot cancel the new
-value. A response that depends on both fields varies on both. A
-browser-based client that sends both fields on a cross-origin request
-needs the resource to allow both in its CORS preflight. If the resource
-allows only one, the preflight fails and the browser does not send the
-request ({{field-caching}}).
+The definition of `txn-challenge` would need to say when the sender must
+be able to establish a binding key, including when the request already
+supplies one. An agent relying on the field signals again when it retries
+to obtain a challenge after key establishment.
 
-The field says nothing about deferral at the token endpoint. That request
-uses DTR's own opt-in rules. Grant discovery and the DTR metadata required
-by Section 5.3 of {{TXN-CHALLENGE}} remain separate from resource metadata.
-If the client has not opted in to deferral and approval cannot complete
-synchronously, the token endpoint returns `access_denied` under Section 5.1
-of {{TXN-CHALLENGE}}. The client can retry with the DTR opt-in.
+During migration, either positive indication could suffice. A false
+legacy field cannot cancel the new value. Responses that depend on both
+fields vary on both. If a browser-based client sends both fields
+cross-origin and the resource allows only one, the preflight fails
+({{field-caching}}).
+
+The resource signal does not opt a token request into deferral. If
+approval cannot complete synchronously and the client has not opted in,
+the token endpoint returns `access_denied` (Section 5.1 of
+{{TXN-CHALLENGE}}). The client can retry with the DTR opt-in.
 
 # Design Alternatives and Open Issues {#rationale}
 {: removeinrfc="true"}
