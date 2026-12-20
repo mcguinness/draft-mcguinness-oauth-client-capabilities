@@ -132,6 +132,13 @@ Table of Contents
    Whether or not the client can process a challenge, a payment that
    requires approval still requires approval.
 
+   The signal belongs to the request, not to the client registration or
+   the access token.  A client might use the same access token for an
+   interactive operation and a background task.  It can present a
+   challenge to the user during the interactive operation but cannot do
+   so during the background task.  A capability associated with the
+   registration or the token would be the same in both cases.
+
    The mechanism uses two carriers (Section 5).
 
    *  The client_capabilities request parameter fits the OAuth
@@ -281,11 +288,11 @@ Table of Contents
    dependencies are met (Section 7.2).  A request for which no carrier
    is defined has no effective set.
 
-   For example, suppose a server implements a at the authorization
-   endpoint and b at the token endpoint.  On a token request carrying
-   client_capabilities=a+b+x, where x is unknown, the effective set
-   contains only b.  Sharing an implementation across endpoints does not
-   change which values apply.
+   For example, suppose a is defined only for the authorization endpoint
+   and b only for the token endpoint, and a server implements both.  On
+   a token request carrying client_capabilities=a+b+x, where x is
+   unknown, the effective set contains only b.  Sharing an
+   implementation across endpoints does not change which values apply.
 
    An extension MAY define independent evidence of support: a means
    other than the signal, such as a deployment agreement, of
@@ -304,11 +311,12 @@ Table of Contents
    the server advertises it.  If no available path meets the
    requirements, the server MUST refuse the request.
 
-   For each applicable capability absent from the set, the server MUST
-   apply the extension's absent-signal rules: its processing for a
-   request whose effective set lacks the value (Section 7.2).  These can
-   provide another path, allow independent evidence of support, or
-   require refusal.  This specification defines no error for an absent
+   For each capability the server recognizes that applies to the request
+   and is absent from the effective set, the server MUST apply the
+   extension's absent-signal rules: its processing for a request whose
+   effective set lacks the value (Section 7.2).  These can provide
+   another path, allow independent evidence of support, or require
+   refusal.  This specification defines no error for an absent
    capability.
 
 4.3.  Scope of a Signal
@@ -513,8 +521,8 @@ Table of Contents
       |                       | only when the member is absent.     |
       +-----------------------+-------------------------------------+
       | Pushed request        | At push time, use only the Request  |
-      | carrying a Request    | Object.                             |
-      | Object (Section 3 of  |                                     |
+      | carrying a Request    | Object, including under OpenID      |
+      | Object (Section 3 of  | Connect assembly.                   |
       | [RFC9126])            |                                     |
       +-----------------------+-------------------------------------+
       | Authorization request | Use only the value selected at push |
@@ -1351,8 +1359,12 @@ B.2.  Transaction Authorization Challenge
    Appendix A.2, could replace the Accept-Txn-Challenge: ?1 field of
    Section 4.1 of [TXN-CHALLENGE].  An agent signals only when it has a
    path to a client that can validate the challenge and present it to an
-   authorization server.  An agent relying on the field signals again on
-   a retry that seeks a challenge after key establishment.
+   authorization server.  The value also permits a response requesting
+   establishment of a binding key (Section 4.1 of [TXN-CHALLENGE]), so
+   its definition would need to specify when the sender of the request
+   must be able to establish one, including when the request already
+   supplies a binding key.  An agent relying on the field signals again
+   on a retry that seeks a challenge after key establishment.
 
    Without the value, the resource can still use the out-of-band
    knowledge of client support that Section 4.1 of [TXN-CHALLENGE]
