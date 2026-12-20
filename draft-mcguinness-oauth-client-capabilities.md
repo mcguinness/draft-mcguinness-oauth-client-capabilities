@@ -108,53 +108,35 @@ approval still requires approval.
 
 The signal belongs to the request, not to the client registration or the
 access token. A client might use the same access token for an interactive
-operation and a background task. It can present a challenge to the user
-during the interactive operation but cannot do so during the background
-task. A capability associated with the registration or the token would be
-the same in both cases.
+operation and a background task, and can present a challenge to the user
+only during the interactive operation. A capability associated with the
+registration or the token would be the same in both cases. Instances or
+releases sharing a client identifier can likewise signal different
+capabilities.
 
-The mechanism uses two carriers ({{carriers}}).
+A client sends the signal in the `client_capabilities` request parameter on
+authorization and token requests and in the `OAuth-Client-Capabilities` HTTP
+field on protected resource requests ({{carriers}}). An extension that
+adopts the signal defines when its behavior is useful and what a server
+does without it. It reuses the list syntax, duplicate handling, and
+metadata member, and for the field, one name to allow in CORS preflights
+and list in `Vary` ({{field-caching}}). An older implementation still acts
+on the values it recognizes, provided the list stays within the limits in
+{{limits}}. Servers can advertise the values they recognize ({{discovery}}),
+but neither registration nor discovery is required.
 
-- The `client_capabilities` request parameter fits the OAuth parameters a
-  client sends to the token endpoint or includes in an authorization URI.
-  The user agent that follows that URI controls the HTTP fields.
-- The `OAuth-Client-Capabilities` HTTP field leaves the query and content of
-  a protected resource request to the resource's application protocol.
-
-An extension can therefore define a capability without specifying another
-list syntax, duplicate handling, or metadata format. The extension still
-defines when the behavior is useful and what a server does when support
-is unknown. A new value in a list does not prevent an older implementation
-from acting on the values it recognizes, provided the list stays within the
-limits in {{limits}}.
-
-When several extensions share a carrier, a server parses one list and can
-advertise the values it recognizes in one metadata member ({{discovery}}).
-A browser-facing protected resource can allow one field name in CORS
-preflights and use that same name in `Vary` on responses that depend on the
-field ({{field-caching}}). Fields that an extension uses for other purposes
-keep their own CORS and caching treatment, and because `Vary` covers the
-whole field, values that do not affect a response can still reduce cache
-reuse. {{example-protected-resource}} shows a client signaling in one field
-that it can handle either a transaction authorization challenge or a
+For the two motivating extensions alone, the common signal saves little,
+and clients could send both encodings during migration ({{existing-drafts}}).
+The benefit grows as other extensions reuse the registry and the
+eligibility criteria ({{eligibility}}). {{example-protected-resource}} shows
+one field signaling both a transaction authorization challenge and a
 step-up challenge.
-
-Moving the two motivating extensions to the common signal would simplify
-little on the wire by itself, and clients could send both encodings during
-migration ({{existing-drafts}}). The benefit grows as other extensions reuse
-the registry, syntax, and eligibility criteria. {{eligibility}} gives an
-example involving step-up authentication {{RFC9470}}.
-
-Instances or releases sharing a client identifier can signal different
-capabilities without changing their registration. Servers can advertise
-support ({{discovery}}). Neither client registration nor discovery is a
-prerequisite of the common mechanism.
 
 This specification defines no capability values. It does not negotiate
 protocol versions, select client preferences, or establish client trust.
-Existing extensions can keep their signals. {{existing-drafts}} illustrates
-how they could adopt the mechanism. {{rationale}} identifies design choices
-for working group discussion, including the carriers and discovery.
+Existing extensions can keep their signals; {{existing-drafts}} illustrates
+how they could adopt the mechanism, and {{rationale}} lists design choices
+for working group discussion.
 
 # Conventions and Terminology {#terms}
 
@@ -368,8 +350,12 @@ signal as evidence of client identity, software version, or trustworthiness.
 # Capability Signaling {#carriers}
 
 The request's purpose determines its carrier, even when the request uses
-an access token. A client MUST use only the assigned carrier to signal
-capabilities. A server MUST ignore a signal in any other carrier.
+an access token. The parameter suits OAuth requests, including an
+authorization URI whose HTTP fields the user agent controls. The field
+leaves the query and content of a protected resource request to the
+resource's application protocol. A client MUST use only the assigned
+carrier to signal capabilities. A server MUST ignore a signal in any other
+carrier.
 
 | Request | Carrier |
 |---|---|
@@ -1146,7 +1132,9 @@ These are proposed starting points for working group discussion.
   A capability signal communicates processing ability without expressing a
   preference for the associated behavior. A dedicated Structured Field
   permits standard List parsing and limits `Vary` to capabilities. Varying
-  on `Prefer` includes unrelated preferences in the cache key. Neither
+  on `Prefer` includes unrelated preferences in the cache key, and varying
+  on the field still includes capability values that do not affect a given
+  response. Neither
   `Prefer` nor any other HTTP field can replace the parameter on a
   browser-mediated authorization request. See
   [#35](https://github.com/mcguinness/draft-mcguinness-oauth-client-capabilities/issues/35).
