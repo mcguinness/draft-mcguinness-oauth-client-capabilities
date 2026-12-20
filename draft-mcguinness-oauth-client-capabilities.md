@@ -1042,10 +1042,10 @@ parameter cannot obtain deferral from it.
 
 ## Transaction Authorization Challenge {#txn-mapping}
 
-In {{example-protected-resource}}, `txn-challenge` could replace
-`Accept-Txn-Challenge: ?1` (Section 4.1 of {{TXN-CHALLENGE}}). An agent
-signals only if it can relay the challenge to a client that can validate
-it and present it to an authorization server.
+The value `txn-challenge`, as in {{example-protected-resource}}, could
+replace `Accept-Txn-Challenge: ?1` (Section 4.1 of {{TXN-CHALLENGE}}).
+An agent signals only if it can relay the challenge to a client that can
+validate it and present it to an authorization server.
 
 Section 4.1 of {{TXN-CHALLENGE}} lets the resource return a challenge, or a
 response requesting establishment of a binding key, only with the signal or
