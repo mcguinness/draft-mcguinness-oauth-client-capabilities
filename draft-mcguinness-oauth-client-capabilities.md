@@ -1046,9 +1046,11 @@ In {{example-protected-resource}}, `txn-challenge` could replace
 signals only if it can relay the challenge to a client that can validate
 it and present it to an authorization server.
 
-To issue a challenge or request a binding key, the resource needs either
-the signal or independent evidence of support ({{precedence}} of this
-document). Without either, it obtains the required approval another way
+Section 4.1 of {{TXN-CHALLENGE}} lets the resource return a challenge, or a
+response requesting establishment of a binding key, only with the signal or
+out-of-band knowledge of client support. That knowledge serves as independent
+evidence of support ({{precedence}} of this document). Without either, the
+resource obtains the required approval another way
 or refuses. After a challenge, it validates the resulting token against the
 transaction and any required key binding (Section 6.2 of {{TXN-CHALLENGE}}).
 
