@@ -109,7 +109,10 @@ or invalid contributes nothing. Parse the List separately. A positive
 indication in either encoding suffices. A sender relying on withdrawal
 omits both, subject to independent evidence of support. Vary on both fields
 when both affect selection, or use `Vary: *`. Existing agents keep using the
-Boolean until the resource supports the common field.
+Boolean until the resource supports the common field. A browser-based agent
+that sends both fields cross-origin needs the resource to allow both in its
+CORS preflight; if either is disallowed, the preflight fails and the request
+is not sent.
 
 Consider an agent that can relay a transaction challenge and use an
 existing sender-constrained token but cannot establish a new binding key.
