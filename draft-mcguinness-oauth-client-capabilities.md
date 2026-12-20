@@ -1067,7 +1067,7 @@ depend on both fields vary on both. If a browser-based client sends both
 fields cross-origin and the resource allows only one, the preflight fails
 and the browser does not send the request ({{field-caching}}).
 
-The resource signal does not opt a token request into deferral. If
+The field does not opt the resulting token request into deferral. If
 approval cannot complete synchronously and the client has not opted in,
 the token endpoint returns `access_denied` (Section 5.1 of
 {{TXN-CHALLENGE}}). The client can retry with the DTR opt-in.
