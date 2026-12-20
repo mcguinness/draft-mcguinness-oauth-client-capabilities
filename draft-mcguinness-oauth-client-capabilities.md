@@ -316,7 +316,9 @@ rules.
 
 A behavior that a capability enables can carry checks of its own, such as
 sender-constraining an artifact that only that behavior issues. A server MUST
-apply those checks whenever it exercises the behavior.
+apply those checks whenever it exercises the behavior. This includes a later
+request, such as a poll, that presents such an artifact without signaling
+the value.
 
 ## CAP-2: Capability Information Does Not Confer Authorization {#cap-2}
 
