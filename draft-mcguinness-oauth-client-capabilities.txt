@@ -108,51 +108,47 @@ Table of Contents
 
 1.  Introduction
 
-   OAuth 2.0 [RFC6749] extensions increasingly introduce optional
-   behaviors that require additional client processing.  An
-   authorization server implementing [DTR] can defer a token response
-   that the client then polls for.  A protected resource implementing
-   [TXN-CHALLENGE] can answer a payment request with a transaction
-   authorization challenge.  Before taking either path, the server needs
-   to know whether the client can handle the response.  Each extension
-   defines its own way for the client to say so.
+   Before deferring a token response [DTR], an authorization server
+   needs to know whether the client can poll for the result.  A
+   protected resource faces a similar question before issuing a
+   transaction authorization challenge [TXN-CHALLENGE].  Each of these
+   OAuth 2.0 [RFC6749] extensions defines its own way for the client to
+   signal support.
 
-   This specification defines a common signal that extensions can reuse.
-   A client lists the behaviors it can process on a request, using short
-   values drawn from one registry (Section 10.1).  The signal helps a
-   server avoid returning a response the client cannot process or
-   selecting an interaction the client cannot complete, while applying
-   the same authorization and security requirements.  For example, a
-   client sending a payment request to a protected resource could signal
-   that it can process a challenge with the following HTTP field, using
-   an illustrative value (Appendix B.2):
+   This specification defines a common signal.  A client can list the
+   behaviors it can process on a particular request, using values from
+   one registry (Section 10.1).  For example, a client that can handle a
+   transaction authorization challenge could send the following field
+   with a payment request.  The value is illustrative (Appendix B.2).
 
    OAuth-Client-Capabilities: txn-challenge
 
-   Whether or not the client can process a challenge, a payment that
-   requires approval still requires approval.
+   The signal helps a server avoid a response the client cannot process
+   or an interaction the client cannot complete, without changing the
+   applicable authorization and security requirements.  Here it helps
+   the resource choose how to obtain approval.  A payment that requires
+   approval still requires approval.
 
-   The signal belongs to the request, not to the client registration or
-   the access token.  A client might use the same access token for an
-   interactive operation and a background task, and can present a
-   challenge to the user only during the interactive operation.  A
-   capability associated with the registration or the token would be the
-   same in both cases.  Instances or releases sharing a client
+   A client might use the same access token for an interactive operation
+   and a background task, yet be able to present a challenge only during
+   the interactive operation.  Signaling on each request lets the client
+   express that difference.  Instances or releases sharing a client
    identifier can likewise signal different capabilities.
 
    A client sends the signal in the client_capabilities request
    parameter on authorization and token requests and in the OAuth-
    Client-Capabilities HTTP field on protected resource requests
-   (Section 5).  An extension that adopts the signal defines when its
-   behavior is useful and what a server does when the value is absent.
-   The extension reuses the list syntax, duplicate handling, and
-   metadata member.  For the field, it also reuses one name, which a
-   resource allows in CORS preflights and lists in Vary (Section 5.2.1).
-   A new value in a list does not prevent an older implementation from
-   acting on the values it recognizes, provided the list stays within
-   the limits in Section 5.3.  Servers can advertise the values they
-   recognize (Section 6), but this specification requires neither client
-   registration nor discovery.
+   (Section 5).
+
+   Extensions share the list syntax, duplicate handling, and metadata
+   member.  For protected resources, they also share one field name for
+   CORS preflights and Vary (Section 5.2.1).  Each extension defines
+   when its behavior applies and what a server does when the value is
+   absent.  Within the limits in Section 5.3, an older implementation
+   can still act on the values it recognizes when a client adds a new
+   value.  Servers can advertise the values they recognize (Section 6),
+   but this specification requires neither client registration nor
+   discovery.
 
    For the two motivating extensions alone, the common signal saves
    little, and clients could send both encodings during migration
@@ -163,9 +159,9 @@ Table of Contents
 
    This specification defines no capability values.  It does not
    negotiate protocol versions, select client preferences, or establish
-   client trust.  Existing extensions can keep their signals; Appendix B
-   illustrates how they could adopt the mechanism, and Appendix C lists
-   design choices for working group discussion.
+   client trust.  Existing extensions can keep their signals.
+   Appendix B illustrates how they could adopt the mechanism.
+   Appendix C lists design choices for working group discussion.
 
 2.  Conventions and Terminology
 
@@ -249,12 +245,6 @@ Table of Contents
    cannot wait for a deferred result in a particular operation omits
    both the advance hint and the token request opt-in described in
    Appendix B.1.
-
-   This section first defines the effective capability set
-   (Section 4.1), how a server uses it (Section 4.2), and the scope of a
-   signal (Section 4.3).  It then states three invariants, CAP-1 to CAP-
-   3, that apply to every capability and to every extension that uses
-   these signals.
 
 4.1.  Effective Capability Set
 
@@ -606,8 +596,7 @@ Table of Contents
    signal.  Those limits MUST admit any otherwise-valid signal of at
    most 4096 octets and at most 64 members, counting members before
    duplicates or unrecognized values are removed; a recipient MAY accept
-   larger signals.  The floor ensures that a list of ordinary size is
-   not lost to a recipient's capability-processing limit.
+   larger signals.
 
    A client SHOULD NOT send a signal that exceeds 4096 octets or
    contains more than 64 members, measured as specified in this section.
@@ -641,12 +630,10 @@ Table of Contents
    or reject the request using an error appropriate to the endpoint.  It
    MUST NOT process a partial list.
 
-   These limits apply to capability processing of a request that the
-   underlying protocol has received within its own limits.  They do not
-   override those limits.  Field size limits still apply, including the
-   4xx response that Section 5.4 of [RFC9110] requires for a field
-   larger than a server wishes to process.  So do limits on a URI, a
-   Request Object, or a message as a whole.
+   These limits apply to capability processing of requests received
+   within the underlying protocol's limits on URIs, Request Objects,
+   fields, and whole messages.  Section 5.4 of [RFC9110] still requires
+   a 4xx response for a field larger than the server wishes to process.
 
 6.  Capability Discovery
 
@@ -708,12 +695,11 @@ Table of Contents
    but each challenge remains subject to its own conditions for
    issuance.
 
-   A common signal is useful when multiple extensions need such
-   distinctions.  An extra response member that clients already ignore
-   rarely qualifies (Sections 4.1.2 and 5.1 of [RFC6749]).  If all
-   clients can follow a rule conditioned on server metadata, that rule
-   may suffice.  A client choosing a specific option can name it
-   directly in an extension parameter.
+   An extra response member that clients already ignore rarely qualifies
+   (Sections 4.1.2 and 5.1 of [RFC6749]).  If all clients can follow a
+   rule conditioned on server metadata, that rule may suffice.  A client
+   choosing a specific option can name it directly in an extension
+   parameter.
 
    Application features, rollout cohorts, protocol versions,
    authorization attributes, and claims of security conformance are
@@ -749,14 +735,11 @@ Table of Contents
        depends on the deployment environment, the fingerprinting risk
        (Section 9).
 
-   A server that recognizes only some of the signaled values ignores the
-   rest (Section 3).  Suppose a client signals x together with a value y
-   that modifies how x is exercised.  A server that recognizes x but not
-   y exercises x, if it does, as the definition of x describes.  Because
-   the client signals x only if it can process that behavior
-   (Section 4), it cannot rely on y to narrow the behavior.  An
-   extension defining such a combination can describe the outcome at a
-   server that recognizes only some of the values (item 5).
+   Suppose y modifies how a server exercises x (item 5).  A server that
+   recognizes x but ignores an unknown y (Section 3) can still exercise
+   x as its definition permits.  A client signaling both therefore
+   cannot rely on y to narrow the behavior it needs to support
+   (Section 4).
 
 7.3.  Naming
 
@@ -793,16 +776,13 @@ Table of Contents
    select the associated behavior.  Under CAP-3, the security properties
    of that behavior must hold in this case.
 
-   A party holding a stolen credential can assert support, obtain a
-   challenge, and relay it to another user.  Under CAP-3 the extension's
-   validation must remain effective against that party.  For a
-   transaction, approval for one operation cannot suffice for another.
-
-   A requester can influence which protocol path a server selects.  An
-   attacker can exploit this influence to induce an interaction it can
-   relay to a victim or move to another device.  Each offered path needs
-   to meet the applicable security requirements even when a malicious
-   requester induces its selection.
+   Any requester can influence which protocol path a server selects.  An
+   attacker, whether or not it holds a stolen credential, can assert
+   support, obtain a challenge, and relay it to a victim or move the
+   interaction to another device.  Every path the server offers must
+   meet the applicable security requirements even if an attacker induces
+   its selection (CAP-3).  For example, approval for one transaction
+   cannot authorize another.
 
 8.2.  Stripping and Injection
 
@@ -1199,11 +1179,10 @@ A.2.  Protected Resource Request
    the transaction challenge, because the payment requires transaction-
    specific approval.
 
-   Now suppose an operation, such as adding a payee, whose requirements
-   either a transaction approval or step-up authentication meets
-   (Section 7.1).  The resource recognizes both values, and its policy
-   prefers step-up authentication when the client can handle either
-   challenge.  It responds as follows:
+   Now suppose the resource accepts either transaction approval or step-
+   up authentication for adding a payee (Section 7.1).  It recognizes
+   both values and prefers step-up authentication when both paths are
+   available.  It responds as follows:
 
    *  txn-challenge: a transaction challenge.
 
@@ -1216,11 +1195,10 @@ A.2.  Protected Resource Request
 
 A.3.  Selecting the Parameter Source
 
-   The following cases apply Section 5.1.1 and Section 5.1.2 to the
-   illustrative advance hint in Appendix B.1.  The authorization server
-   recognizes accept-deferred-response at the authorization endpoint,
-   each request to that endpoint uses GET, and each request is otherwise
-   valid.  A Request Object that carries the value includes this member:
+   These examples apply Section 5.1.1 and Section 5.1.2 to the advance
+   hint in Appendix B.1.  Assume otherwise valid GET requests to an
+   authorization endpoint that recognizes accept-deferred-response.  A
+   Request Object can carry the hint in this member.
 
    {
      "client_capabilities": "accept-deferred-response"
@@ -1228,24 +1206,19 @@ A.3.  Selecting the Parameter Source
 
          Figure 6: Request Object member with an illustrative value
 
-   *  An authorization request without a Request Object carries
-      client_capabilities=accept-deferred-response in its query
-      component.  The request conveys the hint.
+   *  *Query only.* With no Request Object or request_uri, the query
+      parameter client_capabilities=accept-deferred-response conveys the
+      hint.
 
-   *  An authorization request carries a Request Object that omits the
-      member, and its query component carries the parameter.  A server
-      that processes the Request Object under Section 6.3 of [RFC9101]
-      uses only the Request Object, so the request conveys no hint.
-      Under OpenID Connect assembly, the query component supplies the
-      value, so the request conveys the hint.
+   *  *Request Object omits the member.* If the query carries the hint,
+      OpenID Connect assembly uses it.  Under Section 6.3 of [RFC9101],
+      only the Request Object counts, so the request conveys no hint.
 
-   *  A pushed authorization request carries a Request Object that
-      includes the member.  The authorization request that uses the
-      issued request_uri conveys the hint.
+   *  *Pushed Request Object includes the member.* The authorization
+      request using the issued request_uri conveys the hint.
 
-   *  A pushed authorization request carries no value.  A copy of the
-      parameter alongside the issued request_uri cannot add one, so the
-      authorization request conveys no hint.
+   *  *Push omits the hint.* Adding the parameter alongside the issued
+      request_uri cannot supply the missing hint.
 
 A.4.  Protected Resource Metadata
 
@@ -1268,14 +1241,12 @@ A.4.  Protected Resource Metadata
 Appendix B.  Integration with Existing Extensions
 
    These informative mappings use the -01 versions of [DTR] and
-   [TXN-CHALLENGE].  They illustrate changes each extension could
-   specify.  Neither draft currently defines these values.
+   [TXN-CHALLENGE].  Neither draft defines the proposed values.
 
 B.1.  Deferred Token Response
 
-   Section 5 of [DTR] lets the client accept deferral while the server
-   chooses whether to defer.  Two values in client_capabilities could
-   express the two current indications in completion_mode:
+   On an originating token request, client_capabilities could express
+   the two indications in completion_mode (Section 5 of [DTR]).
 
    +======================+==========================+================+
    | Existing value       | Proposed value           | Meaning        |
@@ -1295,111 +1266,75 @@ B.1.  Deferred Token Response
 
          Table 4: DTR indications on an originating token request
 
-   Under Section 5.3 of [DTR], only the first value permits deferral.
-   Although Sections 5.1 and 13.2 of [DTR] also describe
-   deferred_interactive as indicating willingness to defer, that value
-   alone cannot satisfy Section 5.3 of [DTR].  With both values, the
-   server can choose a path involving client assistance.  It returns
-   interaction_required, which Section 6.6 of [DTR] requires to carry an
-   interaction_uri, and the client can present the URI to the other
-   actor and continue polling.
+   Only accept-deferred-response permits deferral, just as deferred does
+   in Section 5.3 of [DTR].  Without this opt-in, the server does not
+   defer the response.  With it, the server can still respond
+   synchronously.  Polls carry the deferral code and neither value.
 
-   Interaction is possible without the second value: Appendix A.6 of
-   [DTR] illustrates it after the client signals only deferred, and the
-   mapping preserves that possibility.  A client that can poll but
-   cannot present an interaction, such as a background service,
-   therefore has no value that rules interaction out.  What the second
-   value makes available beyond the first is unsettled.  It becomes a
-   registration candidate only once DTR specifies how it affects path
-   selection and what a server does without it.
+   Appendix A.6 of [DTR] shows a client receiving interaction_required
+   after signaling only deferred.  The mapping preserves that
+   possibility, so a background service cannot opt in while ruling out
+   interaction.  Before registering deferred-interactive, DTR would need
+   to specify how it affects path selection and what happens in its
+   absence.
 
-   The first value can also carry the optional advance hint of
-   Section 5.2 of [DTR] on an authorization request, including via PAR
-   or a Request Object.  A hint can route a grant to review without
-   changing the preceding response or lowering assurance.  DTR could
-   also specify the hint in the form body of a device authorization
-   request (Section 3.1 of [RFC8628]).
+   accept-deferred-response could also carry the optional advance hint
+   (Section 5.2 of [DTR]) on an authorization request, including via PAR
+   or a Request Object (Appendix A.3).  DTR could also define the hint
+   for a device authorization request (Section 3.1 of [RFC8628]).  The
+   authorization challenge endpoint keeps the native hint, because
+   Sections 4.1 and 5.1 of [FIPA] do not require ignoring unknown
+   parameters.  Section 5.1 of this specification lets an extension
+   define the common parameter at another OAuth endpoint only if that
+   endpoint's specification requires ignoring unrecognized request
+   parameters.
 
-   At the authorization challenge endpoint, a hint keeps the native
-   encoding.  Section 5.1 of [FIPA] allows extension parameters, and
-   Section 4.1 of [FIPA] leaves the handling of a parameter without
-   meaning in that use case out of scope, but neither requires ignoring
-   unrecognized parameters.  Until a specification of that endpoint
-   requires ignoring them, Section 5.1 of this specification does not
-   let DTR define the common parameter there.
+   The hint can route a grant to review without changing the preceding
+   response or lowering assurance.  A client can opt in without a hint.
+   A client that sends a hint commits to the corresponding opt-in on the
+   resulting token request.  Omission causes invalid_request even if the
+   server ignored the hint for routing.  A server accepting both
+   encodings could require each hint to be repeated in its own encoding.
 
-   A hint commits the client to include the first value on the resulting
-   token request.  Omission then causes invalid_request, even if the
-   server did not act on the hint.  Without a hint the client can still
-   opt in at the token endpoint.  With no hint and no token opt-in, the
-   server responds synchronously or returns an error under the
-   originating grant.  Requests using the DTR polling grant carry
-   neither DTR value.  The deferral code identifies the continuing
-   interaction.  DTR retains its sender constraints, timers, errors,
-   callbacks, and cancellation rules.
-
-   A supporting server publishing metadata still sets
-   deferred_token_response_supported to true as Section 5.1 of [DTR]
-   requires.  That Boolean alone says nothing about the new encoding.  A
-   server accepting the mapping could list the new values in
-   client_capabilities_supported.  Clients can still opt in
-   optimistically.  A client using a legacy hint repeats the legacy opt-
-   in at the token endpoint.
-
-   For example, a server supporting both encodings could accept opt-in
-   through either parameter on the token request, while requiring each
-   preceding hint to be repeated in its own encoding.  A client that
-   sent both hints would then repeat both.  An older server ignores the
-   common parameter, so a common-only token opt-in cannot elicit
-   deferral from that server.
-
-   The first indication can move for peers adopting this mapping, and
-   the second once DTR settles its meaning.  Selection of a particular
-   completion method by the client, if introduced, would remain a DTR
-   option.  Existing peers and profiles using other modes would still
-   need their original encoding.
+   A DTR server publishing metadata still sets
+   deferred_token_response_supported to true (Section 5.1 of [DTR]).  It
+   can advertise the new encoding separately (Section 6).  An older
+   server ignores the common parameter, so a client using only that
+   parameter cannot obtain deferral from it.
 
 B.2.  Transaction Authorization Challenge
 
-   The field with the illustrative value txn-challenge, as in
-   Appendix A.2, could replace the Accept-Txn-Challenge: ?1 field of
-   Section 4.1 of [TXN-CHALLENGE].  An agent signals only when it has a
-   path to a client that can validate the challenge and present it to an
-   authorization server.  The value also permits a response requesting
-   establishment of a binding key (Section 4.1 of [TXN-CHALLENGE]).  The
-   value's definition would therefore need to specify when the sender of
-   the request must be able to establish one, including when the request
-   already supplies a binding key.  After key establishment, an agent
-   relying on the field signals again when it retries to obtain a
-   challenge.
+   The value txn-challenge, as in Appendix A.2, could replace Accept-
+   Txn-Challenge: ?1 (Section 4.1 of [TXN-CHALLENGE]).  An agent signals
+   only if it can relay the challenge to a client that can validate it
+   and present it to an authorization server.
 
-   Without the value, the resource can still use the out-of-band
-   knowledge of client support that Section 4.1 of [TXN-CHALLENGE]
-   allows.  That knowledge serves as independent evidence of support
-   (Section 4.1 of this document).  Without either basis, the resource
-   sends neither a transaction challenge nor a request to establish a
-   binding key (Section 4.1 of [TXN-CHALLENGE]).  Under Section 4.2 of
-   this document, it obtains the required authorization another way or
-   refuses.  A challenge still requires validation of the resulting
-   token against the transaction and any required key binding
+   Section 4.1 of [TXN-CHALLENGE] lets the resource return a challenge,
+   or a response requesting establishment of a binding key, only with
+   the signal or out-of-band knowledge of client support.  That
+   knowledge serves as independent evidence of support (Section 4.1 of
+   this document).  Without either, the resource obtains the required
+   approval another way or refuses.  After a challenge, it validates the
+   resulting token against the transaction and any required key binding
    (Section 6.2 of [TXN-CHALLENGE]).
 
-   During migration a resource could recognize either an affirmative
-   legacy field or the new value.  Under Section 4.1 of [TXN-CHALLENGE],
-   a false legacy field has the same effect as omission.  It cannot
-   cancel the new value.  A response that depends on both fields varies
-   on both.  A browser-based client that sends both fields on a cross-
-   origin request needs the resource to allow both in its CORS
-   preflight.  If the resource allows only one, the preflight fails and
-   the browser does not send the request (Section 5.2.1).
+   The definition of txn-challenge would need to say when the sender
+   must be able to establish a binding key, including when the request
+   already supplies one.  An agent relying on the field signals again
+   when it retries to obtain a challenge after key establishment.
 
-   The field says nothing about deferral at the token endpoint.  That
-   request uses DTR's own opt-in rules.  Grant discovery and the DTR
-   metadata required by Section 5.3 of [TXN-CHALLENGE] remain separate
-   from resource metadata.  If the client has not opted in to deferral
-   and approval cannot complete synchronously, the token endpoint
-   returns access_denied under Section 5.1 of [TXN-CHALLENGE].  The
-   client can retry with the DTR opt-in.
+   During migration, either positive indication could suffice.  A false
+   legacy field has the same effect as omission (Section 4.1 of
+   [TXN-CHALLENGE]), so it cannot cancel the new value.  Responses that
+   depend on both fields vary on both.  If a browser-based client sends
+   both fields cross-origin and the resource allows only one, the
+   preflight fails and the browser does not send the request
+   (Section 5.2.1).
+
+   The field does not opt the resulting token request into deferral.  If
+   approval cannot complete synchronously and the client has not opted
+   in, the token endpoint returns access_denied (Section 5.1 of
+   [TXN-CHALLENGE]).  The client can retry with the DTR opt-in.
 
 Appendix C.  Design Alternatives and Open Issues
 

@@ -1313,58 +1313,54 @@ changing that requirement or authorizing access.<a href="#section-abstract-1" cl
       <h2 id="name-introduction">
 <a href="#section-1" class="section-number selfRef">1. </a><a href="#name-introduction" class="section-name selfRef">Introduction</a>
       </h2>
-<p id="section-1-1">OAuth 2.0 <span>[<a href="#RFC6749" class="cite xref">RFC6749</a>]</span> extensions increasingly introduce optional behaviors
-that require additional client processing. An authorization server implementing
-<span>[<a href="#DTR" class="cite xref">DTR</a>]</span> can defer a token response that the client then polls for. A protected
-resource implementing <span>[<a href="#TXN-CHALLENGE" class="cite xref">TXN-CHALLENGE</a>]</span> can answer a payment request with a
-transaction authorization challenge. Before taking either path, the server
-needs to know whether the client can handle the response. Each extension
-defines its own way for the client to say so.<a href="#section-1-1" class="pilcrow">¶</a></p>
-<p id="section-1-2">This specification defines a common signal that extensions can reuse.
-A client lists the behaviors it can process on a request, using short values
-drawn from one registry (<a href="#iana-registry" class="auto internal xref">Section 10.1</a>). The signal helps a server avoid
-returning a response the client cannot process or selecting an interaction
-the client cannot complete, while applying the same authorization and
-security requirements. For example, a client sending a payment request to a
-protected resource could signal that it can process a challenge with the
-following HTTP field, using an illustrative value (<a href="#txn-mapping" class="auto internal xref">Appendix B.2</a>):<a href="#section-1-2" class="pilcrow">¶</a></p>
+<p id="section-1-1">Before deferring a token response <span>[<a href="#DTR" class="cite xref">DTR</a>]</span>, an authorization server
+needs to know whether the client can poll for the result. A protected
+resource faces a similar question before issuing a transaction
+authorization challenge <span>[<a href="#TXN-CHALLENGE" class="cite xref">TXN-CHALLENGE</a>]</span>. Each of these OAuth 2.0
+<span>[<a href="#RFC6749" class="cite xref">RFC6749</a>]</span> extensions defines its own way for the client to signal
+support.<a href="#section-1-1" class="pilcrow">¶</a></p>
+<p id="section-1-2">This specification defines a common signal. A client can list the
+behaviors it can process on a particular request, using values from
+one registry (<a href="#iana-registry" class="auto internal xref">Section 10.1</a>). For example, a client that can handle a
+transaction authorization challenge could send the following field with
+a payment request. The value is illustrative (<a href="#txn-mapping" class="auto internal xref">Appendix B.2</a>).<a href="#section-1-2" class="pilcrow">¶</a></p>
 <div class="alignLeft art-text artwork" id="section-1-3">
 <pre>
 OAuth-Client-Capabilities: txn-challenge
 </pre><a href="#section-1-3" class="pilcrow">¶</a>
 </div>
-<p id="section-1-4">Whether or not the client can process a challenge, a payment that requires
-approval still requires approval.<a href="#section-1-4" class="pilcrow">¶</a></p>
-<p id="section-1-5">The signal belongs to the request, not to the client registration or the
-access token. A client might use the same access token for an interactive
-operation and a background task, and can present a challenge to the user
-only during the interactive operation. A capability associated with the
-registration or the token would be the same in both cases. Instances or
-releases sharing a client identifier can likewise signal different
-capabilities.<a href="#section-1-5" class="pilcrow">¶</a></p>
+<p id="section-1-4">The signal helps a server avoid a response the client cannot process or an
+interaction the client cannot complete, without changing the applicable
+authorization and security requirements. Here it helps the resource choose
+how to obtain approval. A payment that requires approval still requires
+approval.<a href="#section-1-4" class="pilcrow">¶</a></p>
+<p id="section-1-5">A client might use the same access token for an interactive operation
+and a background task, yet be able to present a challenge only during
+the interactive operation. Signaling on each request lets the client
+express that difference. Instances or releases sharing a client
+identifier can likewise signal different capabilities.<a href="#section-1-5" class="pilcrow">¶</a></p>
 <p id="section-1-6">A client sends the signal in the <code>client_capabilities</code> request parameter on
 authorization and token requests and in the <code>OAuth-Client-Capabilities</code> HTTP
-field on protected resource requests (<a href="#carriers" class="auto internal xref">Section 5</a>). An extension that
-adopts the signal defines when its behavior is useful and what a server
-does when the value is absent. The extension reuses the list syntax,
-duplicate handling, and metadata member. For the field, it also reuses one
-name, which a resource allows in CORS preflights and lists in <code>Vary</code>
-(<a href="#field-caching" class="auto internal xref">Section 5.2.1</a>). A new value in a list does not prevent an older
-implementation from acting on the values it recognizes, provided the list
-stays within the limits in <a href="#limits" class="auto internal xref">Section 5.3</a>. Servers can advertise the values
-they recognize (<a href="#discovery" class="auto internal xref">Section 6</a>), but this specification requires neither
-client registration nor discovery.<a href="#section-1-6" class="pilcrow">¶</a></p>
-<p id="section-1-7">For the two motivating extensions alone, the common signal saves little,
+field on protected resource requests (<a href="#carriers" class="auto internal xref">Section 5</a>).<a href="#section-1-6" class="pilcrow">¶</a></p>
+<p id="section-1-7">Extensions share the list syntax, duplicate handling, and metadata member.
+For protected resources, they also share one field name for CORS preflights
+and <code>Vary</code> (<a href="#field-caching" class="auto internal xref">Section 5.2.1</a>). Each extension defines when its behavior
+applies and what a server does when the value is absent. Within the
+limits in <a href="#limits" class="auto internal xref">Section 5.3</a>, an older implementation can still act on the values
+it recognizes when a client adds a new value. Servers can advertise the
+values they recognize (<a href="#discovery" class="auto internal xref">Section 6</a>), but this specification requires
+neither client registration nor discovery.<a href="#section-1-7" class="pilcrow">¶</a></p>
+<p id="section-1-8">For the two motivating extensions alone, the common signal saves little,
 and clients could send both encodings during migration (<a href="#existing-drafts" class="auto internal xref">Appendix B</a>).
 The benefit grows as other extensions reuse the registry and the
 eligibility criteria (<a href="#eligibility" class="auto internal xref">Section 7.1</a>). <a href="#example-protected-resource" class="auto internal xref">Appendix A.2</a> shows
 one field signaling that a client can handle either a transaction
-authorization challenge or a step-up challenge.<a href="#section-1-7" class="pilcrow">¶</a></p>
-<p id="section-1-8">This specification defines no capability values. It does not negotiate
+authorization challenge or a step-up challenge.<a href="#section-1-8" class="pilcrow">¶</a></p>
+<p id="section-1-9">This specification defines no capability values. It does not negotiate
 protocol versions, select client preferences, or establish client trust.
-Existing extensions can keep their signals; <a href="#existing-drafts" class="auto internal xref">Appendix B</a> illustrates
-how they could adopt the mechanism, and <a href="#rationale" class="auto internal xref">Appendix C</a> lists design choices
-for working group discussion.<a href="#section-1-8" class="pilcrow">¶</a></p>
+Existing extensions can keep their signals. <a href="#existing-drafts" class="auto internal xref">Appendix B</a> illustrates
+how they could adopt the mechanism. <a href="#rationale" class="auto internal xref">Appendix C</a> lists design choices
+for working group discussion.<a href="#section-1-9" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="terms">
@@ -1477,10 +1473,6 @@ beyond what their specifications define (<a href="#extension-contents" class="au
 For example, a client that supports deferred responses but cannot wait
 for a deferred result in a particular operation omits both the advance
 hint and the token request opt-in described in <a href="#dtr-mapping" class="auto internal xref">Appendix B.1</a>.<a href="#section-4-2" class="pilcrow">¶</a></p>
-<p id="section-4-3">This section first defines the effective capability set (<a href="#precedence" class="auto internal xref">Section 4.1</a>),
-how a server uses it (<a href="#server-behavior" class="auto internal xref">Section 4.2</a>), and the scope of a signal
-(<a href="#signal-scope" class="auto internal xref">Section 4.3</a>). It then states three invariants, CAP-1 to CAP-3, that
-apply to every capability and to every extension that uses these signals.<a href="#section-4-3" class="pilcrow">¶</a></p>
 <div id="precedence">
 <section id="section-4.1">
         <h3 id="name-effective-capability-set">
@@ -1872,9 +1864,7 @@ DPoP.<a href="#section-5.2.1-6" class="pilcrow">¶</a></p>
 <p id="section-5.3-1">Servers <span class="bcp14">MUST</span> bound the input size and resources consumed parsing a signal.
 Those limits <span class="bcp14">MUST</span> admit any otherwise-valid signal of at most 4096 octets and
 at most 64 members, counting members before duplicates or unrecognized values
-are removed; a recipient <span class="bcp14">MAY</span> accept larger signals. The floor ensures that a
-list of ordinary size is not lost to a recipient's capability-processing
-limit.<a href="#section-5.3-1" class="pilcrow">¶</a></p>
+are removed; a recipient <span class="bcp14">MAY</span> accept larger signals.<a href="#section-5.3-1" class="pilcrow">¶</a></p>
 <p id="section-5.3-2">A client <span class="bcp14">SHOULD NOT</span> send a signal that exceeds 4096 octets or contains more
 than 64 members, measured as specified in this section.<a href="#section-5.3-2" class="pilcrow">¶</a></p>
 <p id="section-5.3-3">The octets counted are those of the carrier's value, excluding its name and
@@ -1912,11 +1902,11 @@ List.<a href="#section-5.3-5" class="pilcrow">¶</a></p>
 <p id="section-5.3-6">On exceeding a limit, a server <span class="bcp14">MUST</span> treat the entire signal as absent or
 reject the request using an error appropriate to the endpoint. It <span class="bcp14">MUST NOT</span>
 process a partial list.<a href="#section-5.3-6" class="pilcrow">¶</a></p>
-<p id="section-5.3-7">These limits apply to capability processing of a request that the underlying
-protocol has received within its own limits. They do not override those
-limits. Field size limits still apply, including the 4xx response that
-<span><a href="https://rfc-editor.org/rfc/rfc9110#section-5.4" class="relref">Section 5.4</a> of [<a href="#RFC9110" class="cite xref">RFC9110</a>]</span> requires for a field larger than a server wishes
-to process. So do limits on a URI, a Request Object, or a message as a whole.<a href="#section-5.3-7" class="pilcrow">¶</a></p>
+<p id="section-5.3-7">These limits apply to capability processing of requests received within
+the underlying protocol's limits on URIs, Request Objects, fields, and whole
+messages.
+<span><a href="https://rfc-editor.org/rfc/rfc9110#section-5.4" class="relref">Section 5.4</a> of [<a href="#RFC9110" class="cite xref">RFC9110</a>]</span> still requires a 4xx response for a field
+larger than the server wishes to process.<a href="#section-5.3-7" class="pilcrow">¶</a></p>
 </section>
 </div>
 </section>
@@ -1993,8 +1983,7 @@ authentication context, so a client that ignores it can obtain another token
 that fails the same check. A resource can offer multiple challenges in one
 response (<span><a href="https://rfc-editor.org/rfc/rfc9110#section-11.6.1" class="relref">Section 11.6.1</a> of [<a href="#RFC9110" class="cite xref">RFC9110</a>]</span>), but each challenge remains subject
 to its own conditions for issuance.<a href="#section-7.1-5" class="pilcrow">¶</a></p>
-<p id="section-7.1-6">A common signal is useful when multiple extensions need such distinctions.
-An extra response member that clients already ignore rarely qualifies
+<p id="section-7.1-6">An extra response member that clients already ignore rarely qualifies
 (Sections 4.1.2 and 5.1 of <span>[<a href="#RFC6749" class="cite xref">RFC6749</a>]</span>). If all clients can follow a rule
 conditioned on server metadata, that rule may suffice. A client choosing a
 specific option can name it directly in an extension parameter.<a href="#section-7.1-6" class="pilcrow">¶</a></p>
@@ -2040,14 +2029,10 @@ resource costs, and, for a signal that depends on the deployment
 environment, the fingerprinting risk (<a href="#privacy-considerations" class="auto internal xref">Section 9</a>).<a href="#section-7.2-2.7.1" class="pilcrow">¶</a></p>
 </li>
         </ol>
-<p id="section-7.2-3">A server that recognizes only some of the signaled values ignores the rest
-(<a href="#values" class="auto internal xref">Section 3</a>). Suppose a client signals <code>x</code> together with a value <code>y</code> that
-modifies how <code>x</code> is exercised. A server that recognizes <code>x</code> but not <code>y</code>
-exercises <code>x</code>, if it does, as the definition of <code>x</code> describes. Because the
-client signals <code>x</code> only if it can process that behavior (<a href="#invariants" class="auto internal xref">Section 4</a>),
-it cannot rely on <code>y</code> to narrow the behavior. An extension defining such a
-combination can describe the outcome at a server that recognizes only some
-of the values (item 5).<a href="#section-7.2-3" class="pilcrow">¶</a></p>
+<p id="section-7.2-3">Suppose <code>y</code> modifies how a server exercises <code>x</code> (item 5). A server that
+recognizes <code>x</code> but ignores an unknown <code>y</code> (<a href="#values" class="auto internal xref">Section 3</a>) can still exercise
+<code>x</code> as its definition permits. A client signaling both therefore cannot
+rely on <code>y</code> to narrow the behavior it needs to support (<a href="#invariants" class="auto internal xref">Section 4</a>).<a href="#section-7.2-3" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="naming">
@@ -2091,14 +2076,12 @@ sender choose its own privileges or bypass a check (CAP-2 and CAP-1).<a href="#s
 support with a public client identifier alone, any party presenting that
 identifier can cause the server to select the associated behavior. Under
 CAP-3, the security properties of that behavior must hold in this case.<a href="#section-8.1-2" class="pilcrow">¶</a></p>
-<p id="section-8.1-3">A party holding a stolen credential can assert support, obtain a challenge,
-and relay it to another user. Under CAP-3 the extension's validation must
-remain effective against that party. For a transaction, approval for one
-operation cannot suffice for another.<a href="#section-8.1-3" class="pilcrow">¶</a></p>
-<p id="section-8.1-4">A requester can influence which protocol path a server selects. An attacker
-can exploit this influence to induce an interaction it can relay to a victim
-or move to another device. Each offered path needs to meet the applicable
-security requirements even when a malicious requester induces its selection.<a href="#section-8.1-4" class="pilcrow">¶</a></p>
+<p id="section-8.1-3">Any requester can influence which protocol path a server selects. An
+attacker, whether or not it holds a stolen credential, can assert support,
+obtain a challenge, and relay it to a victim or move the interaction to
+another device. Every path the server offers must meet the applicable security
+requirements even if an attacker induces its selection (CAP-3). For
+example, approval for one transaction cannot authorize another.<a href="#section-8.1-3" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="downgrade">
@@ -2620,11 +2603,10 @@ OAuth-Client-Capabilities: txn-challenge, step-up
 and offers the same challenge. If it recognizes both, it still offers the
 transaction challenge, because the payment requires transaction-specific
 approval.<a href="#appendix-A.2-7" class="pilcrow">¶</a></p>
-<p id="appendix-A.2-8">Now suppose an operation, such as adding a payee, whose requirements
-either a transaction approval or step-up authentication meets
-(<a href="#eligibility" class="auto internal xref">Section 7.1</a>). The resource recognizes both values, and its policy
-prefers step-up authentication when the client can handle either
-challenge. It responds as follows:<a href="#appendix-A.2-8" class="pilcrow">¶</a></p>
+<p id="appendix-A.2-8">Now suppose the resource accepts either transaction approval or step-up
+authentication for adding a payee (<a href="#eligibility" class="auto internal xref">Section 7.1</a>). It recognizes both
+values and prefers step-up authentication when both paths are available.
+It responds as follows:<a href="#appendix-A.2-8" class="pilcrow">¶</a></p>
 <ul class="normal">
 <li class="normal" id="appendix-A.2-9.1">
             <p id="appendix-A.2-9.1.1"><code>txn-challenge</code>: a transaction challenge.<a href="#appendix-A.2-9.1.1" class="pilcrow">¶</a></p>
@@ -2647,11 +2629,10 @@ request if no path meets its requirements (<a href="#server-behavior" class="aut
         <h3 id="name-selecting-the-parameter-sou">
 <a href="#appendix-A.3" class="section-number selfRef">A.3. </a><a href="#name-selecting-the-parameter-sou" class="section-name selfRef">Selecting the Parameter Source</a>
         </h3>
-<p id="appendix-A.3-1">The following cases apply <a href="#param-processing" class="auto internal xref">Section 5.1.1</a> and <a href="#param-assembly" class="auto internal xref">Section 5.1.2</a> to
-the illustrative advance hint in <a href="#dtr-mapping" class="auto internal xref">Appendix B.1</a>. The authorization server
-recognizes <code>accept-deferred-response</code> at the authorization endpoint, each
-request to that endpoint uses GET, and each request is otherwise valid. A
-Request Object that carries the value includes this member:<a href="#appendix-A.3-1" class="pilcrow">¶</a></p>
+<p id="appendix-A.3-1">These examples apply <a href="#param-processing" class="auto internal xref">Section 5.1.1</a> and <a href="#param-assembly" class="auto internal xref">Section 5.1.2</a> to
+the advance hint in <a href="#dtr-mapping" class="auto internal xref">Appendix B.1</a>. Assume otherwise valid GET requests
+to an authorization endpoint that recognizes <code>accept-deferred-response</code>.
+A Request Object can carry the hint in this member.<a href="#appendix-A.3-1" class="pilcrow">¶</a></p>
 <span id="name-request-object-member-with-"></span><figure id="figure-6">
           <div class="lang-json sourcecode" id="appendix-A.3-2.1">
 <pre>
@@ -2665,26 +2646,21 @@ Request Object that carries the value includes this member:<a href="#appendix-A.
           </figcaption></figure>
 <ul class="normal">
 <li class="normal" id="appendix-A.3-3.1">
-            <p id="appendix-A.3-3.1.1">An authorization request without a Request Object carries
-<code>client_capabilities=accept-deferred-response</code> in its query component.
-The request conveys the hint.<a href="#appendix-A.3-3.1.1" class="pilcrow">¶</a></p>
+            <p id="appendix-A.3-3.1.1"><strong>Query only.</strong> With no Request Object or <code>request_uri</code>, the query
+parameter <code>client_capabilities=accept-deferred-response</code> conveys the hint.<a href="#appendix-A.3-3.1.1" class="pilcrow">¶</a></p>
 </li>
           <li class="normal" id="appendix-A.3-3.2">
-            <p id="appendix-A.3-3.2.1">An authorization request carries a Request Object that omits the member,
-and its query component carries the parameter. A server that processes
-the Request Object under <span><a href="https://rfc-editor.org/rfc/rfc9101#section-6.3" class="relref">Section 6.3</a> of [<a href="#RFC9101" class="cite xref">RFC9101</a>]</span> uses only the Request
-Object, so the request conveys no hint. Under OpenID Connect assembly,
-the query component supplies the value, so the request conveys the hint.<a href="#appendix-A.3-3.2.1" class="pilcrow">¶</a></p>
+            <p id="appendix-A.3-3.2.1"><strong>Request Object omits the member.</strong> If the query carries the hint,
+OpenID Connect assembly uses it. Under <span><a href="https://rfc-editor.org/rfc/rfc9101#section-6.3" class="relref">Section 6.3</a> of [<a href="#RFC9101" class="cite xref">RFC9101</a>]</span>,
+only the Request Object counts, so the request conveys no hint.<a href="#appendix-A.3-3.2.1" class="pilcrow">¶</a></p>
 </li>
           <li class="normal" id="appendix-A.3-3.3">
-            <p id="appendix-A.3-3.3.1">A pushed authorization request carries a Request Object that includes
-the member. The authorization request that uses the issued <code>request_uri</code>
-conveys the hint.<a href="#appendix-A.3-3.3.1" class="pilcrow">¶</a></p>
+            <p id="appendix-A.3-3.3.1"><strong>Pushed Request Object includes the member.</strong> The authorization
+request using the issued <code>request_uri</code> conveys the hint.<a href="#appendix-A.3-3.3.1" class="pilcrow">¶</a></p>
 </li>
           <li class="normal" id="appendix-A.3-3.4">
-            <p id="appendix-A.3-3.4.1">A pushed authorization request carries no value. A copy of the parameter
-alongside the issued <code>request_uri</code> cannot add one, so the authorization
-request conveys no hint.<a href="#appendix-A.3-3.4.1" class="pilcrow">¶</a></p>
+            <p id="appendix-A.3-3.4.1"><strong>Push omits the hint.</strong> Adding the parameter alongside the issued
+<code>request_uri</code> cannot supply the missing hint.<a href="#appendix-A.3-3.4.1" class="pilcrow">¶</a></p>
 </li>
         </ul>
 </section>
@@ -2723,16 +2699,14 @@ says nothing about deferral at the token endpoint.<a href="#appendix-A.4-3" clas
 <a href="#appendix-B" class="section-number selfRef">Appendix B. </a><a href="#name-integration-with-existing-e" class="section-name selfRef">Integration with Existing Extensions</a>
       </h2>
 <p id="appendix-B-1">These informative mappings use the -01 versions of <span>[<a href="#DTR" class="cite xref">DTR</a>]</span> and
-<span>[<a href="#TXN-CHALLENGE" class="cite xref">TXN-CHALLENGE</a>]</span>. They illustrate changes each extension could specify.
-Neither draft currently defines these values.<a href="#appendix-B-1" class="pilcrow">¶</a></p>
+<span>[<a href="#TXN-CHALLENGE" class="cite xref">TXN-CHALLENGE</a>]</span>. Neither draft defines the proposed values.<a href="#appendix-B-1" class="pilcrow">¶</a></p>
 <div id="dtr-mapping">
 <section id="appendix-B.1">
         <h3 id="name-deferred-token-response">
 <a href="#appendix-B.1" class="section-number selfRef">B.1. </a><a href="#name-deferred-token-response" class="section-name selfRef">Deferred Token Response</a>
         </h3>
-<p id="appendix-B.1-1">Section 5 of <span>[<a href="#DTR" class="cite xref">DTR</a>]</span> lets the client accept deferral while the server
-chooses whether to defer. Two values in <code>client_capabilities</code> could express
-the two current indications in <code>completion_mode</code>:<a href="#appendix-B.1-1" class="pilcrow">¶</a></p>
+<p id="appendix-B.1-1">On an originating token request, <code>client_capabilities</code> could express
+the two indications in <code>completion_mode</code> (Section 5 of <span>[<a href="#DTR" class="cite xref">DTR</a>]</span>).<a href="#appendix-B.1-1" class="pilcrow">¶</a></p>
 <span id="name-dtr-indications-on-an-origi"></span><table class="center" id="table-4">
           <caption>
 <a href="#table-4" class="selfRef">Table 4</a>:
@@ -2766,55 +2740,35 @@ the two current indications in <code>completion_mode</code>:<a href="#appendix-B
             </tr>
           </tbody>
         </table>
-<p id="appendix-B.1-3">Under Section 5.3 of <span>[<a href="#DTR" class="cite xref">DTR</a>]</span>, only the first value permits deferral.
-Although Sections 5.1 and 13.2 of <span>[<a href="#DTR" class="cite xref">DTR</a>]</span> also describe <code>deferred_interactive</code>
-as indicating willingness to defer, that value alone cannot satisfy
-Section 5.3 of <span>[<a href="#DTR" class="cite xref">DTR</a>]</span>. With both values, the server can choose a path
-involving client assistance. It returns <code>interaction_required</code>, which
-Section 6.6 of <span>[<a href="#DTR" class="cite xref">DTR</a>]</span> requires to carry an <code>interaction_uri</code>, and the client
-can present the URI to the other actor and continue polling.<a href="#appendix-B.1-3" class="pilcrow">¶</a></p>
-<p id="appendix-B.1-4">Interaction is possible without the second value: Appendix A.6 of <span>[<a href="#DTR" class="cite xref">DTR</a>]</span>
-illustrates it after the client signals only <code>deferred</code>, and the mapping
-preserves that possibility. A client that can poll but cannot present an
-interaction, such as a background service, therefore has no value that
-rules interaction out. What the second value makes available beyond the
-first is unsettled. It becomes a registration candidate only once DTR
-specifies how it affects path selection and what a server does without it.<a href="#appendix-B.1-4" class="pilcrow">¶</a></p>
-<p id="appendix-B.1-5">The first value can also carry the optional advance hint of Section 5.2
-of <span>[<a href="#DTR" class="cite xref">DTR</a>]</span> on an authorization request, including via PAR or a Request
-Object. A hint can route a grant to review without changing the preceding
-response or lowering assurance. DTR could also specify the hint in the form
-body of a device authorization request (<span><a href="https://rfc-editor.org/rfc/rfc8628#section-3.1" class="relref">Section 3.1</a> of [<a href="#RFC8628" class="cite xref">RFC8628</a>]</span>).<a href="#appendix-B.1-5" class="pilcrow">¶</a></p>
-<p id="appendix-B.1-6">At the authorization challenge endpoint, a hint keeps the native encoding.
-Section 5.1 of <span>[<a href="#FIPA" class="cite xref">FIPA</a>]</span> allows extension parameters, and Section 4.1 of
-<span>[<a href="#FIPA" class="cite xref">FIPA</a>]</span> leaves the handling of a parameter without meaning in that use case
-out of scope, but neither requires ignoring unrecognized parameters. Until a
-specification of that endpoint requires ignoring them, <a href="#param" class="auto internal xref">Section 5.1</a> of this
-specification does not let DTR define the common parameter there.<a href="#appendix-B.1-6" class="pilcrow">¶</a></p>
-<p id="appendix-B.1-7">A hint commits the client to include the first value on the resulting
-token request. Omission then causes <code>invalid_request</code>, even if the server
-did not act on the hint. Without a hint the client can still opt in at
-the token endpoint. With no hint and no token opt-in, the server responds
-synchronously or returns an error under the originating grant. Requests
-using the DTR polling grant carry neither DTR value. The deferral code
-identifies the continuing interaction. DTR retains its sender constraints,
-timers, errors, callbacks, and cancellation rules.<a href="#appendix-B.1-7" class="pilcrow">¶</a></p>
-<p id="appendix-B.1-8">A supporting server publishing metadata still sets
-<code>deferred_token_response_supported</code> to true as Section 5.1 of <span>[<a href="#DTR" class="cite xref">DTR</a>]</span>
-requires. That Boolean alone says nothing about the new encoding. A server
-accepting the mapping could list the new values in
-<code>client_capabilities_supported</code>. Clients can still opt in optimistically.
-A client using a legacy hint repeats the legacy opt-in at the token endpoint.<a href="#appendix-B.1-8" class="pilcrow">¶</a></p>
-<p id="appendix-B.1-9">For example, a server supporting both encodings could accept opt-in through
-either parameter on the token request, while requiring each preceding hint
-to be repeated in its own encoding. A client that sent both hints would
-then repeat both. An older server ignores the common parameter, so a
-common-only token opt-in cannot elicit deferral from that server.<a href="#appendix-B.1-9" class="pilcrow">¶</a></p>
-<p id="appendix-B.1-10">The first indication can move for peers adopting this mapping, and the
-second once DTR settles its meaning.
-Selection of a particular completion method by the client, if introduced,
-would remain a DTR option. Existing peers and profiles using other modes
-would still need their original encoding.<a href="#appendix-B.1-10" class="pilcrow">¶</a></p>
+<p id="appendix-B.1-3">Only <code>accept-deferred-response</code> permits deferral, just as <code>deferred</code>
+does in Section 5.3 of <span>[<a href="#DTR" class="cite xref">DTR</a>]</span>. Without this opt-in, the server does not
+defer the response. With it, the server can still respond synchronously.
+Polls carry the deferral code and neither value.<a href="#appendix-B.1-3" class="pilcrow">¶</a></p>
+<p id="appendix-B.1-4">Appendix A.6 of <span>[<a href="#DTR" class="cite xref">DTR</a>]</span> shows a client receiving <code>interaction_required</code>
+after signaling only <code>deferred</code>. The mapping preserves that possibility,
+so a background service cannot opt in while ruling out interaction.
+Before registering <code>deferred-interactive</code>, DTR would need to specify
+how it affects path selection and what happens in its absence.<a href="#appendix-B.1-4" class="pilcrow">¶</a></p>
+<p id="appendix-B.1-5"><code>accept-deferred-response</code> could also carry the optional advance
+hint (Section 5.2 of <span>[<a href="#DTR" class="cite xref">DTR</a>]</span>) on an authorization request, including via PAR
+or a Request Object (<a href="#example-sources" class="auto internal xref">Appendix A.3</a>). DTR could also define the hint for
+a device authorization request (<span><a href="https://rfc-editor.org/rfc/rfc8628#section-3.1" class="relref">Section 3.1</a> of [<a href="#RFC8628" class="cite xref">RFC8628</a>]</span>). The authorization
+challenge endpoint keeps the native hint, because Sections 4.1 and 5.1 of
+<span>[<a href="#FIPA" class="cite xref">FIPA</a>]</span> do not require ignoring unknown parameters. <a href="#param" class="auto internal xref">Section 5.1</a> of this
+specification lets an extension define the common parameter at another OAuth
+endpoint only if that endpoint's specification requires ignoring
+unrecognized request parameters.<a href="#appendix-B.1-5" class="pilcrow">¶</a></p>
+<p id="appendix-B.1-6">The hint can route a grant to review without changing the preceding
+response or lowering assurance. A client can opt in without a hint.
+A client that sends a hint commits to the corresponding opt-in on the
+resulting token request. Omission causes <code>invalid_request</code> even if the
+server ignored the hint for routing. A server accepting both encodings
+could require each hint to be repeated in its own encoding.<a href="#appendix-B.1-6" class="pilcrow">¶</a></p>
+<p id="appendix-B.1-7">A DTR server publishing metadata still sets
+<code>deferred_token_response_supported</code> to true (Section 5.1 of <span>[<a href="#DTR" class="cite xref">DTR</a>]</span>).
+It can advertise the new encoding separately (<a href="#discovery" class="auto internal xref">Section 6</a>). An older
+server ignores the common parameter, so a client using only that
+parameter cannot obtain deferral from it.<a href="#appendix-B.1-7" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="txn-mapping">
@@ -2822,39 +2776,31 @@ would still need their original encoding.<a href="#appendix-B.1-10" class="pilcr
         <h3 id="name-transaction-authorization-c">
 <a href="#appendix-B.2" class="section-number selfRef">B.2. </a><a href="#name-transaction-authorization-c" class="section-name selfRef">Transaction Authorization Challenge</a>
         </h3>
-<p id="appendix-B.2-1">The field with the illustrative value <code>txn-challenge</code>, as in
-<a href="#example-protected-resource" class="auto internal xref">Appendix A.2</a>, could replace the <code>Accept-Txn-Challenge: ?1</code>
-field of Section 4.1 of <span>[<a href="#TXN-CHALLENGE" class="cite xref">TXN-CHALLENGE</a>]</span>.
-An agent signals only when it has a path to a client that can validate the
-challenge and present it to an authorization server. The value also permits
-a response requesting establishment of a binding key (Section 4.1 of
-<span>[<a href="#TXN-CHALLENGE" class="cite xref">TXN-CHALLENGE</a>]</span>). The value's definition would therefore need to specify
-when the sender of the request must be able to establish one, including when
-the request already supplies a binding key. After key establishment, an agent
-relying on the field signals again when it retries to obtain a challenge.<a href="#appendix-B.2-1" class="pilcrow">¶</a></p>
-<p id="appendix-B.2-2">Without the value, the resource can still use the out-of-band knowledge of
-client support that Section 4.1 of <span>[<a href="#TXN-CHALLENGE" class="cite xref">TXN-CHALLENGE</a>]</span> allows. That knowledge
-serves as independent evidence of support (<a href="#precedence" class="auto internal xref">Section 4.1</a> of this document).
-Without either basis, the resource sends neither a transaction challenge nor
-a request to establish a binding key (Section 4.1 of <span>[<a href="#TXN-CHALLENGE" class="cite xref">TXN-CHALLENGE</a>]</span>).
-Under <a href="#server-behavior" class="auto internal xref">Section 4.2</a> of this document, it obtains the required
-authorization another way or refuses. A challenge still requires
-validation of the resulting token against the transaction and any required
-key binding (Section 6.2 of <span>[<a href="#TXN-CHALLENGE" class="cite xref">TXN-CHALLENGE</a>]</span>).<a href="#appendix-B.2-2" class="pilcrow">¶</a></p>
-<p id="appendix-B.2-3">During migration a resource could recognize either an affirmative legacy
-field or the new value. Under Section 4.1 of <span>[<a href="#TXN-CHALLENGE" class="cite xref">TXN-CHALLENGE</a>]</span>, a false
-legacy field has the same effect as omission. It cannot cancel the new
-value. A response that depends on both fields varies on both. A
-browser-based client that sends both fields on a cross-origin request
-needs the resource to allow both in its CORS preflight. If the resource
-allows only one, the preflight fails and the browser does not send the
-request (<a href="#field-caching" class="auto internal xref">Section 5.2.1</a>).<a href="#appendix-B.2-3" class="pilcrow">¶</a></p>
-<p id="appendix-B.2-4">The field says nothing about deferral at the token endpoint. That request
-uses DTR's own opt-in rules. Grant discovery and the DTR metadata required
-by Section 5.3 of <span>[<a href="#TXN-CHALLENGE" class="cite xref">TXN-CHALLENGE</a>]</span> remain separate from resource metadata.
-If the client has not opted in to deferral and approval cannot complete
-synchronously, the token endpoint returns <code>access_denied</code> under Section 5.1
-of <span>[<a href="#TXN-CHALLENGE" class="cite xref">TXN-CHALLENGE</a>]</span>. The client can retry with the DTR opt-in.<a href="#appendix-B.2-4" class="pilcrow">¶</a></p>
+<p id="appendix-B.2-1">The value <code>txn-challenge</code>, as in <a href="#example-protected-resource" class="auto internal xref">Appendix A.2</a>, could
+replace <code>Accept-Txn-Challenge: ?1</code> (Section 4.1 of <span>[<a href="#TXN-CHALLENGE" class="cite xref">TXN-CHALLENGE</a>]</span>).
+An agent signals only if it can relay the challenge to a client that can
+validate it and present it to an authorization server.<a href="#appendix-B.2-1" class="pilcrow">¶</a></p>
+<p id="appendix-B.2-2">Section 4.1 of <span>[<a href="#TXN-CHALLENGE" class="cite xref">TXN-CHALLENGE</a>]</span> lets the resource return a challenge, or a
+response requesting establishment of a binding key, only with the signal or
+out-of-band knowledge of client support. That knowledge serves as independent
+evidence of support (<a href="#precedence" class="auto internal xref">Section 4.1</a> of this document). Without either, the
+resource obtains the required approval another way
+or refuses. After a challenge, it validates the resulting token against the
+transaction and any required key binding (Section 6.2 of <span>[<a href="#TXN-CHALLENGE" class="cite xref">TXN-CHALLENGE</a>]</span>).<a href="#appendix-B.2-2" class="pilcrow">¶</a></p>
+<p id="appendix-B.2-3">The definition of <code>txn-challenge</code> would need to say when the sender must
+be able to establish a binding key, including when the request already
+supplies one. An agent relying on the field signals again when it retries
+to obtain a challenge after key establishment.<a href="#appendix-B.2-3" class="pilcrow">¶</a></p>
+<p id="appendix-B.2-4">During migration, either positive indication could suffice. A false
+legacy field has the same effect as omission (Section 4.1 of
+<span>[<a href="#TXN-CHALLENGE" class="cite xref">TXN-CHALLENGE</a>]</span>), so it cannot cancel the new value. Responses that
+depend on both fields vary on both. If a browser-based client sends both
+fields cross-origin and the resource allows only one, the preflight fails
+and the browser does not send the request (<a href="#field-caching" class="auto internal xref">Section 5.2.1</a>).<a href="#appendix-B.2-4" class="pilcrow">¶</a></p>
+<p id="appendix-B.2-5">The field does not opt the resulting token request into deferral. If
+approval cannot complete synchronously and the client has not opted in,
+the token endpoint returns <code>access_denied</code> (Section 5.1 of
+<span>[<a href="#TXN-CHALLENGE" class="cite xref">TXN-CHALLENGE</a>]</span>). The client can retry with the DTR opt-in.<a href="#appendix-B.2-5" class="pilcrow">¶</a></p>
 </section>
 </div>
 </section>
