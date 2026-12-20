@@ -613,6 +613,15 @@ A specification defining a capability MUST describe:
    resource costs, and, for a signal that depends on the deployment
    environment, the fingerprinting risk ({{privacy-considerations}}).
 
+A server that recognizes only some of the signaled values ignores the rest
+({{values}}). Suppose a client signals `x` together with a value `y` that
+modifies how `x` is exercised. A server that recognizes `x` but not `y`
+exercises `x`, if it does, as the definition of `x` describes. Because the
+client signals `x` only if it can process that behavior ({{invariants}}),
+it cannot rely on `y` to narrow the behavior. An extension defining such a
+combination can describe the outcome at a server that recognizes only some
+of the values (item 5).
+
 ## Naming {#naming}
 
 Name a specific behavior, such as the ability to process a deferred response.
