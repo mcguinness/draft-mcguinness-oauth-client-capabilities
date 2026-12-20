@@ -1147,14 +1147,8 @@ These are proposed starting points for working group discussion.
 - **Discovery.** Do optional advisory lists provide enough information
   for deployment ({{discovery}})?
 
-Other open questions are tracked as repository issues: the field name
-([#34](https://github.com/mcguinness/draft-mcguinness-oauth-client-capabilities/issues/34)),
-reporting which capabilities a server acted on
-([#33](https://github.com/mcguinness/draft-mcguinness-oauth-client-capabilities/issues/33)),
-a client metadata default
-([#36](https://github.com/mcguinness/draft-mcguinness-oauth-client-capabilities/issues/36)),
-and HTTP field size rejection versus capability-processing limits
-([#60](https://github.com/mcguinness/draft-mcguinness-oauth-client-capabilities/issues/60)).
+Other open questions are tracked in the
+[issue tracker](https://github.com/mcguinness/draft-mcguinness-oauth-client-capabilities/issues).
 
 # Acknowledgments
 {:numbered="false"}
