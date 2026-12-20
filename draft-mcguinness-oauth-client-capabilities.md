@@ -77,10 +77,11 @@ informative:
 --- abstract
 
 An OAuth 2.0 client can indicate which optional protocol behaviors it can
-process on a particular request. This document defines a shared vocabulary,
-a request parameter for authorization and token requests, an HTTP field for
-protected resource requests, and optional server metadata. Extensions define
-the behavior associated with each capability and what happens in its absence.
+process on a particular request. This document defines a registry of
+capability values, a request parameter for authorization and token requests,
+an HTTP field for protected resource requests, and optional server metadata.
+Extensions define the behavior associated with each capability and what
+happens in its absence.
 A capability can influence how a server meets a security requirement without
 changing that requirement or authorizing access.
 
