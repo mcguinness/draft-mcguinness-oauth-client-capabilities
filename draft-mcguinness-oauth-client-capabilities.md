@@ -116,7 +116,8 @@ A client might use the same access token for an interactive operation
 and a background task, yet be able to present a challenge only during
 the interactive operation. Signaling on each request lets the client
 express that difference. Instances or releases sharing a client
-identifier can likewise signal different capabilities.
+identifier can likewise signal different capabilities. Omitting a value does
+not necessarily prevent the corresponding behavior.
 
 A client sends the signal in the `client_capabilities` request parameter on
 authorization and token requests and in the `OAuth-Client-Capabilities` HTTP
