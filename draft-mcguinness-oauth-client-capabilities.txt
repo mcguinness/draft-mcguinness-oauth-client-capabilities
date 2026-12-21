@@ -4,8 +4,8 @@
 
 Web Authorization Protocol                                 K. McGuinness
 Internet-Draft                                               Independent
-Intended status: Standards Track                        20 December 2026
-Expires: 23 June 2027
+Intended status: Standards Track                        21 December 2026
+Expires: 24 June 2027
 
 
                      OAuth 2.0 Client Capabilities
@@ -54,7 +54,7 @@ Status of This Memo
    time.  It is inappropriate to use Internet-Drafts as reference
    material or to cite them other than as "work in progress."
 
-   This Internet-Draft will expire on 23 June 2027.
+   This Internet-Draft will expire on 24 June 2027.
 
 Copyright Notice
 
@@ -150,7 +150,8 @@ Table of Contents
    and a background task, yet be able to present a challenge only during
    the interactive operation.  Signaling on each request lets the client
    express that difference.  Instances or releases sharing a client
-   identifier can likewise signal different capabilities.
+   identifier can likewise signal different capabilities.  Omitting a
+   value does not necessarily prevent the corresponding behavior.
 
    A client sends the signal in the client_capabilities request
    parameter on authorization and token requests and in the OAuth-
