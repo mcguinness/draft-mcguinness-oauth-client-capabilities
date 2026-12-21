@@ -1100,9 +1100,10 @@ These are proposed starting points for working group discussion.
   carry capability values instead? The choice affects parsing, caching,
   and the distinction between ability and preference. See
   [#35](https://github.com/mcguinness/draft-mcguinness-oauth-client-capabilities/issues/35).
-- **Authorization and PAR.** Does the advance hint in {{dtr-mapping}}
-  justify the additional processing for Request Objects and pushed requests
-  ({{param-assembly}}), front-channel exposure ({{privacy-considerations}}),
+- **Authorization and PAR.** Does early path selection with the advance hint
+  ({{dtr-mapping}}) justify the additional processing for Request Objects and
+  pushed requests ({{param-assembly}}), front-channel exposure
+  ({{privacy-considerations}}),
   and commitments ({{signal-scope}})? See
   [#37](https://github.com/mcguinness/draft-mcguinness-oauth-client-capabilities/issues/37).
 - **Multistep interactions.** Is request-local signaling with
