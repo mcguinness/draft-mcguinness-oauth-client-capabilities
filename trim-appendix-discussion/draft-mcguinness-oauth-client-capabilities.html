@@ -2765,8 +2765,10 @@ hint (Section 5.2 of <span>[<a href="#DTR" class="cite xref">DTR</a>]</span>) on
 or a Request Object (<a href="#example-sources" class="auto internal xref">Appendix A.3</a>). DTR could also define the hint for
 a device authorization request (<span><a href="https://rfc-editor.org/rfc/rfc8628#section-3.1" class="relref">Section 3.1</a> of [<a href="#RFC8628" class="cite xref">RFC8628</a>]</span>). The authorization
 challenge endpoint keeps DTR's own encoding of the hint, because Sections 4.1
-and 5.1 of <span>[<a href="#FIPA" class="cite xref">FIPA</a>]</span> do not require ignoring unknown parameters
-(see <a href="#param" class="auto internal xref">Section 5.1</a> of this specification).<a href="#appendix-B.1-5" class="pilcrow">¶</a></p>
+and 5.1 of <span>[<a href="#FIPA" class="cite xref">FIPA</a>]</span> do not require ignoring unknown parameters. <a href="#param" class="auto internal xref">Section 5.1</a> of
+this specification lets an extension define the common parameter at another
+OAuth endpoint only if that endpoint's specification requires ignoring
+unrecognized request parameters.<a href="#appendix-B.1-5" class="pilcrow">¶</a></p>
 <p id="appendix-B.1-6">The hint can route a grant to review without changing the preceding
 response or lowering assurance. A client can opt in without a hint.
 A client that sends a hint commits to the corresponding opt-in on the
@@ -2841,9 +2843,10 @@ and the distinction between ability and preference. See
 <a href="https://github.com/mcguinness/draft-mcguinness-oauth-client-capabilities/issues/35">#35</a>.<a href="#appendix-C-3.3.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-C-3.4">
-          <p id="appendix-C-3.4.1"><strong>Authorization and PAR.</strong> Does the advance hint in <a href="#dtr-mapping" class="auto internal xref">Appendix B.1</a>
-justify the additional processing for Request Objects and pushed requests
-(<a href="#param-assembly" class="auto internal xref">Section 5.1.2</a>), front-channel exposure (<a href="#privacy-considerations" class="auto internal xref">Section 9</a>),
+          <p id="appendix-C-3.4.1"><strong>Authorization and PAR.</strong> Does early path selection with the advance hint
+(<a href="#dtr-mapping" class="auto internal xref">Appendix B.1</a>) justify the additional processing for Request Objects and
+pushed requests (<a href="#param-assembly" class="auto internal xref">Section 5.1.2</a>), front-channel exposure
+(<a href="#privacy-considerations" class="auto internal xref">Section 9</a>),
 and commitments (<a href="#signal-scope" class="auto internal xref">Section 4.3</a>)? See
 <a href="https://github.com/mcguinness/draft-mcguinness-oauth-client-capabilities/issues/37">#37</a>.<a href="#appendix-C-3.4.1" class="pilcrow">¶</a></p>
 </li>

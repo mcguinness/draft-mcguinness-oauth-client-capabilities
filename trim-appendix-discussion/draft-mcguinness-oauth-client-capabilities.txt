@@ -1299,7 +1299,10 @@ B.1.  Deferred Token Response
    for a device authorization request (Section 3.1 of [RFC8628]).  The
    authorization challenge endpoint keeps DTR's own encoding of the
    hint, because Sections 4.1 and 5.1 of [FIPA] do not require ignoring
-   unknown parameters (see Section 5.1 of this specification).
+   unknown parameters.  Section 5.1 of this specification lets an
+   extension define the common parameter at another OAuth endpoint only
+   if that endpoint's specification requires ignoring unrecognized
+   request parameters.
 
    The hint can route a grant to review without changing the preceding
    response or lowering assurance.  A client can opt in without a hint.
@@ -1371,10 +1374,10 @@ Appendix C.  Design Alternatives and Open Issues
       #35 (https://github.com/mcguinness/draft-mcguinness-oauth-client-
       capabilities/issues/35).
 
-   *  *Authorization and PAR.* Does the advance hint in Appendix B.1
-      justify the additional processing for Request Objects and pushed
-      requests (Section 5.1.2), front-channel exposure (Section 9), and
-      commitments (Section 4.3)?  See #37
+   *  *Authorization and PAR.* Does early path selection with the
+      advance hint (Appendix B.1) justify the additional processing for
+      Request Objects and pushed requests (Section 5.1.2), front-channel
+      exposure (Section 9), and commitments (Section 4.3)?  See #37
       (https://github.com/mcguinness/draft-mcguinness-oauth-client-
       capabilities/issues/37).
 
