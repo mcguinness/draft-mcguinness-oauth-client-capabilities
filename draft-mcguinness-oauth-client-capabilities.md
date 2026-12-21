@@ -1033,10 +1033,8 @@ hint (Section 5.2 of {{DTR}}) on an authorization request, including via PAR
 or a Request Object ({{example-sources}}). DTR could also define the hint for
 a device authorization request ({{Section 3.1 of RFC8628}}). The authorization
 challenge endpoint keeps DTR's own encoding of the hint, because Sections 4.1
-and 5.1 of {{FIPA}} do not require ignoring unknown parameters. {{param}} of
-this specification lets an extension define the common parameter at another
-OAuth endpoint only if that endpoint's specification requires ignoring
-unrecognized request parameters.
+and 5.1 of {{FIPA}} do not require ignoring unknown parameters
+(see {{param}} of this specification).
 
 The hint can route a grant to review without changing the preceding
 response or lowering assurance. A client can opt in without a hint.
@@ -1097,24 +1095,13 @@ These are proposed starting points for working group discussion.
   {{existing-drafts}}? Which other OAuth extensions would benefit from the
   common mechanism, and what dedicated signaling would it replace?
 - **HTTP carrier.** Should a registered `Prefer` preference {{RFC7240}}
-  carry the values instead? A capability signal communicates processing
-  ability without expressing a preference for the associated behavior: a
-  client can be prepared to process a transaction authorization challenge
-  while preferring immediate completion. A dedicated Structured Field also
-  permits standard List parsing and limits `Vary` to capabilities. Varying
-  on `Prefer` would include unrelated preferences in the cache key, although
-  varying on the field still includes capability values that do not affect
-  a given response. Neither
-  `Prefer` nor any other HTTP field can replace the parameter on a
-  browser-mediated authorization request. See
+  carry capability values instead? The choice affects parsing, caching,
+  and the distinction between ability and preference. See
   [#35](https://github.com/mcguinness/draft-mcguinness-oauth-client-capabilities/issues/35).
-- **Authorization and PAR.** The advance hint of Section 5.2 of {{DTR}}
-  lets a server select a path for the grant early, without changing the
-  authorization response, and commits the client to repeat the value at
-  the token endpoint. Does that benefit justify source selection for
-  Request Objects and pushed requests ({{param-assembly}}), front-channel
-  exposure ({{privacy-considerations}}), and commitments ({{signal-scope}})?
-  See
+- **Authorization and PAR.** Does the advance hint in {{dtr-mapping}}
+  justify the additional processing for Request Objects and pushed requests
+  ({{param-assembly}}), front-channel exposure ({{privacy-considerations}}),
+  and commitments ({{signal-scope}})? See
   [#37](https://github.com/mcguinness/draft-mcguinness-oauth-client-capabilities/issues/37).
 - **Multistep interactions.** Is request-local signaling with
   extension-defined commitments sufficient ({{signal-scope}})?
