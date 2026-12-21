@@ -1369,27 +1369,17 @@ Appendix C.  Design Alternatives and Open Issues
       would it replace?
 
    *  *HTTP carrier.* Should a registered Prefer preference [RFC7240]
-      carry the values instead?  A capability signal communicates
-      processing ability without expressing a preference for the
-      associated behavior: a client can be prepared to process a
-      transaction authorization challenge while preferring immediate
-      completion.  A dedicated Structured Field also permits standard
-      List parsing and limits Vary to capabilities.  Varying on Prefer
-      would include unrelated preferences in the cache key, although
-      varying on the field still includes capability values that do not
-      affect a given response.  Neither Prefer nor any other HTTP field
-      can replace the parameter on a browser-mediated authorization
-      request.  See #35 (https://github.com/mcguinness/draft-mcguinness-
-      oauth-client-capabilities/issues/35).
+      carry capability values instead?  The choice affects parsing,
+      caching, and the distinction between ability and preference.  See
+      #35 (https://github.com/mcguinness/draft-mcguinness-oauth-client-
+      capabilities/issues/35).
 
-   *  *Authorization and PAR.* The advance hint of Section 5.2 of [DTR]
-      lets a server select a path for the grant early, without changing
-      the authorization response, and commits the client to repeat the
-      value at the token endpoint.  Does that benefit justify source
-      selection for Request Objects and pushed requests (Section 5.1.2),
-      front-channel exposure (Section 9), and commitments (Section 4.3)?
-      See #37 (https://github.com/mcguinness/draft-mcguinness-oauth-
-      client-capabilities/issues/37).
+   *  *Authorization and PAR.* Does early path selection with the
+      advance hint (Appendix B.1) justify the additional processing for
+      Request Objects and pushed requests (Section 5.1.2), front-channel
+      exposure (Section 9), and commitments (Section 4.3)?  See #37
+      (https://github.com/mcguinness/draft-mcguinness-oauth-client-
+      capabilities/issues/37).
 
    *  *Multistep interactions.* Is request-local signaling with
       extension-defined commitments sufficient (Section 4.3)?

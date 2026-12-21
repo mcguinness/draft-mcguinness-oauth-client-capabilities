@@ -2838,26 +2838,16 @@ common mechanism, and what dedicated signaling would it replace?<a href="#append
 </li>
         <li class="normal" id="appendix-C-3.3">
           <p id="appendix-C-3.3.1"><strong>HTTP carrier.</strong> Should a registered <code>Prefer</code> preference <span>[<a href="#RFC7240" class="cite xref">RFC7240</a>]</span>
-carry the values instead? A capability signal communicates processing
-ability without expressing a preference for the associated behavior: a
-client can be prepared to process a transaction authorization challenge
-while preferring immediate completion. A dedicated Structured Field also
-permits standard List parsing and limits <code>Vary</code> to capabilities. Varying
-on <code>Prefer</code> would include unrelated preferences in the cache key, although
-varying on the field still includes capability values that do not affect
-a given response. Neither
-<code>Prefer</code> nor any other HTTP field can replace the parameter on a
-browser-mediated authorization request. See
+carry capability values instead? The choice affects parsing, caching,
+and the distinction between ability and preference. See
 <a href="https://github.com/mcguinness/draft-mcguinness-oauth-client-capabilities/issues/35">#35</a>.<a href="#appendix-C-3.3.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-C-3.4">
-          <p id="appendix-C-3.4.1"><strong>Authorization and PAR.</strong> The advance hint of Section 5.2 of <span>[<a href="#DTR" class="cite xref">DTR</a>]</span>
-lets a server select a path for the grant early, without changing the
-authorization response, and commits the client to repeat the value at
-the token endpoint. Does that benefit justify source selection for
-Request Objects and pushed requests (<a href="#param-assembly" class="auto internal xref">Section 5.1.2</a>), front-channel
-exposure (<a href="#privacy-considerations" class="auto internal xref">Section 9</a>), and commitments (<a href="#signal-scope" class="auto internal xref">Section 4.3</a>)?
-See
+          <p id="appendix-C-3.4.1"><strong>Authorization and PAR.</strong> Does early path selection with the advance hint
+(<a href="#dtr-mapping" class="auto internal xref">Appendix B.1</a>) justify the additional processing for Request Objects and
+pushed requests (<a href="#param-assembly" class="auto internal xref">Section 5.1.2</a>), front-channel exposure
+(<a href="#privacy-considerations" class="auto internal xref">Section 9</a>),
+and commitments (<a href="#signal-scope" class="auto internal xref">Section 4.3</a>)? See
 <a href="https://github.com/mcguinness/draft-mcguinness-oauth-client-capabilities/issues/37">#37</a>.<a href="#appendix-C-3.4.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-C-3.5">
