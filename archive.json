@@ -1,6 +1,6 @@
 {
   "magic": "E!vIA5L86J2I",
-  "timestamp": "2026-12-20T03:17:51.777770+00:00",
+  "timestamp": "2026-12-22T05:12:33.733289+00:00",
   "repo": "mcguinness/draft-mcguinness-oauth-client-capabilities",
   "labels": [
     {
@@ -158,16 +158,24 @@
       "id": "I_kwDOTlqkzc8AAAABoi1OYg",
       "title": "Clarify HTTP field size rejection versus capability-processing limits",
       "url": "https://github.com/mcguinness/draft-mcguinness-oauth-client-capabilities/issues/60",
-      "state": "OPEN",
+      "state": "CLOSED",
       "author": "mcguinness",
       "authorAssociation": "OWNER",
       "assignees": [],
       "labels": [],
       "body": "Two size rules can apply to one `OAuth-Client-Capabilities` field, and the draft should say how they relate.\n\n**HTTP's rule.** Section 5.4 of RFC 9110: \"A server that receives a request header field line, field value, or set of fields larger than it wishes to process MUST respond with an appropriate 4xx (Client Error) status code. Ignoring such header fields would increase the server's vulnerability to request smuggling attacks.\"\n\n**The draft's rule (Limits).** \"On exceeding a limit, a server MUST treat the entire signal as absent or reject the request using an error appropriate to the endpoint. It MUST NOT process a partial list.\" The limits must admit any otherwise-valid signal of at most 4096 octets and 64 members.\n\n**What -00 already says.** The last paragraph of Limits: \"These limits apply to capability processing of a request that the underlying protocol has received within its own limits. They do not override field size limits, including the 4xx response that Section 5.4 of RFC 9110 requires for a field larger than a server wishes to process, or limits on a URI, Request Object, or message as a whole.\"\n\n**The open question.** A field that HTTP accepted can still exceed a capability-processing limit. Treating it as absent then looks like ignoring a field, which Section 5.4 warns about, even though HTTP processing has already accepted the message. Possible directions:\n\n- keep -00 as is: the capability limit is application processing after HTTP acceptance, and smuggling concerns stop at the HTTP layer;\n- say explicitly that \"treat as absent\" applies only to a field the HTTP layer accepted, and that a server that does not wish to process the field at the HTTP layer follows Section 5.4;\n- require rejection, not \"treat as absent\", for the HTTP field (and keep both options for the request parameter).\n\nNo change for -00; tracked for working group discussion. Draft: Limits.\n",
       "createdAt": "2026-12-15T01:47:23Z",
-      "updatedAt": "2026-12-15T01:47:23Z",
-      "closedAt": null,
-      "comments": []
+      "updatedAt": "2026-12-21T18:42:45Z",
+      "closedAt": "2026-12-21T18:42:45Z",
+      "comments": [
+        {
+          "author": "mcguinness",
+          "authorAssociation": "OWNER",
+          "body": "Addressed by #78. Section 5.3 now explicitly separates HTTP field-size enforcement from capability processing after HTTP acceptance. This adopts the second direction identified here. We can revisit mandatory rejection if working group feedback warrants it.\n",
+          "createdAt": "2026-12-21T18:42:44Z",
+          "updatedAt": "2026-12-21T18:42:44Z"
+        }
+      ]
     },
     {
       "number": 63,
@@ -197,9 +205,17 @@
       "labels": [],
       "body": "Raised in the pre-00 readiness review. -00 makes no change.\n\n**Two rules that can diverge.** Section 5.2.1 (Caching and CORS) ties the server requirement to what the resource recognizes: \"A protected resource that recognizes at least one capability applicable through the HTTP field MUST allow the `OAuth-Client-Capabilities` field in any Cross-Origin Resource Sharing (CORS) preflight that it would allow if the preflight did not name the field.\"\n\nIt ties client behavior to what the resource publishes: \"A browser-based client SHOULD NOT send the field on a cross-origin request unless it knows that the protected resource allows the field. A valid, nonempty `client_capabilities_supported` array in protected resource metadata (Section 6) shows that the resource recognizes a capability and so allows the field in otherwise permitted preflights, even if the client recognizes none of the listed values.\"\n\nSection 6 (Capability Discovery) says \"Each string names a capability the server recognizes and may act upon where its definition applies.\" It defines advertisement in terms of recognition, so a resource publishing a value it does not recognize is inconsistent with that definition. Section 5.2.1 nevertheless conditions its explicit CORS requirement on recognition, so publication alone does not establish a CORS obligation.\n\n**Two failure cases.** In both, the preflight fails and the browser fails the whole request, not just the signal.\n- *Misconfiguration:* the resource lists a value it does not implement, and its CORS configuration omits the field.\n- *Withdrawal:* the resource stops recognizing any capability and drops the field from its CORS configuration, while clients still hold its earlier metadata. Section 7.10 of [RFC 9728](https://www.rfc-editor.org/rfc/rfc9728#section-7.10) says a metadata request \"may retrieve a cached copy of the content, rather than the latest copy.\"\n\n**Options.**\n1. Apply the CORS requirement also to a resource that publishes a nonempty `client_capabilities_supported` array. This covers misconfiguration, not withdrawal.\n2. Recommend that a resource withdrawing its last capability keep allowing the field for at least the freshness lifetime of the metadata it last published. This covers withdrawal. It narrows the window without closing it: caches can still serve stale metadata where Section 4.2.4 of [RFC 9111](https://www.rfc-editor.org/rfc/rfc9111#section-4.2.4) permits.\n3. Keep -00 and treat both as deployment errors.\n\nOptions 1 and 2 are complementary. Together they keep recognition as the primary requirement, add a publication-based obligation for misconfiguration, and add guidance for withdrawal.\n\nNone of these relies on a client retrying without the field after a failed preflight.\n",
       "createdAt": "2026-12-19T05:27:28Z",
-      "updatedAt": "2026-12-19T05:27:28Z",
+      "updatedAt": "2026-12-21T18:42:41Z",
       "closedAt": null,
-      "comments": []
+      "comments": [
+        {
+          "author": "mcguinness",
+          "authorAssociation": "OWNER",
+          "body": "A separate question from the pre-publication review of -00: does the requirement cover the whole protected resource, or only the endpoints where a capability applies? Section 5.2.1 says:\n\n> A protected resource that recognizes at least one capability applicable through the HTTP field MUST allow the `OAuth-Client-Capabilities` field in any Cross-Origin Resource Sharing (CORS) preflight that it would allow if the preflight did not name the field.\n\n\"Any \u2026 preflight\" reads as resource-wide: a resource whose only capability applies to its payment endpoint must still allow the field in preflights for every other endpoint. That matches protected resource metadata, which describes the whole resource, and a client that sends one list to every endpoint. It is harder for deployments that configure CORS per route, for example at a gateway. Two implementations can differ: one allows the field everywhere, the other only where a capability applies. A browser client following the metadata then fails preflight at the second, and the browser fails the whole request.\n\nOptions: state that the requirement covers every endpoint of the resource, as the text now reads; or limit it to endpoints where a recognized capability applies, and say how a client learns which endpoints those are.\n",
+          "createdAt": "2026-12-21T18:42:41Z",
+          "updatedAt": "2026-12-21T18:42:41Z"
+        }
+      ]
     },
     {
       "number": 65,
@@ -211,9 +227,9 @@
       "authorAssociation": "OWNER",
       "assignees": [],
       "labels": [],
-      "body": "Raised in the pre-00 readiness review. -00 makes no change. Both points concern Section 10.1 (OAuth Client Capabilities Registry).\n\n**1. Review procedure.** Section 10.1 says: \"Values are registered on a Specification Required basis as defined in Section 4.6 of [RFC8126], which allows registration once a stable specification documents the value. An IETF-stream specification that will be published as an RFC can also use early allocation [RFC7120].\"\n\nUnlike the sibling OAuth registries, it names no review on oauth-ext-review@ietf.org. Section 8 of [RFC 9728](https://www.rfc-editor.org/rfc/rfc9728#section-8) is the closest model: \"Registration requests should be sent to <oauth-ext-review@ietf.org> to initiate a two-week review period. However, to allow for the allocation of values prior to publication of the final version of a specification, the designated experts may approve registration once they are satisfied that the specification will be completed and published.\" RFC 6749 and RFC 8414 also use a two-week review on that list.\n\nOption: adopt the RFC 9728 text and reconcile it with the \"stable specification\" sentence, keeping formal early allocation under [RFC 7120](https://www.rfc-editor.org/rfc/rfc7120) as a separate path. Or say why this registry differs.\n\n**2. Expert checks and the privacy requirement.** Section 9 (Privacy Considerations) says: \"Capability values MUST NOT encode information about a user or specific device.\"\n\nThe expert guidance in Section 10.1 does not include it: \"Designated experts should verify eligibility (Section 7.1), conformance to CAP-1 through CAP-3, and unambiguous processing in the referenced specification (Section 7.2), particularly applicability and safe behavior when the value is absent. They should check that the Applicability entry agrees with that specification. They should reject redundant definitions and names differing from an existing value only in case.\"\n\nOptions: add to the expert guidance \"Designated experts should verify that the proposed value does not encode information about a user or specific device, as required by Section 9.\" Separately, the Section 9 requirement names no actor. It could say that it constrains value definitions and, for unregistered values, the parties that agree on them, so it keeps applying to values that never reach the experts.\n",
+      "body": "Raised in the pre-00 readiness review. Updated after -00. Both points concern Section 10.1 (OAuth Client Capabilities Registry).\n\n**1. Review procedure.** -00 adopted the RFC 9728 baseline. Section 10.1 now says: \"Values are registered on a Specification Required basis (Section 4.6 of [RFC8126]). Registration requests should be sent to the oauth-ext-review@ietf.org mailing list to initiate a two-week review period.\" -00 also dropped the earlier \"stable specification\" clause, the early-allocation sentence citing RFC 7120, and the registry's Status field (`current` or `obsolete`).\n\nRemaining questions:\n- **Approval before publication.** Section 8 of [RFC 9728](https://www.rfc-editor.org/rfc/rfc9728#section-8) continues: \"However, to allow for the allocation of values prior to publication of the final version of a specification, the designated experts may approve registration once they are satisfied that the specification will be completed and published.\" Should this registry say the same? Early allocation under [RFC 7120](https://www.rfc-editor.org/rfc/rfc7120) stays available to IETF-stream documents either way.\n- **Deprecation.** Should the registry record that a value has been superseded, for example with a Status field?\n\n**2. Expert checks and the privacy requirement.** Section 9 (Privacy Considerations) says: \"Capability values MUST NOT encode information about a user or specific device.\"\n\nThe expert guidance in Section 10.1 does not include it: \"Designated experts should verify eligibility (Section 7.1), conformance to CAP-1 through CAP-3, and unambiguous processing in the referenced specification (Section 7.2), particularly applicability and safe behavior when the value is absent. They should check that the Applicability entry agrees with that specification. They should reject redundant definitions and names differing from an existing value only in case.\"\n\nOptions: add to the expert guidance \"Designated experts should verify that the proposed value does not encode information about a user or specific device, as required by Section 9.\" Separately, the Section 9 requirement names no actor. It could say that it constrains value definitions and, for unregistered values, the parties that agree on them, so it keeps applying to values that never reach the experts.\n",
       "createdAt": "2026-12-19T05:27:29Z",
-      "updatedAt": "2026-12-19T05:27:29Z",
+      "updatedAt": "2026-12-21T18:42:43Z",
       "closedAt": null,
       "comments": []
     },
@@ -222,14 +238,118 @@
       "id": "I_kwDOTlqkzc8AAAABqDaIuA",
       "title": "Clarify push-time source selection under OpenID Connect assembly",
       "url": "https://github.com/mcguinness/draft-mcguinness-oauth-client-capabilities/issues/66",
-      "state": "OPEN",
+      "state": "CLOSED",
       "author": "mcguinness",
       "authorAssociation": "OWNER",
       "assignees": [],
       "labels": [],
       "body": "Raised in the pre-00 readiness review. -00 makes no change.\n\n**Two rows match.** Under \"an authorization server MUST select the parameter source as follows\", Table 2 (Section 5.1.2, Request Objects and Pushed Requests) has these rows:\n- OpenID Connect assembly: \"If the Request Object contains `client_capabilities`, whatever its JSON type, use that member. An empty string contributes no values. Use the outside request parameters only when the member is absent.\"\n- Pushed request carrying a Request Object: \"At push time, use only the Request Object.\"\n- Authorization request using a `request_uri` issued by the pushed authorization request endpoint: \"Use only the value selected at push time, if any, including under OpenID Connect assembly.\"\n\nA pushed Request Object processed under OpenID Connect assembly matches the first two rows. The push-time row does not explicitly state its precedence over OpenID Connect assembly; the `request_uri` row does.\n\n**The standards already decide the outcome.** Section 3 of [RFC 9126](https://www.rfc-editor.org/rfc/rfc9126#section-3) applies JAR processing to a pushed Request Object: \"The rules for processing, signing, and encryption of the Request Object as defined in JAR [RFC9101] apply.\" Section 6.3 of [RFC 9101](https://www.rfc-editor.org/rfc/rfc9101#section-6.3) says: \"The authorization server MUST only use the parameters in the Request Object, even if the same parameter is provided in the query parameter.\" RFC 9126 Section 3 also says: \"All other request parameters, i.e., those pertaining to the authorization request itself, MUST appear as claims of the JWT representing the authorization request.\" The ambiguity is in how Table 2 presents the rule, not in the result.\n\n**Why it matters anyway.** Clients that follow RFC 9126 never send the conflicting input. For a push that carries the parameter outside a Request Object that lacks the member, a server applying the OpenID Connect row would add the outside value, and one following RFC 9126 would ignore it. Section 8.2 (Stripping and Injection) notes that \"An intermediary terminating TLS can change the HTTP field or the body of a token or pushed authorization request.\"\n\n**Proposed.** Add \"including under OpenID Connect assembly\" to the push row, matching the `request_uri` row and RFC 9126.\n\nRelated: signaling no capabilities in a signed Request Object, #63.\n",
       "createdAt": "2026-12-19T05:27:33Z",
-      "updatedAt": "2026-12-19T05:27:33Z",
+      "updatedAt": "2026-12-20T05:11:44Z",
+      "closedAt": "2026-12-20T05:11:44Z",
+      "comments": [
+        {
+          "author": "mcguinness",
+          "authorAssociation": "OWNER",
+          "body": "Settled for -00 by e2fcc0b in #70, as proposed above. The push-time row of Table 2 now reads: \"At push time, use only the Request Object, including under OpenID Connect assembly.\"\n\nThat matches the `request_uri` row. It also matches what RFC 9126 Section 3 and RFC 9101 Section 6.3 already require, and the pushed-request test vectors already gave this outcome.",
+          "createdAt": "2026-12-20T05:11:43Z",
+          "updatedAt": "2026-12-20T05:11:43Z"
+        }
+      ]
+    },
+    {
+      "number": 71,
+      "id": "I_kwDOTlqkzc8AAAABqR_hug",
+      "title": "Should the base specification define independent evidence of client support?",
+      "url": "https://github.com/mcguinness/draft-mcguinness-oauth-client-capabilities/issues/71",
+      "state": "OPEN",
+      "author": "mcguinness",
+      "authorAssociation": "OWNER",
+      "assignees": [],
+      "labels": [],
+      "body": "Raised in the pre-00 critique. -00 makes no change.\n\n**Question.** Could the base specification apply CAP-1 through CAP-3 to every way of establishing client processing support, leaving extensions to name and define any evidence they accept outside the request?\n\n**Why it matters.** Section 4.1 (Effective Capability Set) introduces \"independent evidence of support\". Section 4.3 (Scope of a Signal) already extends the invariants to that evidence. The term then recurs throughout the draft, including all three invariants. The [changes in #59](https://github.com/mcguinness/draft-mcguinness-oauth-client-capabilities/pull/59) made the security coverage explicit. Can we preserve that coverage with less machinery?\n\n**Concrete case.** In Appendix B.2 (Transaction Authorization Challenge), a resource receives a payment request without `txn-challenge`. [TXN-CHALLENGE -01 Section 4.1](https://datatracker.ietf.org/doc/html/draft-rosomakho-oauth-txn-challenge-01#section-4.1) allows out-of-band knowledge of client support. A deployment agreement could establish that support. A record of a signal on a previous request cannot. In both cases the request's effective set lacks the value, and the payment still requires approval.\n\n**Options**\n\n1. Keep the term and its current treatment. Implementers can see each invariant's scope where they read it.\n2. Define the boundary once in Section 4 (Capability Semantics). For example, \"CAP-1 through CAP-3 apply to every basis an extension uses to determine whether the client supports a behavior.\" Keep the rules below in the base document. Let each extension describe its sources of support and when they apply under Section 7.2 (What an Extension Defines).\n\n**What option 2 must preserve**\n\n- Only the current request's applicable carrier contributes to the effective set. A prior signal or a record of it cannot establish support on a new request. An interaction-bound commitment can still require a new signal.\n- A conclusion about processing ability cannot satisfy an authorization or assurance requirement. Security must hold if that conclusion is wrong, stale, or about another client instance. A client credential may separately establish identity under the applicable authentication rules.\n- Keep the cache-reuse guidance in Section 5.2.1 (Caching and CORS) and the public-client identifier example in Section 8.1 (False Assertions and Authorization).\n- Require the extension to specify the absent-signal outcome, including what happens if no other basis for support applies.\n\nWould option 2 leave any case where two implementations could disagree about whether the resource may offer a challenge? In particular, consider two client instances sharing an identifier when only one is covered by the deployment agreement.\n",
+      "createdAt": "2026-12-20T05:13:40Z",
+      "updatedAt": "2026-12-21T18:42:40Z",
+      "closedAt": null,
+      "comments": [
+        {
+          "author": "mcguinness",
+          "authorAssociation": "OWNER",
+          "body": "One more question from the pre-publication review of -00, about a rule this issue says to keep. Section 5.2.1 (Caching and CORS) says:\n\n> If independent evidence of support affects the response, the resource also needs to prevent reuse across requests for which that evidence differs, for example by sending `Cache-Control: no-store` (Section 5.2.2.5 of [RFC9111]).\n\nThe `Vary` requirement just before it is a MUST; this one is lowercase. Is that deliberate? A shared cache already may not reuse a response to a request carrying `Authorization` unless the response allows it ([RFC 9111 Section 3.5](https://www.rfc-editor.org/rfc/rfc9111#section-3.5)), which may be why it was left lowercase.\n\nOptions: keep it lowercase and say why; make it a SHOULD; or, under option 2 above, state it once among the rules the base document keeps.\n",
+          "createdAt": "2026-12-21T18:42:40Z",
+          "updatedAt": "2026-12-21T18:42:40Z"
+        }
+      ]
+    },
+    {
+      "number": 72,
+      "id": "I_kwDOTlqkzc8AAAABqR_imA",
+      "title": "Can a commitment require a value other than the one signaled?",
+      "url": "https://github.com/mcguinness/draft-mcguinness-oauth-client-capabilities/issues/72",
+      "state": "OPEN",
+      "author": "mcguinness",
+      "authorAssociation": "OWNER",
+      "assignees": [],
+      "labels": [],
+      "body": "Raised in the pre-publication implementer read of -00. -00 makes no change.\n\n**Two scopes for a commitment.** Section 4.3 (Scope of a Signal) lets a commitment require any value: an extension \"MAY require a subsequent request to signal particular values to continue the interaction; such a requirement is a commitment.\" Item 6 of Section 7.2 (What an Extension Defines) likewise asks for \"which values later requests must carry\".\n\nCAP-1 (Section 4.4) excuses only a check for the same value: \"A check that a later request's effective set contains a capability value that an earlier signal committed the client to repeat (Section 4.3) is a consistency check, not a security check, provided that without the earlier value the later request is handled under its own effective set and the absent-signal rules.\" The Applicability field in Section 10.1 also assumes the same value: \"including any later request that must carry it.\"\n\n**Where readers diverge.** Suppose an extension says that signaling `x` on an authorization request commits the client to send `y` on the token request. An extension author or designated expert could read that as permitted by Section 4.3. Another could read the check for `y` as \"stricter validation of the client's own requests\", which CAP-1 forbids, because the consistency-check exception covers only a value the client repeats.\n\nNothing depends on this today. The registry is empty, and the DTR mapping in Appendix B.1 commits the client to repeat the same value.\n\n**Options.**\n1. Limit commitments to repeating the signaled value. Edit Section 4.3 and item 6 of Section 7.2 to match CAP-1 and Section 10.1.\n2. Extend the CAP-1 exception to any value an earlier signal committed the client to send, with the same proviso, and say so in Section 10.1.\n3. Keep both, and state in Section 4.3 that a commitment to a different value is a security check subject to CAP-1.\n\nOption 1 is the smallest and matches the only known use.\n",
+      "createdAt": "2026-12-20T05:13:41Z",
+      "updatedAt": "2026-12-20T05:13:41Z",
+      "closedAt": null,
+      "comments": []
+    },
+    {
+      "number": 73,
+      "id": "I_kwDOTlqkzc8AAAABqR_jQA",
+      "title": "Signaling a value that does not apply: MUST NOT or SHOULD NOT?",
+      "url": "https://github.com/mcguinness/draft-mcguinness-oauth-client-capabilities/issues/73",
+      "state": "OPEN",
+      "author": "mcguinness",
+      "authorAssociation": "OWNER",
+      "assignees": [],
+      "labels": [],
+      "body": "Raised in the pre-publication review of -00. -00 makes no change.\n\n**Two strengths for overlapping conditions.** Section 4 (Capability Semantics) says: \"A client MUST NOT signal a capability unless it can perform the processing defined for that capability in the context of the request, either directly or through another component.\"\n\nSection 9 (Privacy Considerations) says: \"A client SHOULD NOT signal a value whose definition does not apply to the request (Section 7.2).\"\n\nThe two conditions overlap. If a value's definition does not apply to a request, no processing is defined for it \"in the context of the request\". Read that way, the Section 4 MUST NOT already forbids signaling the value, and the Section 9 SHOULD NOT is redundant or contradicts it. Read the other way, \"can perform the processing defined for that capability\" concerns the client's ability, and applicability is a separate, weaker condition. A client SDK that sends a stable list on every request is conforming under the second reading and not under the first.\n\nThe server side is unaffected: Section 4.1 ignores a value whose definition does not apply.\n\n**Options.**\n1. State in Section 4 that the MUST NOT concerns ability, and keep the SHOULD NOT in Section 9 as the applicability rule, with its privacy rationale.\n2. Make applicability part of the Section 4 MUST NOT, and reduce Section 9 to a pointer.\n3. Make both SHOULD NOT. Servers do not rely on a signal being true (CAP-3), so no security property changes, but the ability rule becomes weaker.\n\nOption 1 keeps today's requirements and makes the boundary explicit.\n",
+      "createdAt": "2026-12-20T05:13:42Z",
+      "updatedAt": "2026-12-21T18:42:42Z",
+      "closedAt": null,
+      "comments": [
+        {
+          "author": "mcguinness",
+          "authorAssociation": "OWNER",
+          "body": "A related placement question from the pre-publication review of -00. Besides the applicability SHOULD NOT, Section 9 (Privacy Considerations) holds two more client requirements:\n\n> When signaling in an authorization request, a client that considers its signal sensitive SHOULD use a pushed authorization request [RFC9126] or an encrypted Request Object [RFC9101].\n\n> A client that considers its signal sensitive, or chooses it per resource, SHOULD NOT let such a redirect carry the field without re-evaluating it for the destination.\n\nWhichever option this issue takes, these could move to Section 5 (Capability Signaling), next to the carriers they govern, leaving Section 9 with the privacy rationale and pointers. An implementer of a carrier would then find every client requirement for it in one place.\n",
+          "createdAt": "2026-12-21T18:42:42Z",
+          "updatedAt": "2026-12-21T18:42:42Z"
+        }
+      ]
+    },
+    {
+      "number": 83,
+      "id": "I_kwDOTlqkzc8AAAABqwBLmQ",
+      "title": "Add a worked example for CAP-1's consistency-check exception",
+      "url": "https://github.com/mcguinness/draft-mcguinness-oauth-client-capabilities/issues/83",
+      "state": "OPEN",
+      "author": "mcguinness",
+      "authorAssociation": "OWNER",
+      "assignees": [],
+      "labels": [],
+      "body": "Raised in the pre-publication review of -00. -00 makes no change. Section numbers refer to -00.\n\n**Why.** CAP-1 (Section 4.4) is the hardest section to implement. Its third paragraph forbids a capability from enabling \"a security check on behavior that occurs whether or not the value is present\", then exempts one kind of check:\n\n> A check that a later request's effective set contains a capability value that an earlier signal committed the client to repeat (Section 4.3) is a consistency check, not a security check, provided that, without the earlier value, the later request is handled under its own effective set and the absent-signal rules.\n\nApplying that takes several readings. A short example contrasting an allowed consistency check with a prohibited downgrade would help more than more prose.\n\n**Proposed contrast**, after the CAP-1 paragraphs or in Appendix A:\n\n1. *Allowed: a missing commitment.* A client sends `accept-deferred-response` as an advance hint on an authorization request and omits it on the token request that redeems the code. The server rejects the token request with `invalid_request` (Appendix B.1). This is a consistency check. Had the client never sent the hint, the server would handle the token request under its own effective set and DTR's absent-signal rules: it completes synchronously or returns an error under the originating grant's rules ([DTR -01 Section 5.3](https://datatracker.ietf.org/doc/html/draft-ietf-oauth-deferred-token-response-01#section-5.3)).\n2. *Prohibited: a downgrade.* A resource requires approval for a payment only when the effective set contains `txn-challenge`, and executes the payment without approval when the field is absent. Stripping the field then lowers the required assurance, which CAP-1's first paragraph forbids. Under CAP-1 the resource still requires approval without the value, and refuses if it has no path to obtain it (Appendix A.2).\n\nA third case could mark the boundary between the third and fourth paragraphs. Requiring a DPoP proof on ordinary token requests only when a value is present is prohibited, because removing the value removes the check. The DPoP proof that [DTR -01 Section 11.1](https://datatracker.ietf.org/doc/html/draft-ietf-oauth-deferred-token-response-01#section-11.1) requires of a public client on a deferred token request is allowed: it binds the deferral code, an artifact only that behavior issues, whenever the server defers.\n",
+      "createdAt": "2026-12-21T18:42:38Z",
+      "updatedAt": "2026-12-21T18:42:38Z",
+      "closedAt": null,
+      "comments": []
+    },
+    {
+      "number": 84,
+      "id": "I_kwDOTlqkzc8AAAABqwBNKA",
+      "title": "Ambiguous requirement wording in CAP-1 and parameter processing",
+      "url": "https://github.com/mcguinness/draft-mcguinness-oauth-client-capabilities/issues/84",
+      "state": "OPEN",
+      "author": "mcguinness",
+      "authorAssociation": "OWNER",
+      "assignees": [],
+      "labels": [],
+      "body": "Raised in the pre-publication review of -00. -00 makes no change. Section numbers refer to -00.\n\n**1. Section 4.4: a requirement on a capability.** \"A capability MUST only enable optional server behavior.\" The keyword binds a capability rather than a party, and \"MUST only enable\" reads two ways: a capability may enable nothing except optional behavior, or it may do nothing except enable. Option: \"An extension MUST NOT define a capability that enables anything other than optional server behavior.\"\n\n**2. Section 5.1.1: a procedure without a keyword.** The lead-in says \"An authorization server processes the parameter as follows:\". Steps 2 and 3 carry their own MUSTs for duplicates and invalid lists. Step 1, which selects the source and ignores copies outside it, and step 2's \"Disregard empty strings\" are imperatives only. Section 5.1.2 makes the procedure a requirement, but only for pushes: \"When it receives a pushed authorization request, the authorization server MUST process the parameter as Section 5.1.1 specifies.\" For a direct authorization or token request, source selection can be read as descriptive. Option: \"An authorization server MUST process the parameter as follows:\". The Section 5.1.2 sentence then only says that a push is processed the same way.\n\n**3. Appendix A.2: the step-up outcomes (example text).** The resource prefers step-up authentication, yet with `txn-challenge` alone it offers a transaction challenge. That assumes the hypothetical `step-up` definition withholds step-up challenges when the value is absent. The \"Neither\" outcome instead defers to each extension's absent-signal rules, and [RFC 9470](https://www.rfc-editor.org/rfc/rfc9470) resources send step-up challenges today without any signal. One clause stating the hypothetical absent-signal rule would make the outcomes consistent.\n",
+      "createdAt": "2026-12-21T18:42:39Z",
+      "updatedAt": "2026-12-21T18:42:39Z",
       "closedAt": null,
       "comments": []
     }
@@ -2053,6 +2173,376 @@
           "body": "Thanks for the review. I folded both P3 suggestions into the commits they belong to and rebuilt the branch on `main` (f10a957). The six commits remain, one per item, and only commits 1 and 6 changed.\n\n**Commit 1 (Introduction).** It uses your CORS and `Vary` sentence as written. With \"can \u2026 use\", `Vary: *` remains available, as \u00a75.2.1 allows. Your closing sentence is adapted slightly:\n\n> Appendix A.2 shows a client signaling in one field that it can handle either a transaction authorization challenge or a step-up challenge.\n\nTwo reasons for the change:\n- The draft frames a capability as what a client \"can handle\", as A.2 does. \"Support\" already means something specific in \"independent evidence of support\", so I avoided \"signal support\".\n- A.2 sends both values so that the resource can choose either challenge, which \"either \u2026 or\" says.\n\n**Commit 6 (A.4).** It uses your first sentence as written. In the second, \"The member also says nothing\u2026\" replaces \"It says nothing\u2026\". The member is the subject, so \"it\" can't be read as referring to the challenge or the request.\n\n**Checks on the new head**\n- Keywords stay at 69, and no keyword sentence newly starts a paragraph.\n- The only new sentence naming an error code is the `a&b` example, as before.\n- The table of contents and captions match the previous head, so Table 2 keeps its number.\n- Lint, the -00 build, idnits (the same three notes), the 72-column limit and xml2rfc all pass, and the source has no non-ASCII characters.\n",
           "createdAt": "2026-12-19T20:58:40Z",
           "updatedAt": "2026-12-19T20:58:40Z"
+        }
+      ],
+      "reviews": []
+    },
+    {
+      "number": 69,
+      "id": "PR_kwDOTlqkzc8AAAABYZE5Vg",
+      "title": "Apply the fresh critique before -00 without changing requirements",
+      "url": "https://github.com/mcguinness/draft-mcguinness-oauth-client-capabilities/pull/69",
+      "state": "MERGED",
+      "author": "mcguinness",
+      "authorAssociation": "OWNER",
+      "assignees": [],
+      "labels": [],
+      "body": "Applies the fresh critique of main at 2db8977, and three fixes from a full cold read of the same commit, before -00. Each change is editorial and leaves requirements unchanged. One commit per point, so any can be dropped alone.\n\n| # | Commit | Change |\n|---|---|---|\n| 1 | Explain what a server recognizing only some values means for combinations | **\u00a77.2:** a paragraph after the list. A server ignores values it does not recognize (\u00a73). If a value `y` modifies how `x` is exercised, a server that recognizes `x` but not `y` exercises `x`, if it does, as `x` is defined. Because a client signals `x` only if it can process that (\u00a74), it cannot rely on `y` to narrow the behavior. An extension \"can describe\" the outcome under item 5. The paragraph sits outside the list and uses \"can\", so it neither adds a \"MUST describe\" item nor widens one. |\n| 2 | Show path selection for an operation either challenge satisfies | **A.2:** an operation, such as adding a payee, that either challenge satisfies, under a policy that prefers step-up authentication. The bullets give the response to `txn-challenge`, `step-up`, both in either order, and neither. \"Neither\" leaves the absent-signal rules in force (\u00a74.2). They are bullets, not a table, so no number changes. They match the \"Two capabilities in one field\" test vectors. |\n| 3 | Note that a browser client sending both TXN fields needs both allowed | **B.2:** a browser client sending `Accept-Txn-Challenge` and the common field fails the preflight if the resource allows only one, and the browser does not send the request. TXN-CHALLENGE -01 has no CORS text. The TXN adoption proposal and a new test-vector table, \"Both encodings from a browser\", cover the same case. One row shows a resource that allows only the legacy field; the table notes this applies only to a resource that recognizes no capability applicable through the HTTP field, because \u00a75.2.1 requires any resource that recognizes one, such as `txn-challenge` or `step-up`, to allow the common field. This is distinct from #64, which asks what triggers the base CORS requirement. |\n| 4 | State the consequence of the open DTR interaction question for clients | **B.1:** DTR Appendix A.6 returns `interaction_required` after the client signals only `deferred`, and the mapping preserves that. So a client that can poll but cannot present an interaction has no value that rules one out. The DTR adoption proposal now asks the question from the client's side. |\n| 5 | Qualify the Introduction's statement on new values by the limits | **\u00a71:** a new value leaves recognized values usable \"provided the list stays within the limits in Section 5.3\". Over those limits, a recipient at the floor can treat the whole signal as absent. |\n| 6 | Say that a server omits an empty metadata member | **\u00a76:** a server with no values omits the member, as \u00a73.2 of RFC 8414 (\"Claims with zero elements MUST be omitted from the response\") and \u00a73.2 of RFC 9728 (\"Parameters with zero values MUST be omitted from the response\") require. This restates those requirements; it adds none. The receiver rule for an empty list stays. |\n| 7 | Point to the issue tracker for other open questions | **Appendix C:** a link to the tracker replaces the list of #33, #34, #36 and #60, which predated #63\u2013#66. The appendix is removed before publication as an RFC. |\n| 8 | Say that a pushed request is not an earlier request for signal scope | **\u00a74.3:** \"A server MUST NOT infer that a later request signals a capability because an earlier one did\" could be read as forbidding the `request_uri` case. A new sentence says a pushed request carries the signal of the authorization request it represents and points to \u00a75.1.2, which, with Table 1, already says so. The MUST NOT is unchanged. |\n| 9 | Cite parameter processing in the source-selection example | **A.3:** the lead-in cites \u00a75.1.1 as well as \u00a75.1.2, because the first case uses neither a Request Object nor `request_uri`. |\n\n## Requirements\n\n- **Keywords:** 69 \u2192 69. No keyword sentence was removed or added, and none newly opens a paragraph.\n- **Error codes and lists:** no sentence naming an error code was added, and no item was added under a keyword lead.\n- **Restated dependency:** commit 6 restates RFC 8414 and RFC 9728 with citations.\n\n## Numbering\n\nThe rendered table of contents and every table and figure caption are unchanged from main.\n\n## Checks\n\n- Lint is clean, and `make next` renders -00.\n- idnits3 reports only INVALID_REFERENCES_NAME, LINE_PI and NON_ASCII_UTF8.\n- No rendered line exceeds 72 columns, and xml2rfc gives no warnings.\n- `git diff --check` is clean, and no non-ASCII characters were added.\n- Two cold readers checked the change: one read the whole draft at 2db8977 (source of commits 8 and 9), and one checked each new passage against its rule and sources. Their fixes are in the commits above, and the second reader re-checked every fixed passage and the text of commits 8 and 9 and found no problems.\n",
+      "createdAt": "2026-12-20T04:16:07Z",
+      "updatedAt": "2026-12-20T04:26:13Z",
+      "baseRepository": "mcguinness/draft-mcguinness-oauth-client-capabilities",
+      "baseRefName": "main",
+      "baseRefOid": "2db8977d778c7f3b4d2c3c508d6c82399ec66a2b",
+      "headRepository": "mcguinness/draft-mcguinness-oauth-client-capabilities",
+      "headRefName": "critique-00",
+      "headRefOid": "2e5bc05d367c96c3b86adec2bc483606e94f953d",
+      "closedAt": "2026-12-20T04:26:09Z",
+      "mergedAt": "2026-12-20T04:26:09Z",
+      "mergedBy": "mcguinness",
+      "mergeCommit": {
+        "oid": "8e13305ab5dee3986cd59a0e5995b61c46dae1bf"
+      },
+      "comments": [
+        {
+          "author": "mcguinness",
+          "authorAssociation": "OWNER",
+          "body": "Thanks. I agree: Section 5.2.1 applies to any resource that recognizes \"at least one capability applicable through the HTTP field\", not only one that recognizes `txn-challenge`. I folded the fix into commit 3, \"Note that a browser client sending both TXN fields needs both allowed\". The lead-in to \"Both encodings from a browser\" now reads:\n\n> A resource that recognizes any capability applicable through the HTTP field, such as `txn-challenge`, must allow the common field (Section 5.2.1), so the fourth row applies only to a resource that recognizes none.\n\nThe PR description's row 3 now says the same.\n\nThe draft is byte-identical to the previous head, so its checks still stand: 69 keywords, the table of contents and captions unchanged. `git diff --check` and lint are clean on the new head.\n",
+          "createdAt": "2026-12-20T04:25:19Z",
+          "updatedAt": "2026-12-20T04:25:19Z"
+        }
+      ],
+      "reviews": []
+    },
+    {
+      "number": 70,
+      "id": "PR_kwDOTlqkzc8AAAABYZZ1fw",
+      "title": "Make the last pre-publication fixes for -00",
+      "url": "https://github.com/mcguinness/draft-mcguinness-oauth-client-capabilities/pull/70",
+      "state": "MERGED",
+      "author": "mcguinness",
+      "authorAssociation": "OWNER",
+      "assignees": [],
+      "labels": [],
+      "body": "The last changes before tagging -00. They come from the pre-publication critique of main at 8e13305 and from a cold implementer read of the same commit. One commit per point, so any can be dropped alone.\n\n| # | Commit | Change |\n|---|---|---|\n| 1 | Show early why the signal belongs to the request | **\u00a71:** a paragraph after the first example. The same access token serves an interactive operation and a background task, and only one of them can present a challenge, so a capability tied to the registration or the token would be the same for both. The example comes from ADOPTION.md. It restates \u00a74.3 and adds no rule. |\n| 2 | State where each value's definition applies in the effective set example | **\u00a74.1:** the example now says `a` is defined only for the authorization endpoint and `b` only for the token endpoint, and that the server implements both. The rule turns on where definitions apply; the old example gave only where the server implements each value. This matches test-vector row 22. |\n| 3 | Limit absent-signal processing to capabilities the server recognizes | **\u00a74.2 (reworded MUST):** \"For each applicable capability absent from the set\" becomes \"For each capability the server recognizes that applies to the request and is absent from the effective set\". \"Recognizes\" is the \u00a72 defined term. The old text could be read to cover an extension the server does not implement, whose rules it cannot apply. |\n| 4 | Use only a pushed Request Object at push time under either procedure | **Table 2 (reworded row):** the push-time row now ends \"including under OpenID Connect assembly\", as the `request_uri` row does. This settles the question raised in #66 the way RFC 9126 \u00a73 (\"The rules for processing ... as defined in JAR [RFC9101] apply\"; \"All other request parameters ... MUST appear as claims of the JWT\") and RFC 9101 \u00a76.3 (\"MUST only use the parameters in the Request Object\") already require. The pushed-request test vectors already give this outcome. |\n| 5 | Note the binding-key question for the transaction challenge value | **B.2:** under TXN-CHALLENGE \u00a74.1, the indication gates both a transaction challenge and a request to establish a binding key (\u00a74.4.2). The definition of the value would need to say when the sender of the request must be able to establish one, including when the request already supplies a binding key. \"Sender\" follows TXN-CHALLENGE, where the triggering request \"can be sent by an agent or by a client\" (\u00a74.4). This counterpart of the B.1 interaction question is also raised in the TXN adoption proposal. |\n\n## Requirements\n\n- **Keywords:** 69 \u2192 69.\n- **Two deliberate rewordings, both shown by `normative_diff`:**\n  - \u00a74.2's MUST now names recognized capabilities that apply to the request. It narrows the literal text to the only reading a server can carry out.\n  - Table 2's push-time row now states its precedence over OpenID Connect assembly, as RFC 9126 and RFC 9101 require.\n- **Paragraph lead:** `condition_record leads` flags the reworded \u00a74.2 sentence. It already opened its paragraph.\n- **No other change:** no other keyword sentence, error-code sentence or keyword-led list item changed.\n\n## Numbering\n\nThe rendered table of contents and every table and figure caption are unchanged from main.\n\n## Checks\n\n- Lint is clean, and `make next` renders -00.\n- idnits3 reports only INVALID_REFERENCES_NAME, LINE_PI and NON_ASCII_UTF8.\n- No rendered line exceeds 72 columns, and two xml2rfc runs give no warnings.\n- `git diff --check` is clean, and no non-ASCII characters were added.\n- A cold reader checked all five changes against \u00a74.1, \u00a74.3, \u00a78.2, the test vectors, RFC 9126 \u00a73, RFC 9101 \u00a76.3 and TXN-CHALLENGE \u00a74.1, \u00a74.4 and \u00a74.4.2. Its one finding, that commit 5 said \"a client\" where TXN-CHALLENGE makes the sender of the request (an agent or a client) hold the key, is fixed above.\n",
+      "createdAt": "2026-12-20T05:02:18Z",
+      "updatedAt": "2026-12-20T05:11:16Z",
+      "baseRepository": "mcguinness/draft-mcguinness-oauth-client-capabilities",
+      "baseRefName": "main",
+      "baseRefOid": "8e13305ab5dee3986cd59a0e5995b61c46dae1bf",
+      "headRepository": "mcguinness/draft-mcguinness-oauth-client-capabilities",
+      "headRefName": "prepub-00",
+      "headRefOid": "0ebfd0219b61076b7a51c134c3c6cbd50c625cf1",
+      "closedAt": "2026-12-20T05:11:07Z",
+      "mergedAt": "2026-12-20T05:11:07Z",
+      "mergedBy": "mcguinness",
+      "mergeCommit": {
+        "oid": "1ff310fde795271af6da03deb514f8dab871e0fb"
+      },
+      "comments": [],
+      "reviews": []
+    },
+    {
+      "number": 74,
+      "id": "PR_kwDOTlqkzc8AAAABYZkesw",
+      "title": "Tighten the Introduction and move carrier rationale to the body",
+      "url": "https://github.com/mcguinness/draft-mcguinness-oauth-client-capabilities/pull/74",
+      "state": "MERGED",
+      "author": "mcguinness",
+      "authorAssociation": "OWNER",
+      "assignees": [],
+      "labels": [],
+      "body": "The Introduction had grown to about 600 words across eleven paragraphs, much of it design rationale. This PR cuts it to about 450 words in seven paragraphs and keeps the argument. One commit, so that each relocation lands together with the cut that removes it from the Introduction.\n\n## What stays\n\n- The problem statement, the common signal with its example field, and \"a payment that requires approval still requires approval\".\n- Per-request signaling: the same access token used for an interactive operation and a background task. Instances and releases sharing a client identifier are folded into the same paragraph.\n- What an adopting extension reuses: the list syntax, duplicate handling, and metadata member, plus one field name for CORS preflights and `Vary`.\n- The candid adoption case: the common signal saves little for the two motivating extensions alone. Appendix A.2 shows one field carrying two capabilities.\n- The scope statements.\n\n## What moves or goes\n\n| Removed from the Introduction | Where it goes |\n|---|---|\n| The two carrier bullets: why authorization URIs use the parameter (the user agent controls the HTTP fields), and why protected resource requests use the field (it leaves the query and content to the application protocol) | Two sentences at the start of \u00a75 (Capability Signaling), where the carriers are assigned. Neither has a keyword, and \u00a75's two MUSTs keep their wording and order. |\n| \"Because `Vary` covers the whole field, values that do not affect a response can still reduce cache reuse\" | Appendix C's HTTP-carrier question, next to the matching cost of varying on `Prefer`. |\n| \"Fields that an extension uses for other purposes keep their own CORS and caching treatment\" | Dropped as self-evident. |\n| \"Section 7.1 gives an example involving step-up authentication\" and \"including the carriers and discovery\" | Dropped as redundant pointers. RFC 9470 is still cited in \u00a77.1. |\n\n## Requirements\n\n- Keywords: 69 \u2192 69.\n- `normative_diff` reports no added or removed keyword sentence, error-code sentence, or keyword-led list item.\n- No keyword sentence newly opens a paragraph.\n\n## Numbering and checks\n\n- The rendered table of contents and every table and figure caption are unchanged.\n- Lint is clean, and `make next` renders -00.\n- idnits3 reports only INVALID_REFERENCES_NAME, LINE_PI and NON_ASCII_UTF8.\n- No rendered line exceeds 72 columns, and xml2rfc gives no warnings.\n- `git diff --check` is clean, and no non-ASCII characters were added.\n",
+      "createdAt": "2026-12-20T05:27:34Z",
+      "updatedAt": "2026-12-20T05:29:06Z",
+      "baseRepository": "mcguinness/draft-mcguinness-oauth-client-capabilities",
+      "baseRefName": "main",
+      "baseRefOid": "1ff310fde795271af6da03deb514f8dab871e0fb",
+      "headRepository": "mcguinness/draft-mcguinness-oauth-client-capabilities",
+      "headRefName": "intro-00",
+      "headRefOid": "fa91617b3f0a8a59a9eba7e642e68507fb2b2b43",
+      "closedAt": "2026-12-20T05:29:03Z",
+      "mergedAt": "2026-12-20T05:29:03Z",
+      "mergedBy": "mcguinness",
+      "mergeCommit": {
+        "oid": "9b6792228a24a6a0de940493f3f2e2da6633e2b4"
+      },
+      "comments": [],
+      "reviews": []
+    },
+    {
+      "number": 75,
+      "id": "PR_kwDOTlqkzc8AAAABYZnGTQ",
+      "title": "Correct claims and wording in the tightened Introduction",
+      "url": "https://github.com/mcguinness/draft-mcguinness-oauth-client-capabilities/pull/75",
+      "state": "MERGED",
+      "author": "mcguinness",
+      "authorAssociation": "OWNER",
+      "assignees": [],
+      "labels": [],
+      "body": "Follow-up to #74, from a cold read of the tightened Introduction. Editorial only: no requirement changes.\n\n| Was | Now | Why |\n|---|---|---|\n| \"but neither registration nor discovery is required\" | \"but this specification requires neither client registration nor discovery\" | Without \"client\", \"registration\" could be read as registering values, which \u00a77.3 asks extensions to do. \u00a76 also lets an extension require discovery. |\n| \"An older implementation still acts on the values it recognizes\" | \"A new value in a list does not prevent an older implementation from acting on the values it recognizes\" | Restores the earlier wording. It says what changed (a new value) and does not imply that a server must exercise a behavior (\u00a74.2). |\n| \"one field signaling both a transaction authorization challenge and a step-up challenge\" | \"one field signaling that a client can handle either a transaction authorization challenge or a step-up challenge\" | A field signals abilities, not challenges, and A.2 has the resource choose one. |\n| \"It reuses ... one name to allow in CORS preflights and list in `Vary`\" | \"The extension reuses ... one name that a resource allows in CORS preflights and lists in `Vary`\" | \"It\" could refer to the signal or the server, and the resource, not the extension, allows and lists the name. |\n| \u00a75: \"including an authorization URI whose HTTP fields the user agent controls\" | \"including a front-channel authorization request, whose HTTP fields the user agent controls\" | A URI has no HTTP fields. |\n\n## Checks\n\n- Keywords: 69 \u2192 69. `normative_diff` reports no added or removed keyword sentence, error-code sentence or keyword-led list item. No keyword sentence newly opens a paragraph.\n- The rendered table of contents and every table and figure caption are unchanged.\n- Lint is clean, and `make next` renders -00. idnits3 reports only INVALID_REFERENCES_NAME, LINE_PI and NON_ASCII_UTF8.\n- No rendered line exceeds 72 columns, and xml2rfc gives no warnings.\n- `git diff --check` is clean, and no non-ASCII characters were added.\n",
+      "createdAt": "2026-12-20T05:33:58Z",
+      "updatedAt": "2026-12-20T05:35:38Z",
+      "baseRepository": "mcguinness/draft-mcguinness-oauth-client-capabilities",
+      "baseRefName": "main",
+      "baseRefOid": "9b6792228a24a6a0de940493f3f2e2da6633e2b4",
+      "headRepository": "mcguinness/draft-mcguinness-oauth-client-capabilities",
+      "headRefName": "intro-fix-00",
+      "headRefOid": "5e46f39bb123ed549c654136b8609a59770f2bf8",
+      "closedAt": "2026-12-20T05:35:35Z",
+      "mergedAt": "2026-12-20T05:35:35Z",
+      "mergedBy": "mcguinness",
+      "mergeCommit": {
+        "oid": "9078a121d3ce39c8b6618ad07321f52e4189c514"
+      },
+      "comments": [],
+      "reviews": []
+    },
+    {
+      "number": 76,
+      "id": "PR_kwDOTlqkzc8AAAABYZpYJA",
+      "title": "Readability fixes for -00",
+      "url": "https://github.com/mcguinness/draft-mcguinness-oauth-client-capabilities/pull/76",
+      "state": "MERGED",
+      "author": "mcguinness",
+      "authorAssociation": "OWNER",
+      "assignees": [],
+      "labels": [],
+      "body": "Fifteen readability fixes, one commit each so any can be dropped alone. Editorial only; no requirement changes.\n\n## 1. The roadmap at the start of \u00a74\n\nThe roadmap at the start of \u00a74 (Capability Semantics) packed eight section references into two sentences, five of them in parentheses mid-clause.\n\n**Was:**\n> Section 4.1, Section 4.2, and Section 4.3 define the effective capability set, how a server uses it, and the scope of a signal. Three invariants then apply to every capability (Section 7.1) and to every extension that uses these signals (Section 4.3): CAP-1 (Section 4.4), CAP-2 (Section 4.5), and CAP-3 (Section 4.6).\n\n**Now:**\n> This section first defines the effective capability set (Section 4.1), how a server uses it (Section 4.2), and the scope of a signal (Section 4.3). It then states three invariants, CAP-1 to CAP-3, that apply to every capability and to every extension that uses these signals.\n\nThe pointers to the invariants' own sections are gone: CAP-1 to CAP-3 follow immediately, under headings that name them. The pointers to \u00a77.1 and \u00a74.3 are also gone. Those sections still state the requirements to conform to the invariants.\n\n## 2. The \u00a75.1.1 examples\n\nThe four examples in Processing the Parameter ran together in prose, with \"The same applies to\" pointing back two clauses. They are now a list, each giving the example, its outcome and the reason. Outcomes and reasons are unchanged. A list rather than a table keeps Table 2's number, which open issues cite. `normative_diff` shows the `a&b` example sentence reworded; it still restates step 2.\n\n## 3. Thirteen more paragraphs with the same problems\n\nA read for paragraphs like the two above: several examples packed into one paragraph, or one sentence stacking clauses and cross-references.\n\n| Commit | Where | Change |\n|---|---|---|\n| List the eligibility examples by purpose | \u00a77.1 | The response-compatibility and path-selection examples become two bullets. The step-up example, the RFC 9470 sentence and the multiple-challenges sentence move together into their own paragraph, unchanged. |\n| Separate the checks an enabled behavior carries in CAP-1 | \u00a74.4 | Checks an enabled behavior carries start a new paragraph, so the consistency-check exception stays with the MUST NOT it qualifies. The exception keeps its \"provided that\" condition word for word; commas now set off \"without the earlier value\". |\n| Split the DTR second-value paragraph in two | B.1 | What each value permits, then why the second is unsettled. The `interaction_required` sentences are joined; Section 6.6 of DTR -01 says \"The response MUST include an interaction_uri parameter\". |\n| Separate the authorization challenge endpoint case of the DTR hint | B.1 | The hint's benefit moves next to where a hint can be carried. The FIPA exception gets its own paragraph, outcome first, and \"Until a specification of that endpoint does\" now says what it would require. |\n| Separate the two Section 4.1 citations in the transaction mapping | B.2 | One sentence cited Section 4.1 of TXN-CHALLENGE and Section 4.1 of this document; each now has its own sentence. |\n| Split the CORS wildcard sentence | \u00a75.2.1 | \"does not cover it for\u2026, and never covers `Authorization`, which\u2026, so\u2026\" becomes three sentences. |\n| List the cases in which CAP-3 security properties hold | \u00a74.6 | The three \"when\" cases become a list under \"MUST hold in each of these cases:\", with the relay clause kept in its own case. |\n| Clarify which protocol limits the signal limits leave in place | \u00a75.3 | \"including the 4xx response\u2026, or limits on a URI\" attached ambiguously; the protocol's own limits are now named after \"They do not override those limits.\" |\n| Remove a misreading of the CAP-2 requirement | \u00a74.5 | \"MUST NOT establish what a client is permitted to obtain or be accepted as evidence\" becomes \"\u2026to obtain, nor be accepted as evidence\". |\n| Define a commitment before Scope of a Signal uses the term | \u00a74.3 | \"MAY define protocol state or commitments\u2026; such a requirement is a commitment\" becomes \"MAY define protocol state\u2026 It MAY also require\u2026 Such a requirement is a commitment.\" |\n| Split the binding key sentence in the transaction mapping | B.2 | The 45-word sentence is split, \"its definition\" becomes \"The value's definition\", and the retry sentence is reworded. |\n| State the HTTP carrier rationale before its example | Appendix C | Claim before the supporting example; the two `Vary` observations are joined with \"although\". |\n| Split the Introduction sentence on reused parts | \u00a71 | \"and for the field, one name that\u2026\" becomes its own sentence. |\n\nThree of these reword keyword sentences: CAP-2, CAP-3 and \u00a74.3. The keyword sequence is unchanged (69 \u2192 69). `normative_diff` shows, as intended:\n\n- CAP-2: the one sentence reworded (\"nor\").\n- \u00a74.3: the MAY sentence split into two MAY sentences (keyword sentences 64 \u2192 65; keyword count unchanged), and \"or commitments\" dropped from the first because the second sentence defines a commitment as exactly that requirement.\n- CAP-3: the \"MUST hold even when\" sentence replaced by \"MUST hold in each of these cases:\" and three `[list MUST]` items carrying the same three conditions.\n\n`condition_record leads` flags two keyword sentences that now open a paragraph. \"An extension MAY define protocol state\u2026\" already opened its paragraph; only its wording changed. \"A capability MUST NOT substitute for\u2026\" in CAP-3 now follows the list; it was unconditional before and carries no condition from the sentence it followed.\n\n## Checks\n\n- Keywords: 69 \u2192 69, with the `normative_diff` results described above.\n- The rendered table of contents and every table and figure caption are unchanged.\n- Lint is clean, and `make next` renders -00. idnits3 reports only INVALID_REFERENCES_NAME, LINE_PI and NON_ASCII_UTF8.\n- No rendered line exceeds 72 columns, and xml2rfc gives no warnings.\n- `git diff --check` is clean, and no non-ASCII characters were added.\n",
+      "createdAt": "2026-12-20T05:39:34Z",
+      "updatedAt": "2026-12-20T06:24:34Z",
+      "baseRepository": "mcguinness/draft-mcguinness-oauth-client-capabilities",
+      "baseRefName": "main",
+      "baseRefOid": "9078a121d3ce39c8b6618ad07321f52e4189c514",
+      "headRepository": "mcguinness/draft-mcguinness-oauth-client-capabilities",
+      "headRefName": "roadmap-00",
+      "headRefOid": "451c8d39dd87957e888cb94a386cf5a9498c1c3d",
+      "closedAt": "2026-12-20T06:24:31Z",
+      "mergedAt": "2026-12-20T06:24:31Z",
+      "mergedBy": "mcguinness",
+      "mergeCommit": {
+        "oid": "94db033c241a7a219887a7c7f757c005eb157f57"
+      },
+      "comments": [
+        {
+          "author": "mcguinness",
+          "authorAssociation": "OWNER",
+          "body": "Thanks. Both points taken, folded into the commits they belong to (the branch was rebuilt from main, so there are no fixup commits):\n\n1. **CAP-1 (\u00a74.4).** Agreed: \"This holds only if\" read as a necessary condition where \"provided that\" states a condition. The exception sentence is restored word for word, with commas setting off \"without the earlier value\" so it no longer runs into \"the later request\". The paragraph break before \"A behavior that a capability enables\" stays, so the exception remains in the paragraph with the MUST NOT it qualifies. The commit is now \"Separate the checks an enabled behavior carries in CAP-1\".\n2. **\u00a75.1.1 `b++c`.** Agreed: it decodes to `b`, two spaces and `c`. The bullet now reads \"A single `client_capabilities=b++c` contains two consecutive spaces after decoding, making the list invalid.\"\n\nGates on the new head: 69 \u2192 69 keywords in the same order; `normative_diff` against `9078a12` shows only the CAP-2, CAP-3 and \u00a74.3 rewordings described in the PR body; table of contents and captions unchanged; lint, `make next`, xml2rfc and the 72-column check clean; idnits3 reports only INVALID_REFERENCES_NAME, LINE_PI and NON_ASCII_UTF8.\n",
+          "createdAt": "2026-12-20T06:23:40Z",
+          "updatedAt": "2026-12-20T06:23:40Z"
+        }
+      ],
+      "reviews": []
+    },
+    {
+      "number": 77,
+      "id": "PR_kwDOTlqkzc8AAAABYaBe9w",
+      "title": "Trim repeated explanations and shorten Appendix B before -00",
+      "url": "https://github.com/mcguinness/draft-mcguinness-oauth-client-capabilities/pull/77",
+      "state": "MERGED",
+      "author": "mcguinness",
+      "authorAssociation": "OWNER",
+      "assignees": [],
+      "labels": [],
+      "body": "This edit shortens the draft before -00. Appendix B accounts for more than half the reduction. The second commit isolates the larger cut to that appendix for separate review.\n\n| Markdown source | main (94db033) | This PR | Words removed |\n| --- | ---: | ---: | ---: |\n| Appendix B | 999 | 574 | 425 (43%) |\n| Whole draft, including Appendix B | 7,831 | 7,059 | 772 (10%) |\n\nCounts use whitespace-separated words in the source, including Markdown. The rendered text is 776 words shorter.\n\n## Changes\n\n- **bd9a948** opens with the two server decisions, drops the roadmap ahead of \u00a74.1, and consolidates repeated explanations of limits, partial recognition, and challenge relay. Appendix A.3 labels the four source-selection cases so readers can compare them directly.\n- **e9a25f6** keeps both illustrative mappings and Table 4 in Appendix B. It retains the DTR opt-in and hint commitment, the unresolved interaction question, the transaction challenge fallback, the binding-key question, and the main migration outcomes. The existing [adoption analysis](ADOPTION.md) and proposed edits for [DTR](adoption/deferred-token-response.md) and [transaction authorization challenges](adoption/transaction-authorization-challenge.md) cover the detailed transition cases.\n\n## Verification\n\n- All 69 BCP 14 keywords and the sentences containing them are unchanged.\n- The rendered table of contents, figure and table captions, and code examples are unchanged. The longest rendered line is 72 columns.\n- `make lint`, `make next`, and `git diff --check` passed.\n\n\n## Review fixes\n\nTwelve commits on top of `e9a25f6` restore meaning the cut lost and fix three citation and pronoun problems; see the [review comment](https://github.com/mcguinness/draft-mcguinness-oauth-client-capabilities/pull/77#issuecomment-7882112905). With them the source is 7,174 words, so the PR removes 657 words (8%) instead of 772. Keywords, requirement sentences, the table of contents and captions remain unchanged.\n",
+      "createdAt": "2026-12-20T06:34:46Z",
+      "updatedAt": "2026-12-20T06:53:11Z",
+      "baseRepository": "mcguinness/draft-mcguinness-oauth-client-capabilities",
+      "baseRefName": "main",
+      "baseRefOid": "94db033c241a7a219887a7c7f757c005eb157f57",
+      "headRepository": "mcguinness/draft-mcguinness-oauth-client-capabilities",
+      "headRefName": "trim-00",
+      "headRefOid": "82810e8967ebf75b33f716c5905fc0f2ed6ef1c0",
+      "closedAt": "2026-12-20T06:53:08Z",
+      "mergedAt": "2026-12-20T06:53:08Z",
+      "mergedBy": "mcguinness",
+      "mergeCommit": {
+        "oid": "a82761fa521d21f3e651507310c5eaf120b48c8f"
+      },
+      "comments": [
+        {
+          "author": "mcguinness",
+          "authorAssociation": "OWNER",
+          "body": "Review fixes, one commit each so any can be dropped:\n\n| Commit | Where | Fix |\n|---|---|---|\n| Keep path selection open to any requester in False Assertions | \u00a78.1 | The merged paragraph tied path-selection attacks to \"an attacker with a stolen credential\". Restores \"Any requester can influence which protocol path a server selects\", and covers an attacker with or without a stolen credential. |\n| Scope transaction token validation to the challenge path | B.2 | \"It still validates the resulting token against the transaction\" followed \"obtains the required approval another way\", so it read as covering the other path. Now \"After a challenge, it validates \u2026\". |\n| State only that deferral needs the opt-in | B.1 | \"Without this opt-in, the server completes synchronously or returns a grant error\" missed the hint case: Section 5.2 of DTR -01 requires `invalid_request` when a client that sent a hint omits the opt-in. \"A grant error\" also read as `invalid_grant`. Now \"Without this opt-in, the server does not defer the response\", which is what Section 5.3 of DTR requires. |\n| Restore the general purpose of the signal in the Introduction | \u00a71 | Adds \"The signal helps a server avoid a response the client cannot process or an interaction the client cannot complete, without changing what the server requires\", then applies it to the example. |\n| Cite the transaction challenge gate in its own sentence | B.2 | The signal-or-evidence gate comes from Section 4.1 of TXN-CHALLENGE; the citation is restored, in a separate sentence from Section 4.1 of this document. |\n| Say that DTR would define the hint for device authorization | B.1 | Under Section 5.1, the common parameter reaches that endpoint only if DTR defines it there. |\n| Restore the reasons in the transaction challenge migration paragraph | B.2 | A false legacy field has the same effect as omission (TXN-CHALLENGE \u00a74.1), and after a failed preflight the browser does not send the request. |\n| Name the field instead of a resource signal | B.2 | \"The resource signal\" is not used elsewhere. |\n| Make the value, not Appendix A.2, the subject of the replacement | B.2 | \"In A.2, `txn-challenge` could replace \u2026\" read as if A.2 did the replacing. |\n| Restore the lead-in to the step-up example responses | A.2 | \"It responds as follows:\" before the list. |\n| Keep capability processing as the scope of the limits | \u00a75.3 | \"These limits apply to capability processing of requests \u2026\". |\n| Separate the FIPA and Section 5.1 citations in the DTR mapping | B.1 | One sentence cited Sections 4.1 and 5.1 of FIPA and Section 5.1 of this document. |\n\nTXN-CHALLENGE -01 \u00a74.1 was checked for the three statements it now supports: a false value means the same as omission; the gate covers both a challenge and \"a response requesting establishment of a binding key\"; and out-of-band knowledge is the alternative basis.\n\nChecks on the new head against `94db033`:\n- 69 \u2192 69 keywords, in the same sequence. `normative_diff` shows no added or removed keyword sentence, error mapping or keyword-led list item, and no keyword sentence newly opens a paragraph.\n- Fenced blocks, anchors, the table of contents and all captions are unchanged.\n- Lint, `make next` and xml2rfc are clean, and no rendered line exceeds 72 columns. idnits3 reports only INVALID_REFERENCES_NAME, LINE_PI and NON_ASCII_UTF8.\n- Source words: 7,831 on main, 7,059 at `e9a25f6`, 7,161 now. The PR still removes 670 words.\n",
+          "createdAt": "2026-12-20T06:46:30Z",
+          "updatedAt": "2026-12-20T06:46:30Z"
+        },
+        {
+          "author": "mcguinness",
+          "authorAssociation": "OWNER",
+          "body": "Thanks. Both points taken, each folded into the commit that introduced the wording (the branch was rebuilt on `e9a25f6`, so there are no fixup commits):\n\n1. **\u00a71.** Agreed: an extension's commitment does change what a later request must carry. The sentence now ends \"without changing the applicable authorization and security requirements\", matching \u00a74.2 (\"never which requirements apply\"). Commit: \"Restore the general purpose of the signal in the Introduction\".\n2. **B.1.** Agreed. The sentence now follows \u00a75.1's own wording: \"Section 5.1 of this specification lets an extension define the common parameter at another OAuth endpoint only if that endpoint's specification requires ignoring unrecognized request parameters.\" I kept \"of this specification\" because the previous sentence cites Sections 4.1 and 5.1 of FIPA, and named the endpoint's specification instead of \"its\". Commit: \"Separate the FIPA and Section 5.1 citations in the DTR mapping\".\n\nChecks on the new head against `94db033`: 69 \u2192 69 keywords in the same sequence; no requirement sentence, error mapping or keyword-led list item added or removed, and none newly opens a paragraph; fenced blocks, anchors, table of contents and captions unchanged; lint, `make next` and xml2rfc clean, no rendered line over 72 columns; idnits3 reports only INVALID_REFERENCES_NAME, LINE_PI and NON_ASCII_UTF8. Source words 7,174, so the PR removes 657 (8%).\n",
+          "createdAt": "2026-12-20T06:52:14Z",
+          "updatedAt": "2026-12-20T06:52:14Z"
+        }
+      ],
+      "reviews": []
+    },
+    {
+      "number": 78,
+      "id": "PR_kwDOTlqkzc8AAAABYaW1tg",
+      "title": "Clarify parameter source, limits and wording before -00",
+      "url": "https://github.com/mcguinness/draft-mcguinness-oauth-client-capabilities/pull/78",
+      "state": "MERGED",
+      "author": "mcguinness",
+      "authorAssociation": "OWNER",
+      "assignees": [],
+      "labels": [],
+      "body": "Clarifications from a fresh pre-publication read of `a82761f`. Editorial only, one commit each so any can be dropped. Two cold readers ran: one looking for cuts, one for text left too terse by the trims. The draft is already tighter than the OAuth RFCs it was measured against (16.1 words per sentence and 60 words per keyword, against 16.6\u201321.8 and 63\u2013114 for RFC 9449, 9728, 9126, 9101 and 8414), so this PR does not trim further. It fixes the places where two implementers could read the text differently.\n\n| Commit | Where | Change |\n|---|---|---|\n| Say when OpenID Connect assembly falls back to outside parameters | Table 2 | Step 3 treats an invalid parameter \"as absent\", and this row used outside parameters \"only when the member is absent\". Read together, a server could fall back to the unsigned query copy when the signed member is malformed. The row already selects the member \"whatever its JSON type\"; it now says \"only when the Request Object has no `client_capabilities` member\". |\n| Separate general field limits from capability limits | \u00a75.3 | \"Section 5.4 of RFC 9110 still requires a 4xx response for a field larger than the server wishes to process\" overlapped the capability limits and seemed to remove the choice to treat an over-limit signal as absent. Now: \"These limits apply to capability processing after the underlying protocol has accepted the request. If a request exceeds an HTTP field size limit, the server returns the 4xx response required by Section 5.4 of [RFC9110].\" This is the second direction listed in #60; the issue stays open for the working group's choice among them. |\n| Shorten the note on exposing response fields to browser clients | \u00a75.2.1 | Drops a doubled \"for example\": \"\u2026such as listing `WWW-Authenticate` in `Access-Control-Expose-Headers` (Section 7.1 of [RFC9449])\". RFC 9449 \u00a77.1 says exactly that. |\n| Name independent evidence as what does not change the effective set | \u00a74.1 | \"It does not change the effective set\" could mean the extension. |\n| Give the push applicability sentence a subject | \u00a75.1.2 | \"Determine applicability\u2026\" becomes \"The server determines applicability as for\u2026\". |\n| Name the legacy false value and the new field in the transaction mapping | B.2 | \"A false legacy field\" becomes \"A legacy `Accept-Txn-Challenge: ?0` field\" (\"false\" elsewhere means untrue); \"the field\" in the retry sentence becomes \"the new field\". |\n| Use one name for the DTR hint | B.1, Appendix C | \"Pre-token hint\" and \"native hint\" become \"advance hint\", the name \u00a74, A.3 and B.1 already use, and \"DTR's own encoding of the hint\". |\n| Attribute the absent-signal rules in the step-up example to each extension | A.2 | With neither value the outcome depends on each extension's rules; a step-up definition could permit a challenge without the signal. |\n\n## Checks\n\n- Keywords: 69 \u2192 69, same sequence. `normative_diff` shows only the Table 2 cell above; no keyword sentence, error mapping or keyword-led list item changes, and none newly opens a paragraph.\n- Table numbers, the table of contents and every caption are unchanged.\n- Lint and `make next` are clean, xml2rfc gives no warnings, and no rendered line exceeds 72 columns. idnits3 reports only INVALID_REFERENCES_NAME, LINE_PI and NON_ASCII_UTF8.\n- `git diff --check` is clean, and no non-ASCII characters were added. Source words 7,174 \u2192 7,163.\n\nClaims checked while reading: RFC 7120 \u00a72 allows early allocation from a Specification Required registry when the specification will be published as an RFC; DTR -01 \u00a711.1 requires a DPoP proof from a public client; TXN-CHALLENGE -01 \u00a75.1 lets the client retry with the deferral opt-in; the change controllers follow the RFC 8414 and RFC 9728 templates.\n\nNotes for -01, not addressed here because they touch requirements: whether the \u00a75.2.1 CORS requirement covers the whole protected resource or one endpoint; duplicate JWT claims versus \"choosing among copies\"; source selection has a keyword only for pushes; the client applicability SHOULD NOT sits in Privacy Considerations; whether out-of-band knowledge in B.2 can include a record of an earlier signal; how A.1's DPoP requirement relates to CAP-1; what a step-up value's absence would mean; and four places where requirement text repeats.\n",
+      "createdAt": "2026-12-20T07:24:18Z",
+      "updatedAt": "2026-12-20T07:29:27Z",
+      "baseRepository": "mcguinness/draft-mcguinness-oauth-client-capabilities",
+      "baseRefName": "main",
+      "baseRefOid": "a82761fa521d21f3e651507310c5eaf120b48c8f",
+      "headRepository": "mcguinness/draft-mcguinness-oauth-client-capabilities",
+      "headRefName": "clarify-00",
+      "headRefOid": "d76de17328a79ddf50328231c94853e7d6b9b952",
+      "closedAt": "2026-12-20T07:29:24Z",
+      "mergedAt": "2026-12-20T07:29:24Z",
+      "mergedBy": "mcguinness",
+      "mergeCommit": {
+        "oid": "c4ce53dcf1db7ad98300413f9cbbba7ef813f5eb"
+      },
+      "comments": [
+        {
+          "author": "mcguinness",
+          "authorAssociation": "OWNER",
+          "body": "Thanks. Agreed: Section 5.4 of RFC 9110 covers \"a request header field line, field value, or set of fields larger than it wishes to process\", so \"limits a server applies to all fields\" narrowed it. The \u00a75.3 commit now uses your wording, with the citation as an xref:\n\n> These limits apply to capability processing after the underlying protocol has accepted the request. If a request exceeds an HTTP field size limit, the server returns the 4xx response required by Section 5.4 of [RFC9110].\n\nIt replaces the previous two sentences, including the list of URI, Request Object and whole-message limits, which \"after the underlying protocol has accepted the request\" now covers. The change is folded into \"Separate general field limits from capability limits\" (branch rebuilt on `a82761f`, still eight commits). The commit cites #60 as its second direction; #60 stays open, since requiring rejection for the HTTP field is still a choice for the working group.\n\nChecks on the new head: 69 \u2192 69 keywords in the same sequence; `normative_diff` shows only the Table 2 cell; no keyword sentence newly opens a paragraph; table of contents and captions unchanged; lint, `make next` and xml2rfc clean, no rendered line over 72 columns; idnits3 reports only INVALID_REFERENCES_NAME, LINE_PI and NON_ASCII_UTF8.\n",
+          "createdAt": "2026-12-20T07:28:26Z",
+          "updatedAt": "2026-12-20T07:28:26Z"
+        }
+      ],
+      "reviews": []
+    },
+    {
+      "number": 79,
+      "id": "PR_kwDOTlqkzc8AAAABYabkpA",
+      "title": "Clarify which proposed DTR value permits deferral in Appendix B.1",
+      "url": "https://github.com/mcguinness/draft-mcguinness-oauth-client-capabilities/pull/79",
+      "state": "MERGED",
+      "author": "mcguinness",
+      "authorAssociation": "OWNER",
+      "assignees": [],
+      "labels": [],
+      "body": "Appendix B.1 could be read to exclude `completion_mode=deferred` on a server that supports both encodings. Scope \u201conly\u201d to the two proposed capability values so the example agrees with the transition guidance in `ADOPTION.md`.\n\nThis is an editorial change to an informative appendix. No protocol requirements change.\n\n`git diff --check`, `make lint`, and `make next` passed. The rendered -00 diff changes only this paragraph, and the longest line remains 72 columns.",
+      "createdAt": "2026-12-20T07:35:08Z",
+      "updatedAt": "2026-12-20T20:20:16Z",
+      "baseRepository": "mcguinness/draft-mcguinness-oauth-client-capabilities",
+      "baseRefName": "main",
+      "baseRefOid": "c4ce53dcf1db7ad98300413f9cbbba7ef813f5eb",
+      "headRepository": "mcguinness/draft-mcguinness-oauth-client-capabilities",
+      "headRefName": "clarify-dtr-opt-in",
+      "headRefOid": "669465fea4403fa195428c89c286a5b50c78ddbe",
+      "closedAt": "2026-12-20T20:20:14Z",
+      "mergedAt": "2026-12-20T20:20:14Z",
+      "mergedBy": "mcguinness",
+      "mergeCommit": {
+        "oid": "9c5da4448efa7c224543fa71f89dba18e7b6ebb7"
+      },
+      "comments": [],
+      "reviews": []
+    },
+    {
+      "number": 80,
+      "id": "PR_kwDOTlqkzc8AAAABYfLJkQ",
+      "title": "Pre-publication finishing touches for -00",
+      "url": "https://github.com/mcguinness/draft-mcguinness-oauth-client-capabilities/pull/80",
+      "state": "MERGED",
+      "author": "mcguinness",
+      "authorAssociation": "OWNER",
+      "assignees": [],
+      "labels": [],
+      "body": "Finishing touches from the pre-publication read of `c4ce53d`. Two cold readers ran: a security-directorate reader and a document reviewer. Both judged the draft ready for -00, and neither found a high or medium issue. Editorial only, one commit each so any can be dropped. Commits 6\u201310 follow the author's review of the optional items, with the wording that review gave for the registration sentence and the polling example. The last three lighten the registry section for -00.\n\n| Commit | Where | Change |\n|---|---|---|\n| Say what an enforced push and a signed Request Object each protect | \u00a78.2 | \"An enforced push can protect omission as well as presence\" overclaimed: an enforced push protects the contents of a given `request_uri`, but an attacker can still substitute another valid one (Section 7.5 of RFC 9126), and the paragraph before says an intermediary handling the push can change its body. Now: \"For a given `request_uri`, an enforced push protects both the presence and absence of the signal against changes to the authorization URI. A signed Request Object also protects the values it carries against modification by an intermediary handling the push.\" |\n| Say that a behavior's own checks apply to later requests without the signal | \u00a74.4 | \"Whenever it exercises the behavior\" could be read as skipping a behavior's checks on a poll that carries no signal. One sentence follows the unchanged MUST: \"This includes a later request, such as a poll, that presents such an artifact without signaling the value.\" |\n| Note that per-request signaling can reveal whether a user is present | \u00a79 | \u00a71 motivates signals that differ between an interactive operation and a background task; \u00a79 covered only static fingerprinting. |\n| Call the client's values the signal in Security and Privacy Considerations | \u00a78.3, \u00a79 | \"Capability list\", \"capability set\", \"the set\" and \"its list\" become \"signal\", the term \u00a72 defines. \"Capability set\" was easily confused with \"effective capability set\". The two \u00a79 SHOULD sentences change nouns only. |\n| Make the invalid-member example readable in plain text | \u00a75.2 | The text rendering drops code font, so \"so even a is lost\" read as broken. Now \"so the valid member `a` is also lost\". |\n| Add a discussion venue note | Front matter | Adds a `venue:` block. It renders an \"About This Document\" note, removed in the RFC, with the datatracker status page, oauth@ietf.org with its archive, and the repository. |\n| Send registration requests to the OAuth extension review list | \u00a710.1 | Follows Section 8 of RFC 9728: \"Registration requests should be sent to the oauth-ext-review@ietf.org mailing list to initiate a two-week review period.\" Section 7 of RFC 8414 does the same. |\n| Say in the Abstract that the document defines a registry | Abstract | \"A shared vocabulary\" led readers to expect defined values; \u00a71 says the document defines none. Now \"a registry of capability values\". |\n| Rename the open-issue bullet about existing extensions | Appendix C | A working group reader takes \"Adoption\" to mean adoption of this draft. Now \"Existing extensions\". |\n| Use DTR's terms in the polling example | \u00a74.3 | \"Opt-in\", \"poll\" and \"handle\" came from DTR without saying so. Now: \"If the server defers the token response (Appendix B.1), the client can poll using the deferral code without repeating the signal. That code is protocol state, \u2026\" |\n| Reduce the registration procedure to the RFC 9728 baseline | \u00a710.1 | Drops the \"stable specification\" clause and the early-allocation sentence, and with it the RFC 7120 reference. RFC 7120 early allocation stays available to IETF-stream documents without this document saying so. #65 stays open for whether experts may approve a value before its specification is published, and for its expert-check questions. |\n| Drop the status field from the capabilities registry | \u00a710.1, adoption/ | The current/obsolete lifecycle is not used in the body and the registry starts empty; the sibling OAuth registries have no such field. The proposed registrations in `adoption/deferred-token-response.md` and `adoption/transaction-authorization-challenge.md` drop the column too. The HTTP field registration keeps its own Status entry. |\n| Drop the note on consulting the working group from the expert instructions | \u00a710.1 | Experts can consult whomever they choose under RFC 8126; nothing asked for consensus. |\n\nThis PR and #79 touch different lines.\n\n## Checks\n\n- Keywords: 69 \u2192 69, same sequence. `normative_diff` shows only the two \u00a79 SHOULD sentences above, with the same conditions; none newly opens a paragraph.\n- Anchors, fenced blocks, table numbers, the table of contents and every caption are unchanged.\n- Lint and `make next` are clean, xml2rfc gives no warnings, and no rendered line exceeds 72 columns. idnits3 reports only INVALID_REFERENCES_NAME, LINE_PI and NON_ASCII_UTF8.\n- `git diff --check` is clean, and no non-ASCII characters were added. Source words 7,163 \u2192 7,183.\n\nDependencies on the datatracker: DTR -01, TXN-CHALLENGE -01 and FIPA -04 are the latest revisions, and the rendered references cite them. FIPA -04 expires 2027-01-02, so the revisions get rechecked at tag time.\n\nNotes for -01, not addressed here because they touch requirements: a Request Object cannot carry an empty member to block outside values under OpenID Connect assembly (\u00a78.2 already states the exposure); the MUST NOT on encoding user information is not in the \u00a710.1 expert criteria; \u00a75.2.1 \"needs to prevent reuse\" could be a SHOULD or stay deliberately lowercase; \u00a74.4 \"MUST only enable\" reads two ways.\n",
+      "createdAt": "2026-12-20T16:50:45Z",
+      "updatedAt": "2026-12-20T20:20:57Z",
+      "baseRepository": "mcguinness/draft-mcguinness-oauth-client-capabilities",
+      "baseRefName": "main",
+      "baseRefOid": "c4ce53dcf1db7ad98300413f9cbbba7ef813f5eb",
+      "headRepository": "mcguinness/draft-mcguinness-oauth-client-capabilities",
+      "headRefName": "prepublish-00",
+      "headRefOid": "4925812628269d2739290932dbbd9139be3a31f3",
+      "closedAt": "2026-12-20T20:20:54Z",
+      "mergedAt": "2026-12-20T20:20:54Z",
+      "mergedBy": "mcguinness",
+      "mergeCommit": {
+        "oid": "dbb2716229349e43b72fb4b066543c3b42314585"
+      },
+      "comments": [
+        {
+          "author": "mcguinness",
+          "authorAssociation": "OWNER",
+          "body": "Added three commits that lighten the registry section (\u00a710.1) for -00:\n\n- **Reduce the registration procedure to the RFC 9728 baseline.** Keeps Specification Required and the oauth-ext-review@ietf.org sentence. Drops the \"stable specification\" clause, the early-allocation sentence and the RFC 7120 reference. #65 stays open for whether experts may approve a value before its specification is published, and for its expert-check questions.\n- **Drop the status field from the capabilities registry.** The current/obsolete lifecycle is not used in the body, and the registry starts empty. The HTTP field registration keeps its own Status entry.\n- **Drop the note on consulting the working group from the expert instructions.** RFC 8126 already lets experts consult anyone.\n\nKeywords are unchanged (69, same sequence), anchors, the TOC and the captions are unchanged, and lint, xml2rfc and idnits are clean. Source words are now 7,184.\n",
+          "createdAt": "2026-12-20T17:12:32Z",
+          "updatedAt": "2026-12-20T17:12:32Z"
+        },
+        {
+          "author": "mcguinness",
+          "authorAssociation": "OWNER",
+          "body": "Rebuilt the branch from `main` with both fixes from the review folded into their commits:\n\n1. **Companion registration tables.** \"Drop the status field from the capabilities registry\" now also removes the Status column and its `current` values from the proposed registrations in `adoption/deferred-token-response.md` and `adoption/transaction-authorization-challenge.md`.\n2. **\u00a78.2.** The first commit is now \"Say what an enforced push and a signed Request Object each protect\". It uses the suggested wording: \"For a given `request_uri`, an enforced push protects both the presence and absence of the signal against changes to the authorization URI. A signed Request Object also protects the values it carries against modification by an intermediary handling the push.\" RFC 9126 \u00a77.5 describes the request URI swapping that the old sentence ignored.\n\nThe tree differs from `0e4b753` only in those two places. Keywords are unchanged (69, same sequence), the TOC and captions are unchanged, and lint, xml2rfc and idnits are clean. #65 stays open.\n",
+          "createdAt": "2026-12-20T20:19:57Z",
+          "updatedAt": "2026-12-20T20:19:57Z"
+        }
+      ],
+      "reviews": []
+    },
+    {
+      "number": 81,
+      "id": "PR_kwDOTlqkzc8AAAABYx_gZw",
+      "title": "Say early that omitting a value does not necessarily prevent the behavior",
+      "url": "https://github.com/mcguinness/draft-mcguinness-oauth-client-capabilities/pull/81",
+      "state": "MERGED",
+      "author": "mcguinness",
+      "authorAssociation": "OWNER",
+      "assignees": [],
+      "labels": [],
+      "body": "One sentence in \u00a71, from the final pre-publication review.\n\n| Commit | Where | Change |\n|---|---|---|\n| Say early that omitting a value does not necessarily prevent the behavior | \u00a71 | The interactive-versus-background example could suggest that a client avoids a challenge by omitting the value. Independent evidence of support (\u00a74.1; out-of-band knowledge in Section 4.1 of TXN-CHALLENGE) and each extension's absent-signal rules can still lead to the behavior. Adds the review's first suggested sentence at the end of the example paragraph: \"Omitting a value does not necessarily prevent the corresponding behavior.\" The second suggested sentence, that each extension defines what omission means, is already in \u00a71: \"Each extension defines when its behavior applies and what a server does when the value is absent.\" |\n\n## Checks\n\n- Keywords: 69 \u2192 69, same sequence; no keyword sentence changes.\n- Anchors, fenced blocks, the table of contents and every caption are unchanged.\n- Lint and `make next` are clean, xml2rfc gives no warnings, and no rendered line exceeds 72 columns. idnits3 reports only INVALID_REFERENCES_NAME, LINE_PI and NON_ASCII_UTF8.\n- `git diff --check` is clean, and no non-ASCII characters were added. Source words +10.\n\nThe review's other points wait for -01: leading the Introduction with the shared-field example in A.2 once adoption evidence exists, authorization-endpoint signaling (#37), and a CAP-1 worked example.\n",
+      "createdAt": "2026-12-21T18:10:08Z",
+      "updatedAt": "2026-12-21T18:11:49Z",
+      "baseRepository": "mcguinness/draft-mcguinness-oauth-client-capabilities",
+      "baseRefName": "main",
+      "baseRefOid": "dbb2716229349e43b72fb4b066543c3b42314585",
+      "headRepository": "mcguinness/draft-mcguinness-oauth-client-capabilities",
+      "headRefName": "omission-00",
+      "headRefOid": "5d3158d8b8d0fdcd5857d9be5cce888eca565301",
+      "closedAt": "2026-12-21T18:11:45Z",
+      "mergedAt": "2026-12-21T18:11:45Z",
+      "mergedBy": "mcguinness",
+      "mergeCommit": {
+        "oid": "ac94dc9e53b38c2dd187fef9bc03381f98011849"
+      },
+      "comments": [],
+      "reviews": []
+    },
+    {
+      "number": 82,
+      "id": "PR_kwDOTlqkzc8AAAABYyHT1g",
+      "title": "Trim repeated guidance in Appendix B.1 and shorten two Appendix C questions",
+      "url": "https://github.com/mcguinness/draft-mcguinness-oauth-client-capabilities/pull/82",
+      "state": "MERGED",
+      "author": "mcguinness",
+      "authorAssociation": "OWNER",
+      "assignees": [],
+      "labels": [],
+      "body": "Remove 102 words from the -00 draft without changing any protocol requirements.\n\n- Appendix C keeps the HTTP carrier and authorization questions, with the detailed tradeoffs in #35 and #37. Both issues stay open. The authorization question names the benefit, early path selection, beside the costs.\n- Appendix B.1 is unchanged. Trimming it put \"Sections 4.1 and 5.1 of [FIPA]\" and \"Section 5.1 of this specification\" in one sentence, the confusion a82761f removed, so the separate sentence is restored.\n\nThe rendered diff is confined to the two Appendix C bullets. All 69 requirement keywords remain in the same order. Anchors are unchanged, all cross-references resolve, and the longest rendered line remains 72 columns.\n\n`git diff --check`, `make lint`, and `make next` passed, and xml2rfc gives no warnings. idnits3 reports only INVALID_REFERENCES_NAME, LINE_PI and NON_ASCII_UTF8. Submission-mode idnits passed on 9a81566 with generated line directives removed.\n",
+      "createdAt": "2026-12-21T18:17:06Z",
+      "updatedAt": "2026-12-21T18:26:00Z",
+      "baseRepository": "mcguinness/draft-mcguinness-oauth-client-capabilities",
+      "baseRefName": "main",
+      "baseRefOid": "ac94dc9e53b38c2dd187fef9bc03381f98011849",
+      "headRepository": "mcguinness/draft-mcguinness-oauth-client-capabilities",
+      "headRefName": "trim-appendix-discussion",
+      "headRefOid": "42d47c29a6d91db9f39894c806f8004e3e0fde1e",
+      "closedAt": "2026-12-21T18:25:57Z",
+      "mergedAt": "2026-12-21T18:25:56Z",
+      "mergedBy": "mcguinness",
+      "mergeCommit": {
+        "oid": "fc605eeea06871a3ec3a726f83213917e8631006"
+      },
+      "comments": [
+        {
+          "author": "mcguinness",
+          "authorAssociation": "OWNER",
+          "body": "Added two commits from review:\n\n1. **Keep the FIPA and Section 5.1 citations in separate sentences.** The trimmed B.1 rendered as \"Sections 4.1 and 5.1 of [FIPA] do not require ignoring unknown parameters (see Section 5.1 of this specification)\", mixing the two Sections 5.1 in one sentence, which a82761f had separated. B.1 is now back to the text on `main`.\n2. **Name the benefit in the authorization signaling question.** The Appendix C question listed only the costs of the advance hint. It now reads \"Does early path selection with the advance hint (Appendix B.1) justify the additional processing for \u2026\".\n\nThe Appendix C trim of the HTTP carrier question stays; #35 carries the caching, parsing and authorization-endpoint points it removed. Net change \u2212102 words. Keywords are unchanged (69, same sequence), anchors and the TOC are unchanged, and lint, xml2rfc and idnits are clean.\n",
+          "createdAt": "2026-12-21T18:21:13Z",
+          "updatedAt": "2026-12-21T18:21:13Z"
         }
       ],
       "reviews": []
